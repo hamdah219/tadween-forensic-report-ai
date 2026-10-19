@@ -1,0 +1,98 @@
+# I. Architecture validation
+
+This section is worth 5 points. Experiment 01 has been run. Experiment 02 is still an outline. Details of the run are in `experiments/README.md`.
+
+Measured numbers come from the Mac run. The 120 s P90 figure and the production GPU figures are targets or estimates. They are not measurements from this test.
+
+## Experiment 01 — `01_ollama_smoke_test`
+
+### Question
+
+Can both candidate models run on this Mac, with native Ollama on the Metal GPU, using the locked settings? How much memory and time do they use?
+
+### Setup
+
+- Hardware: MacBook Pro, Apple M4 Max, 32 GPU cores, Metal 3, 36 GB unified memory. `system_profiler` reports Metal 3. It does not report a separate GPU driver version.
+- Ollama: 0.40.6, native on macOS. `web` and `worker` were not used.
+- Models: `mistral:7b-instruct-v0.3-q4_K_M` (ID `6577803aa9a0`, file size 4.4 GB, Q4_K_M) and `qwen3:8b` (ID `500a1f067a9f`, file size 5.2 GB, Q4_K_M). Qwen requests set `think: false`.
+- Settings: `num_ctx` 8192, `num_predict` 1024, `temperature` 0.2, timeout 180 s, `keep_alive` 30 minutes. Seeds 1, 2, and 3 on the warm short drafts.
+- Case: one fictional smoke-test case with lifts FP-SMK-01 and FP-SMK-02. This is not one of the 12 evaluation cases.
+
+### Commands
+
+```
+ollama pull mistral:7b-instruct-v0.3-q4_K_M
+ollama pull qwen3:8b
+ollama --version
+ollama list
+ollama show mistral:7b-instruct-v0.3-q4_K_M
+ollama show qwen3:8b
+system_profiler SPDisplaysDataType SPHardwareDataType
+uv run --python 3.12 --with requests experiments/01_ollama_smoke_test/run.py
+```
+
+The script called `POST http://localhost:11434/api/generate` with `stream: false`. It ran `ollama stop` before each cold start and `ollama ps` after each recorded request.
+
+### Measured results
+
+`ollama ps` reported `100% GPU` and context 8192 on every request. Total seconds are the API `total_duration` field divided by 1e9. Load seconds are `load_duration` divided by 1e9. The raw nanoseconds are in `experiments/01_ollama_smoke_test/results/summary.csv`.
+
+| Model | Run | Seed | Wall s | Total s | Load s | Prompt tokens | Output tokens | Tokens/s | Loaded size |
+|---|---|---|---|---|---|---|---|---|---|
+| mistral:7b-instruct-v0.3-q4_K_M | cold | 1 | 5.115 | 5.106 | 2.533465 | 223 | 160 | 74.0290 | 5.6 GB |
+| mistral:7b-instruct-v0.3-q4_K_M | warm | 1 | 2.206 | 2.202 | 0.000622 | 223 | 160 | 73.2651 | 5.6 GB |
+| mistral:7b-instruct-v0.3-q4_K_M | warm | 2 | 2.202 | 2.199 | 0.000549 | 223 | 160 | 73.3667 | 5.6 GB |
+| mistral:7b-instruct-v0.3-q4_K_M | warm | 3 | 2.118 | 2.114 | 0.000593 | 223 | 152 | 72.5365 | 5.6 GB |
+| mistral:7b-instruct-v0.3-q4_K_M | long | 1 | 8.054 | 8.043 | 0.000833 | 3913 | 136 | 65.4921 | 5.6 GB |
+| qwen3:8b | cold | 1 | 3.553 | 3.550 | 1.276820 | 202 | 122 | 63.5054 | 5.8 GB |
+| qwen3:8b | warm | 1 | 1.943 | 1.940 | 0.000515 | 202 | 122 | 63.5144 | 5.8 GB |
+| qwen3:8b | warm | 2 | 1.936 | 1.933 | 0.000517 | 202 | 122 | 63.8141 | 5.8 GB |
+| qwen3:8b | warm | 3 | 1.940 | 1.937 | 0.000543 | 202 | 122 | 63.6441 | 5.8 GB |
+| qwen3:8b | long | 1 | 10.32 | 10.316 | 0.000449 | 3488 | 263 | 57.0617 | 5.8 GB |
+
+The findings text alone measured 3801 tokens on Mistral and 3391 tokens on Qwen. That text is 15218 characters. The full long prompts measured 3913 tokens (Mistral) and 3488 tokens (Qwen).
+
+### Observations
+
+- Both models ran at 100% GPU. The loaded size was 5.6 GB for Mistral and 5.8 GB for Qwen.
+- Warm wall-clock times were 2.118 s to 2.206 s for Mistral and 1.936 s to 1.943 s for Qwen. That is about 2 s. Long-input wall-clock time was 8.054 s for Mistral and 10.32 s for Qwen. The longest measured run was 10.32 s. The 120 s P90 figure is a target. The 180 s timeout is a limit. Every measured run was under both.
+- Cold-start load time was 2.533 s for Mistral and 1.277 s for Qwen.
+- Mistral's three warm drafts each added a microscope that was not in the input. That is an invented fact. The limitation stayed. The conclusion was not strengthened.
+- Qwen's three warm drafts were the same text for seeds 1, 2, and 3 at temperature 0.2.
+- The same long text counted 3801 tokens on Mistral and 3391 tokens on Qwen.
+
+### Limitations
+
+This run used one fictional smoke-test case. It did not apply concurrent load. It was measured on the Mac. The production GPU was not measured, so production GPU figures stay Estimated. This was not a quality evaluation. No champion is chosen from it.
+
+### Design implications
+
+- Feasibility is confirmed on the prototype. Both models fit in memory. Both finished inside the latency target and the timeout.
+- Output validation must flag terms in the draft that are not in the source findings. The prompt must say that only listed equipment and methods may be mentioned.
+- Temperature 0.2 made Qwen's repeated drafts identical and Mistral's drafts close. The evaluation should use many distinct cases. Repeating one case is a weak test.
+- Token counts differ by model. The input limit is a character limit taken from the Mistral count, which was the higher count. `prompt_eval_count` is recorded for every request.
+
+Character-limit calculation, using the Mistral findings probe:
+
+- Measured characters in the findings text: 15218.
+- Measured Mistral `prompt_eval_count` for that text: 3801.
+- Characters per token: 15218 / 3801 = 4.003683.
+- Safety margin: 4000 × 0.9 = 3600 Mistral tokens.
+- Character limit: 3600 × 15218 / 3801 = 14413.26, rounded down to 14413.
+
+14413 characters is 3599.93 Mistral tokens. 14414 characters would pass 3600. Findings over 14413 characters are rejected. They are not cut.
+
+- Set Ollama `keep_alive` to 30 minutes. Warm-run load time stayed under 0.001 s. Cold-start load was 2.533 s and 1.277 s.
+- The champion is still chosen by the MLflow comparison. This smoke test does not choose it.
+
+## Experiment 02 — `02_end_to_end_job`
+
+- Path: `web` → `postgres` → `redis` → `worker` → `ollama` → draft row in `postgres`.
+- Include one timeout failure. The findings stay saved. The job status is failed. Manual drafting stays available.
+- Leave the results blank until the run.
+
+## Rules
+
+- Put measured numbers and estimates in separate sentences.
+- A failed check is recorded. It is not replaced with a guess.
+- State the design change each result supports, such as the timeout, the queue limit, or which model still fits on the GPU.

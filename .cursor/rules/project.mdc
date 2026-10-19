@@ -1,0 +1,44 @@
+---
+description: Project rules for the AI-Assisted Forensic Report system
+alwaysApply: true
+---
+# Project
+AI-Assisted Forensic Report Generation and Review System (university project, MAAI7102).
+Source of truth: docs/proposal_v2.md and docs/architecture_brief.md. Read them before any task.
+
+# Fixed decisions (do not change without asking me)
+- Backend: Python + Django (with Django REST Framework for the API)
+- Database: PostgreSQL. Queue: Celery with Redis.
+- LLM runtime: Ollama, local only. Candidate models: Mistral-7B-Instruct-v0.3 and Qwen3-8B (4-bit).
+- PDF: WeasyPrint.
+- Tracking: MLflow (self-hosted). Monitoring: Prometheus + Grafana. CI: GitLab CI. Tests: pytest, pytest-cov, Ruff.
+- No case data leaves the network. Only fictional data is used.
+
+# Locked decisions
+Full list: docs/architecture/decisions_locked.md. Do not change these without asking.
+
+- Prototype (built and measured): MacBook Pro, Apple M4 Max (32-core GPU, Metal 3), 36 GB unified memory, macOS 15.4.1. Ollama runs natively on Metal. web, worker, postgres, redis, proxy, mlflow, prometheus, and grafana run in Docker Compose. The worker calls http://host.docker.internal:11434. Docker Desktop VM gets about 8 GB. No nvidia-smi, CUDA, or DCGM on the prototype.
+- Production target (described, not built): Ubuntu 24.04, one NVIDIA GPU, Ollama in a container. Production GPU figures stay "Estimated".
+- Python 3.12, Django 5.2 LTS, PostgreSQL 17, Redis 7. Other package and image versions are pinned at setup in pyproject.toml, uv.lock, and docker-compose.yml.
+- proxy is nginx. web is Gunicorn and Django templates, with a small job-status poll. No separate frontend.
+- Files live in Docker volumes postgres_data, pdf_exports, and mlflow_artifacts. No object store. backup_repo is an encrypted restic repository outside Docker.
+- Default model until MLflow: Mistral-7B-Instruct-v0.3. num_ctx 8192, num_predict 1024, timeout 180 s, and keep_alive 30 minutes were confirmed by Experiment 01. Temperature is 0.2. It ran in Experiment 01. Draft quality is tested in the MLflow comparison, so temperature is not confirmed. Reject findings over 14413 characters. Record prompt_eval_count on every request. If inputs approach 4000 tokens, review the limit. Evaluation seeds 1, 2, and 3.
+- No Celery result backend. Job status is in postgres. Worker concurrency 1. Queue limit 10.
+- Auth: Django session cookie and CSRF. Header Idempotency-Key, kept 24 hours, unique per user.
+- nginx publishes 80 and 443 (80 redirects to 443). mlflow binds to 127.0.0.1:5000. grafana binds to 127.0.0.1:3000. Internal ports: web 8000, postgres 5432, redis 6379, prometheus 9090, worker metrics 9808.
+- Databases on postgres: app (application) and mlflow (tracking, own user). Prototype Git remote is a GitLab.com private project. Production target uses an internal GitLab server. Branching is GitHub flow with GitLab merge requests. Prototype CI runs on GitLab.com (Ruff, pytest, pytest-cov, simulated AI responses). Real-model evaluation runs locally on the Mac and is logged to MLflow. Production CI uses an internal GitLab runner.
+- Prototype disk encryption is FileVault. Production target is LUKS. backup is a host script (launchd on the Mac) that runs nightly pg_dump and restic into backup_repo. One prototype restore test.
+- Libraries django-prometheus and prometheus_client are To be pinned at setup.
+
+# Component names (use exactly these everywhere)
+web (Django), worker (Celery), redis, postgres, ollama, mlflow, prometheus, grafana, proxy (HTTPS reverse proxy), evaluator (host CLI), backup (host script)
+
+# Writing style
+- Short, simple sentences. One idea per sentence. Plain words.
+- Use tables for comparisons and arrow flows (A → B → C) for processes.
+- Diagrams in Mermaid. Every arrow must be labelled with its mechanism (REST/HTTPS, SQL, Redis queue, HTTP, file).
+
+# Honesty rules
+- Never invent measurements. Mark any number not yet measured as "Estimated".
+- Do not add technologies, services, or agents that are not needed.
+- If something is unclear, ask me instead of guessing.

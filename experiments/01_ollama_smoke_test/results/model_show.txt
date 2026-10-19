@@ -1,0 +1,55 @@
+=== ollama --version ===
+ollama version is 0.40.6
+=== ollama list ===
+NAME                               ID              SIZE      MODIFIED       
+qwen3:8b                           500a1f067a9f    5.2 GB    38 seconds ago    
+mistral:7b-instruct-v0.3-q4_K_M    6577803aa9a0    4.4 GB    19 minutes ago    
+=== ollama show mistral:7b-instruct-v0.3-q4_K_M ===
+  Model
+    architecture        llama     
+    parameters          7.2B      
+    context length      32768     
+    embedding length    4096      
+    quantization        Q4_K_M    
+
+  Capabilities
+    completion    
+    tools         
+
+  Parameters
+    stop    "[INST]"     
+    stop    "[/INST]"    
+
+  License
+    Apache License               
+    Version 2.0, January 2004    
+    ...                          
+
+=== ollama show qwen3:8b ===
+  Model
+    architecture        qwen3     
+    parameters          8.2B      
+    context length      40960     
+    embedding length    4096      
+    quantization        Q4_K_M    
+
+  Capabilities
+    completion     
+    tools          
+    thinking       
+        levels     false, true    
+        default    true           
+
+  Parameters
+    repeat_penalty    1                 
+    stop              "<|im_start|>"    
+    stop              "<|im_end|>"      
+    temperature       0.6               
+    top_k             20                
+    top_p             0.95              
+
+  License
+    Apache License               
+    Version 2.0, January 2004    
+    ...                          
+
