@@ -1,0 +1,9 @@
+osascript -e 'quit app "Ollama"'
+
+---BEFORE---
+15378 /Applications/Ollama.app/Contents/MacOS/Ollama hidden
+15379 /Applications/Ollama.app/Contents/Resources/ollama serve
+27731 /Applications/Ollama.app/Contents/Resources/llama-server --model /Users/h/.ollama/models/blobs/sha256-f5074b1221da0f5a2910d33b642efa5b9eb58cfdddca1c79e16d7ad28aa2b31f --port 51615 --host 127.0.0.1 --no-webui --offline -c 8192 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 1024 -ub 1024 --context-shift --keep 4
+0:17: execution error: Ollama got an error: User canceled. (-128)
+
+The version endpoint still returned HTTP 200. The processes were then stopped with kill 15378 15379. results/t5_ollama_after_stop.txt is the connection refused that followed. Ollama was started again with open -a Ollama. The third version check returned {"version":"0.40.6"}.

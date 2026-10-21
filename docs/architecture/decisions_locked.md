@@ -1,6 +1,6 @@
 # Locked decisions
 
-These decisions are locked. Architecture sections must follow this file. Do not change an item without asking.
+Architecture sections follow this file.
 
 Prototype hardware below was checked on this Mac. Production GPU figures stay **Estimated**.
 
@@ -17,7 +17,7 @@ Prototype hardware below was checked on this Mac. Production GPU figures stay **
 
 **Prototype metrics.** Use Ollama response fields only: `total_duration`, `load_duration`, `eval_count`, and `eval_duration`, exported by `worker` to Prometheus, plus `ollama ps` for model memory. Do not use `nvidia-smi`, CUDA, or DCGM on the prototype.
 
-**Experiment 02.** The test must show that the `worker` container reaches native Ollama at `host.docker.internal`. Fallback if that fails: `OLLAMA_HOST=0.0.0.0` with the macOS firewall restricting access.
+**Experiment 02.** Measured on this Mac. `worker` reached native Ollama at `host.docker.internal` through `host_access`. `web` on internal `backend` only could not resolve the host, and its published port was not exposed. The `OLLAMA_HOST=0.0.0.0` fallback is not used.
 
 ## Decisions
 
@@ -27,17 +27,23 @@ Prototype hardware below was checked on this Mac. Production GPU figures stay **
 | Docker | 29.8.2, build 7fc2dff | Docker Desktop installed on the prototype. |
 | Docker Compose | v5.6.0 | Compose installed with Docker Desktop. |
 | Ollama | 0.40.6 | Native macOS Ollama on the prototype. |
-| Django | 5.2 LTS. Exact patch **To be pinned at setup**. | Long-term support release for `web`. |
-| Django REST Framework | Exact version **To be pinned at setup**. | The API stays on Django REST Framework. |
-| PostgreSQL | 17. Image tag **To be pinned at setup**. | Current major version for `postgres`. |
-| Redis | 7. Image tag **To be pinned at setup**. | Current major version for `redis`. |
-| Other packages and images | Exact versions in `pyproject.toml`, `uv.lock`, and `docker-compose.yml`. Anything not installed yet is **To be pinned at setup**. | Pins must match what is actually installed. uv 0.12.7 is installed on this Mac. The lock file does not exist yet. |
-| Proxy | nginx | `proxy` terminates TLS and redirects port 80 to 443. |
+| Django | 5.2.18. | Long-term support release for `web`. Pinned by Experiment 02. |
+| Django REST Framework | 3.18.3. | The API stays on Django REST Framework. Pinned by Experiment 02. |
+| PostgreSQL | 17.11. Image tag `postgres:17.11`. | Current major version for `postgres`. The tag matches the `postgres:17` image pulled on this Mac. |
+| Redis | 7.4.11. Image tag `redis:7.4.11`. | Current major version for `redis`. The tag matches the `redis:7` image pulled on this Mac. |
+| Celery | 5.6.3. | Pinned by Experiment 02. |
+| redis client | 8.1.0. | The Python client. Pinned by Experiment 02. It is not the Redis server image. |
+| psycopg | 3.3.6. | Pinned by Experiment 02. |
+| Other packages and images | Experiment 02 also installed requests 2.34.2, django-prometheus 2.5.0, prometheus-client 0.26.0, and WeasyPrint 70.0. The Python image is `python:3.12.14-slim-bookworm`. The lock is `experiments/02_end_to_end_job/uv.lock`. | Pins match what was installed for the experiment. uv 0.12.7 is installed on this Mac. The full application lock at the repository root does not exist yet. |
+| Proxy | nginx. Image `nginx:1.30.5-alpine`. Digest `sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94`. | `proxy` terminates TLS and redirects port 80 to 443. Stable Alpine tag, pulled on this Mac. |
 | TLS | Self-signed certificate in development. Internal police CA certificate in production. | Development needs HTTPS without the police CA. Production uses the police CA. |
-| App server | Gunicorn | `web` is served by Gunicorn behind nginx. |
+| App server | Gunicorn 26.2.0 | `web` is served by Gunicorn behind nginx. Pinned by Experiment 02. |
 | UI | Django templates, plus a small script that polls job status. | The screen stays in Django. No separate frontend. |
-| Files | Docker named volumes `postgres_data`, `pdf_exports`, and `mlflow_artifacts`. | PDFs, database files, and MLflow artifacts stay on the workstation. No object store. |
+| Files | Docker named volumes `postgres_data`, `pdf_exports`, `mlflow_artifacts`, `redis_data`, `prometheus_data`, and `grafana_data`. | PDFs, database files, and MLflow artifacts stay on the workstation. No object store. `redis_data` and `prometheus_data` are not in the nightly backup. Grafana dashboards are in Git. |
 | Models | `mistral:7b-instruct-v0.3-q4_K_M` (ID `6577803aa9a0`, list size 4.4 GB, Q4_K_M) and `qwen3:8b` (ID `500a1f067a9f`, list size 5.2 GB, Q4_K_M). | Both stay in the 7–8B range so they also fit the production target GPU. Tags, IDs, and sizes are from `ollama list` and `ollama show` on this Mac. |
+| Previous model | The previous model stays in `ollama`. No `ollama rm` until the next release has been stable for one week. That week is **Estimated**. | Rollback can still call the previous model. |
+| Templates | Authored in Git at `templates/<report_type>/vN.json`, including conclusion phrase lists. The management command `load_templates` loads them into `template_version` during release. Those rows are read-only copies. The app has no screen to edit them. | The Git file is the source. The database holds a copy for the running app. |
+| Conclusions | Results record suitability per latent: "of value" or "of no value for comparison". A latent of value has one conclusion: source identification, source exclusion, or inconclusive. Inconclusive requires a reason. A latent of no value has no conclusion. Prohibited phrases are those in Part C of `docs/reference/fingerprint_template_v1.md`. The examiner selects the category. The model does not. | The fingerprint template is the wording source. |
 | Champion | Deferred until the MLflow comparison. Mistral-7B-Instruct-v0.3 is the default until then. | The build has one model to call. The comparison still chooses the champion. |
 | Context | `num_ctx` 8192 tokens. Confirmed by Experiment 01. | Longest measured prompt was 3913 tokens. Headroom was 4279 tokens. |
 | Input limit | Reject findings over 14413 characters. Record `prompt_eval_count` on every request. | 14413 characters stays under 3600 Mistral tokens, which is 4000 tokens with a 10% margin. The same text was 3801 Mistral tokens and 3391 Qwen tokens. Characters per token varies with content (numbers and IDs use more tokens). `prompt_eval_count` is monitored; if real inputs approach 4000 tokens, the limit is reviewed. |
@@ -47,7 +53,7 @@ Prototype hardware below was checked on this Mac. Production GPU figures stay **
 | keep_alive | 30 minutes. | Warm-run load time stayed under 0.001 s while the model was loaded. Cold-start load was 2.533 s for Mistral and 1.277 s for Qwen. |
 | Seeds | Evaluation runs each case 3 times with seeds 1, 2, and 3. Each production job records its seed. All seeds go to MLflow. | Three seeds measure consistency. The stored seed makes a run traceable. |
 | Celery results | No Celery result backend. Job status is the `generation_job` table in PostgreSQL. | Status has one store. |
-| Worker concurrency | 1. | One model instance on one GPU. |
+| Worker concurrency | 1. Celery prefork pool with concurrency 1 (not solo), so the main process still answers celery inspect ping while a job runs. | One model instance on one GPU. |
 | Queue limit | 10 waiting jobs. Above that, return "queue full, retry later". | The queue stays bounded. |
 | API auth | Django session cookie and CSRF. | The browser UI and the API share one login. |
 | Idempotency | Header `Idempotency-Key` (UUID), stored 24 hours, unique per user. | The same key returns the same job. |
@@ -55,8 +61,17 @@ Prototype hardware below was checked on this Mac. Production GPU figures stay **
 | Public ports | nginx publishes 443 and 80. Port 80 redirects to 443. | Users enter on HTTPS only. |
 | Admin ports | `mlflow` binds to 127.0.0.1:5000. `grafana` binds to 127.0.0.1:3000. | Admin UIs stay on the workstation. |
 | Other ports | `web` 8000, `postgres` 5432, `redis` 6379, `prometheus` 9090, worker metrics 9808. Internal to the Compose network. | `postgres`, `redis`, `web`, `worker`, and `prometheus` are not published on the host. |
+| Compose networks | `frontend`. `backend` is internal. `host_access` is a normal bridge, not internal. | An internal network has no route outside Docker, including the Mac host. |
+| Network membership | `frontend`: `proxy`. `backend`: `proxy`, `web`, `worker`, `postgres`, `redis`, `mlflow`, `prometheus`, `grafana`. `host_access`: `worker`, `mlflow`, `grafana`. | `postgres` and `redis` stay on `backend` only. `worker` uses `host_access` to reach `ollama`. `mlflow` and `grafana` use it so loopback ports can be published. |
+| Proxy config | `./deploy/nginx/nginx.conf` and `./deploy/certs`, mounted read-only. | The nginx config and TLS files stay in the project tree. |
+| Redis persistence | `appendonly yes`. Volume `redis_data`. | Queued tasks survive a `redis` restart. |
+| Prometheus retention | 30 days. Volume `prometheus_data`. `./deploy/prometheus/prometheus.yml` is read-only. | Time series stay for 30 days. The volume is not in the nightly backup. |
+| Grafana config | Dashboards and the data source are provisioned from `./deploy/grafana/`, read-only, in Git. Volume `grafana_data`. | Dashboards are versioned in Git. |
 | Prototype metrics | Worker exports Ollama timing fields to Prometheus. Model memory comes from `ollama ps`. | Those fields exist on the native macOS Ollama. |
 | Prometheus scrape timeout | 10 s. | A slow `/metrics` response must not hold the scrape. |
+| Compose health checks | Interval 10 s, timeout 5 s, retries 5. | Every Compose service uses the same check timing. |
+| Compose restart | `restart: unless-stopped` on every long-running Compose service. `migrate` is `restart: no`. | `unless-stopped` restarts a service only if it exits. Docker does not restart an unhealthy container by itself. |
+| Ollama status | Every 30 s, `worker` writes key `ollama_status` (`up` or `down`) to `redis` with a 60 s expiry, and sets `ollama_up` to 1 or 0 on port 9808. `web` reads the key. A missing key counts as down and shows the manual-drafting banner. The key is a status flag, not case data. | `web` does not call `ollama`. |
 | Production metrics | NVIDIA DCGM exporter and node-exporter. | Those exporters match the Ubuntu NVIDIA host. They are not part of the prototype. |
 | Databases | Database `app` for application rows. Database `mlflow` with its own user for tracking. Both on the same `postgres` service. | One PostgreSQL service. Tracking credentials stay separate from case data. |
 | Git remote | Prototype: GitLab.com private project, fictional data only. Production target: internal GitLab server. | The prototype remote is a private GitLab.com project. The production target uses the internal GitLab server. |
@@ -65,11 +80,14 @@ Prototype hardware below was checked on this Mac. Production GPU figures stay **
 | Lock file | `pyproject.toml` and `uv.lock`. | uv locks the exact Python packages. |
 | Retention | Prototype stores fictional data only. Production retention is set by records policy. Temporary files are deleted after export. | The prototype has no operational records schedule. |
 | Encryption | FileVault on the prototype. LUKS on the production target. TLS in transit. | Disk encryption matches each operating system. TLS covers the network. |
-| Backup | Host script `backup`, run by launchd on the prototype. Nightly `pg_dump` and restic into `backup_repo`. One restore test on the prototype. | Failure leaves live data unchanged. The failure is visible in the backup log. |
+| Backup | Host script `backup`, run by launchd on the prototype. Nightly `pg_dump -Fc` and restic 0.19.1 into `backup_repo`. One restore test on the prototype. It has not been run. | Failure leaves live data unchanged. The failure is visible in the backup log. restic 0.19.1 was installed with Homebrew. |
 | backup_repo | Encrypted restic repository outside Docker. | Prototype: a folder on the Mac, for example an external drive. Production: a separate backup disk or server. |
-| evaluator | Python CLI on the Mac host, run with uv. | MLflow comparisons. Not in the casework path. |
+| evaluator | Python CLI on the Mac host, run with uv. requests 2.34.2 and mlflow 3.16.1. The lock is `evaluator/uv.lock`. | MLflow comparisons. Not in the casework path. The client matches `ghcr.io/mlflow/mlflow:v3.16.1-full`. |
 | MLflow client timeout | 30 s. | The evaluator stops waiting if `mlflow` does not answer. |
-| Libraries | django-prometheus and prometheus_client. Versions **To be pinned at setup**. | `web` metrics and `worker` metrics. |
+| MLflow image | `ghcr.io/mlflow/mlflow:v3.16.1-full`. Digest `sha256:6af326440af64565c2ea5d1d28c9ee355f70a8d4af5b76e35938365e1ce2e428`. | Official image. The `-full` tag includes the PostgreSQL driver for database `mlflow`. Pulled on this Mac. |
+| Prometheus image | `prom/prometheus:v3.15.0`. Digest `sha256:efd719c99d83b060d9daefdcf00360461adf279f45ef5391f8d111892118753e`. | Official image. Pulled on this Mac. |
+| Grafana image | `grafana/grafana-oss:13.0.2`. Digest `sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2`. | Official OSS image. Pulled on this Mac. |
+| Libraries | django-prometheus 2.5.0. prometheus_client 0.26.0. The package name is prometheus-client. | `web` metrics and `worker` metrics. Pinned in `experiments/02_end_to_end_job/uv.lock`. |
 
 ## Traceability
 

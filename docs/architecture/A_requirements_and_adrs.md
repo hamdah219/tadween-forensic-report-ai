@@ -94,11 +94,11 @@ Out of scope:
 
 **Options considered.** Django 5.2 LTS with Django REST Framework. FastAPI as a separate API.
 
-**Decision.** Django 5.2 LTS and Django REST Framework. Gunicorn serves `web`. Screens are Django templates.
+**Decision.** Django 5.2.18 and Django REST Framework 3.18.3. Gunicorn 26.2.0 serves `web`. Screens are Django templates.
 
 **Trade-offs.** Django includes users, forms, and admin. FastAPI is a smaller API layer, but the screens would still need another app.
 
-**Consequences.** One app owns permissions, forms, and `/api/v1`. The Django REST Framework patch is still to be pinned at setup.
+**Consequences.** One app owns permissions, forms, and `/api/v1`. Experiment 02 pinned these versions.
 
 **Status.** Accepted
 
@@ -108,11 +108,11 @@ Out of scope:
 
 **Options considered.** PostgreSQL 17. SQLite.
 
-**Decision.** PostgreSQL 17. The `mlflow` database and user sit on the same `postgres` service.
+**Decision.** PostgreSQL 17.11. Image tag `postgres:17.11`. The `mlflow` database and user sit on the same `postgres` service.
 
 **Trade-offs.** PostgreSQL handles concurrent edits. SQLite is one file and is weaker when `web` and `worker` write together.
 
-**Consequences.** Approval is one transaction. A late model result does not overwrite a newer edit. The image tag is still to be pinned at setup.
+**Consequences.** Approval is one transaction. A late model result does not overwrite a newer edit.
 
 **Status.** Accepted
 
@@ -164,7 +164,7 @@ Out of scope:
 
 **Options considered.** Celery with Redis. Django-Q2. A synchronous call inside the HTTP request.
 
-**Decision.** Celery `worker` and `redis`. Concurrency is 1. At most 10 jobs wait.
+**Decision.** Celery 5.6.3 and Redis 7.4.11 (image `redis:7.4.11`). Concurrency is 1. At most 10 jobs wait.
 
 **Trade-offs.** Celery supports task time limits, retries, and late acknowledgement, which enforce the 180 s timeout and avoid losing jobs if the worker stops. Django-Q2 could use the database as a broker and avoid Redis, but has fewer of these controls. A synchronous call would hold the page for the whole generation. The cost of Celery is the extra redis service.
 

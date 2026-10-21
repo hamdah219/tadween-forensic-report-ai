@@ -1,0 +1,10 @@
+GET /health HTTP 200 client_s 0.001238
+ok
+POST /api/v1/login HTTP 204 client_s 0.195852
+
+POST /api/v1/generation-jobs HTTP 202 client_s 0.007436
+{"job_id":"95140a1d-fe7e-4148-a846-00aade04dab7","status":"queued"}
+GET /api/v1/generation-jobs/95140a1d-fe7e-4148-a846-00aade04dab7 HTTP 200 client_s 0.020864
+{"job_id":"95140a1d-fe7e-4148-a846-00aade04dab7","status":"failed","error_code":"ollama_timeout"}
+POST_TO_TERMINAL_S 2.030330
+TERMINAL_STATUS failed

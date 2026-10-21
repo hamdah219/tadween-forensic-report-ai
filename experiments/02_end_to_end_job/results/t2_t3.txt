@@ -1,0 +1,20 @@
+FINDINGS_START
+Case FP-EXP02-001 is fictional. It is not one of the 12 evaluation cases. Lift FP-E2-01 came from a training mug in Room 7. The ridge detail is broken. The print is of no value for comparison. There is no conclusion.
+
+FINDINGS_END
+GET /health HTTP 200 client_s 0.001254
+ok
+POST /api/v1/login HTTP 204 client_s 0.177191
+
+POST /api/v1/generation-jobs HTTP 202 client_s 0.172262
+{"job_id":"c0dded33-7e7a-4d3e-bd17-5b81fe39d302","status":"queued"}
+POST_TO_BODY_S 0.172304
+GET /api/v1/generation-jobs/c0dded33-7e7a-4d3e-bd17-5b81fe39d302 HTTP 200 client_s 0.022636
+{"job_id":"c0dded33-7e7a-4d3e-bd17-5b81fe39d302","status":"processing"}
+GET /api/v1/generation-jobs/c0dded33-7e7a-4d3e-bd17-5b81fe39d302 HTTP 200 client_s 0.021784
+{"job_id":"c0dded33-7e7a-4d3e-bd17-5b81fe39d302","status":"completed","draft":" In the context of a fictional forensic investigation, Case FP-EXP02-001 was not part of the initial 12 evaluation cases. The latent print discovered in Case FP-E2-01 originated from a training mug located in Room 7. Unfortunately, due to the broken ridge detail, the print was deemed unsuitable for comparison purposes. No definitive conclusion was reached in this case."}
+POST_TO_TERMINAL_S 4.226818
+TERMINAL_STATUS completed
+T3_REPEAT
+POST /api/v1/generation-jobs HTTP 200 client_s 0.011580
+{"job_id":"c0dded33-7e7a-4d3e-bd17-5b81fe39d302","status":"completed","draft":" In the context of a fictional forensic investigation, Case FP-EXP02-001 was not part of the initial 12 evaluation cases. The latent print discovered in Case FP-E2-01 originated from a training mug located in Room 7. Unfortunately, due to the broken ridge detail, the print was deemed unsuitable for comparison purposes. No definitive conclusion was reached in this case."}

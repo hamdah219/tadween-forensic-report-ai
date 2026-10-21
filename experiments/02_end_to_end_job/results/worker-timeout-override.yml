@@ -1,0 +1,4 @@
+services:
+  worker:
+    environment:
+      OLLAMA_TIMEOUT_S: "1"

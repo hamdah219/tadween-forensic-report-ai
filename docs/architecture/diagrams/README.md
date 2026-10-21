@@ -11,5 +11,5 @@ The seven views below are required. They can share a figure only if every view i
 | 3 | Sequence | `C_interfaces.md` | One draft from sign-in to saved result, plus timeout and invalid-output failures. A late result must not overwrite a newer edit. |
 | 4 | Data | `E_data.md` | Flows into `postgres`, Git, `mlflow`, and the PDF file location. Entities, keys, and which store holds operational rows versus fictional evaluation artifacts. |
 | 5 | AI execution | `D_ai_architecture.md` | Validate → build prompt → HTTP call to `ollama` → check output → save draft or failure. Show the manual-drafting fallback. |
-| 6 | Deployment | `F_deployment.md` | One Linux workstation, one GPU, Compose services, published HTTPS port, internal ports, volumes, and startup order. |
+| 6 | Deployment | `F_deployment.md` | Prototype MacBook, native `ollama`, Compose services, three networks, published HTTPS port, internal ports, volumes, and startup order. The Ubuntu production target is described in the text. |
 | 7 | DevOps and MLOps lifecycle | `G_devops_mlops.md` | Software path (branch, CI, release) separate from the model path (MLflow, gates, champion, monitor, rollback). |

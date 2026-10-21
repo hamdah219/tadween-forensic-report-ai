@@ -35,20 +35,7 @@ On the prototype, Ollama 0.40.6 runs natively on macOS and uses the Metal GPU. `
 
 Temperature 0.2 ran in Experiment 01. Its effect on draft quality is tested in the MLflow comparison.
 
-Experiment 01 measured these times. Wall seconds are the script clock. Total seconds and load seconds come from the Ollama response. Raw values are in `experiments/01_ollama_smoke_test/results/summary.csv`.
-
-| Model | Run | Seed | Wall s | Total s | Load s | Prompt tokens | Output tokens | Tokens/s | Loaded size |
-|---|---|---|---|---|---|---|---|---|---|
-| mistral:7b-instruct-v0.3-q4_K_M | cold | 1 | 5.115 | 5.106 | 2.533465 | 223 | 160 | 74.0290 | 5.6 GB |
-| mistral:7b-instruct-v0.3-q4_K_M | warm | 1 | 2.206 | 2.202 | 0.000622 | 223 | 160 | 73.2651 | 5.6 GB |
-| mistral:7b-instruct-v0.3-q4_K_M | warm | 2 | 2.202 | 2.199 | 0.000549 | 223 | 160 | 73.3667 | 5.6 GB |
-| mistral:7b-instruct-v0.3-q4_K_M | warm | 3 | 2.118 | 2.114 | 0.000593 | 223 | 152 | 72.5365 | 5.6 GB |
-| mistral:7b-instruct-v0.3-q4_K_M | long | 1 | 8.054 | 8.043 | 0.000833 | 3913 | 136 | 65.4921 | 5.6 GB |
-| qwen3:8b | cold | 1 | 3.553 | 3.550 | 1.276820 | 202 | 122 | 63.5054 | 5.8 GB |
-| qwen3:8b | warm | 1 | 1.943 | 1.940 | 0.000515 | 202 | 122 | 63.5144 | 5.8 GB |
-| qwen3:8b | warm | 2 | 1.936 | 1.933 | 0.000517 | 202 | 122 | 63.8141 | 5.8 GB |
-| qwen3:8b | warm | 3 | 1.940 | 1.937 | 0.000543 | 202 | 122 | 63.6441 | 5.8 GB |
-| qwen3:8b | long | 1 | 10.32 | 10.316 | 0.000449 | 3488 | 263 | 57.0617 | 5.8 GB |
+Experiment 01 measured both models at 100% GPU, 5.6 GB (Mistral) and 5.8 GB (Qwen) loaded, and 1.936–10.32 s per request. Full results: Section I.
 
 The longest wall-clock time was 10.32 s. Cold-start load was 2.533 s for Mistral and 1.277 s for Qwen. Warm load stayed under 0.001 s. Mistral's warm drafts added a microscope that was not in the input.
 
@@ -68,8 +55,11 @@ The longest wall-clock time was 10.32 s. Cold-start load was 2.533 s for Mistral
 |---|---|---|
 | Schema | The body is valid JSON, matches the schema, and each of the five headings appears exactly once. | `invalid_output` |
 | Placeholder | Every placeholder required by the template is present exactly. No unknown placeholder appears. | `critical_content_missing` |
-| Reference | Every `source_reference` points to an existing evidence ID or finding. | `invalid_output` |
-| Conclusion | The Conclusions section must contain the approved phrase for the expert's selected category and must not contain any phrase from the other categories (for example, "identified", "match", or "excluded" when the category is "insufficient for comparison"). The phrase lists are versioned with the template. | `critical_content_missing` |
+| Reference | Every `source_references` entry points to an existing evidence ID or finding. | `invalid_output` |
+| One conclusion | Every latent of value has exactly one conclusion. A latent of no value has none. | `critical_content_missing` |
+| Phrase | Each conclusion phrase matches its category word for word. | `critical_content_missing` |
+| Inconclusive reason | Every inconclusive has a stated reason. | `critical_content_missing` |
+| Prohibited phrase | No prohibited phrase from Part C of the template appears anywhere in the report. | `invented_fact` |
 | Limitation | Every stated limitation appears. | `critical_content_missing` |
 | Invented fact | A number, evidence ID, or term from the controlled equipment and methods list appears in the draft and not in the findings. | `invented_fact` |
 
@@ -94,9 +84,12 @@ flowchart TD
   c1["7a. Schema check"]
   c2["7b. Placeholder check"]
   c3["7c. Reference check"]
-  c4["7d. Conclusion check"]
-  c5["7e. Limitation check"]
-  c6["7f. Invented-fact check"]
+  c4a["7d. One conclusion per latent of value"]
+  c4b["7e. Phrase matches the category"]
+  c4c["7f. Inconclusive has a reason"]
+  c4d["7g. No prohibited phrase"]
+  c5["7h. Limitation check"]
+  c6["7i. Invented-fact check"]
   s8["8. Restore placeholders in software"]
   s9["9. result_writer saves the AI draft"]
   s10["10. Expert reviews and edits"]
@@ -116,10 +109,16 @@ flowchart TD
   c1 -->|invalid_output, SQL| fail
   c2 -->|pass, function call| c3
   c2 -->|critical_content_missing, SQL| fail
-  c3 -->|pass, function call| c4
+  c3 -->|pass, function call| c4a
   c3 -->|invalid_output, SQL| fail
-  c4 -->|pass, function call| c5
-  c4 -->|critical_content_missing, SQL| fail
+  c4a -->|pass, function call| c4b
+  c4a -->|critical_content_missing, SQL| fail
+  c4b -->|pass, function call| c4c
+  c4b -->|critical_content_missing, SQL| fail
+  c4c -->|pass, function call| c4d
+  c4c -->|critical_content_missing, SQL| fail
+  c4d -->|pass, function call| c5
+  c4d -->|invented_fact, SQL| fail
   c5 -->|pass, function call| c6
   c5 -->|critical_content_missing, SQL| fail
   c6 -->|pass, function call| s8
@@ -179,8 +178,8 @@ Fictional example for case FP-TEST-2026-001. This is not one of the 12 evaluatio
       "source_references": ["FP-T-01"]
     },
     {
-      "heading": "Conclusions",
-      "text": "Lift FP-T-01 had insufficient detail for comparison.",
+      "heading": "Results",
+      "text": "Latent print FP-T-01 is of no value for comparison.",
       "source_references": ["FP-T-01"]
     }
   ]

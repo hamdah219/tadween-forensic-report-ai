@@ -1,16 +1,21 @@
 # I. Architecture validation
 
-This section is worth 5 points. Experiment 01 has been run. Experiment 02 is still an outline. Details of the run are in `experiments/README.md`.
+Both experiments have been run on this Mac. Details are in `experiments/README.md`. Measured numbers come from those runs. The 120 s P90 figure and the production GPU figures are targets or estimates. They are not measurements from these tests.
 
-Measured numbers come from the Mac run. The 120 s P90 figure and the production GPU figures are targets or estimates. They are not measurements from this test.
+## Summary of both experiments
+
+| Experiment | Question | Result | Design impact |
+|---|---|---|---|
+| 01 | Can both candidate models run on this Mac with the locked settings, and how much memory and time do they use? | Both ran at 100% GPU. The longest wall-clock time was 10.32 s. Mistral's warm drafts added a microscope. | The character limit is 14413. `keep_alive` is 30 minutes. Validators must flag invented terms. No champion is chosen from this run. |
+| 02 | Does a generation job pass end to end, and do the failure paths behave as designed? | `worker` reached native Ollama. The completed row took 3.922239 s. The idempotent POST took 0.011580 s. Timeout and unavailable stored the right codes and kept the findings. `web` (internal network only) could not resolve the host, and its published port was not exposed. | `host_access` is required. The `OLLAMA_HOST` fallback was not needed. A retry must write a log line and increment `ollama_retry_total`. Validators and fixed conclusion phrases stay required. |
 
 ## Experiment 01 — `01_ollama_smoke_test`
 
-### Question
+### Experiment 01 — Question
 
 Can both candidate models run on this Mac, with native Ollama on the Metal GPU, using the locked settings? How much memory and time do they use?
 
-### Setup
+### Experiment 01 — Setup
 
 - Hardware: MacBook Pro, Apple M4 Max, 32 GPU cores, Metal 3, 36 GB unified memory. `system_profiler` reports Metal 3. It does not report a separate GPU driver version.
 - Ollama: 0.40.6, native on macOS. `web` and `worker` were not used.
@@ -18,7 +23,7 @@ Can both candidate models run on this Mac, with native Ollama on the Metal GPU, 
 - Settings: `num_ctx` 8192, `num_predict` 1024, `temperature` 0.2, timeout 180 s, `keep_alive` 30 minutes. Seeds 1, 2, and 3 on the warm short drafts.
 - Case: one fictional smoke-test case with lifts FP-SMK-01 and FP-SMK-02. This is not one of the 12 evaluation cases.
 
-### Commands
+### Experiment 01 — Commands
 
 ```
 ollama pull mistral:7b-instruct-v0.3-q4_K_M
@@ -33,7 +38,7 @@ uv run --python 3.12 --with requests experiments/01_ollama_smoke_test/run.py
 
 The script called `POST http://localhost:11434/api/generate` with `stream: false`. It ran `ollama stop` before each cold start and `ollama ps` after each recorded request.
 
-### Measured results
+### Experiment 01 — Measured results
 
 `ollama ps` reported `100% GPU` and context 8192 on every request. Total seconds are the API `total_duration` field divided by 1e9. Load seconds are `load_duration` divided by 1e9. The raw nanoseconds are in `experiments/01_ollama_smoke_test/results/summary.csv`.
 
@@ -52,7 +57,7 @@ The script called `POST http://localhost:11434/api/generate` with `stream: false
 
 The findings text alone measured 3801 tokens on Mistral and 3391 tokens on Qwen. That text is 15218 characters. The full long prompts measured 3913 tokens (Mistral) and 3488 tokens (Qwen).
 
-### Observations
+### Experiment 01 — Observations
 
 - Both models ran at 100% GPU. The loaded size was 5.6 GB for Mistral and 5.8 GB for Qwen.
 - Warm wall-clock times were 2.118 s to 2.206 s for Mistral and 1.936 s to 1.943 s for Qwen. That is about 2 s. Long-input wall-clock time was 8.054 s for Mistral and 10.32 s for Qwen. The longest measured run was 10.32 s. The 120 s P90 figure is a target. The 180 s timeout is a limit. Every measured run was under both.
@@ -61,11 +66,11 @@ The findings text alone measured 3801 tokens on Mistral and 3391 tokens on Qwen.
 - Qwen's three warm drafts were the same text for seeds 1, 2, and 3 at temperature 0.2.
 - The same long text counted 3801 tokens on Mistral and 3391 tokens on Qwen.
 
-### Limitations
+### Experiment 01 — Limitations
 
 This run used one fictional smoke-test case. It did not apply concurrent load. It was measured on the Mac. The production GPU was not measured, so production GPU figures stay Estimated. This was not a quality evaluation. No champion is chosen from it.
 
-### Design implications
+### Experiment 01 — Design implications
 
 - Feasibility is confirmed on the prototype. Both models fit in memory. Both finished inside the latency target and the timeout.
 - Output validation must flag terms in the draft that are not in the source findings. The prompt must say that only listed equipment and methods may be mentioned.
@@ -87,12 +92,59 @@ Character-limit calculation, using the Mistral findings probe:
 
 ## Experiment 02 — `02_end_to_end_job`
 
-- Path: `web` → `postgres` → `redis` → `worker` → `ollama` → draft row in `postgres`.
-- Include one timeout failure. The findings stay saved. The job status is failed. Manual drafting stays available.
-- Leave the results blank until the run.
+### Experiment 02 — Question
 
-## Rules
+Does a generation job pass end to end (`web` → `postgres` → `redis` → `worker` → native `ollama` via `host.docker.internal` on `host_access` → `postgres`), and do the failure paths behave as designed?
 
-- Put measured numbers and estimates in separate sentences.
-- A failed check is recorded. It is not replaced with a guess.
-- State the design change each result supports, such as the timeout, the queue limit, or which model still fits on the GPU.
+### Experiment 02 — Setup
+
+The skeleton is `experiments/02_end_to_end_job/`. It is not the full application.
+
+- Services: `postgres`, `redis`, `web`, `worker`, and the one-off `migrate`. `ollama` stayed native on the Mac. `proxy`, `mlflow`, `prometheus`, and `grafana` were not in this run.
+- Networks: `backend` is internal and holds every Compose service. `host_access` is a normal bridge and holds `worker` only.
+- Pins from this run: Python 3.12.14, Django 5.2.18, Django REST Framework 3.18.3, Celery 5.6.3, redis client 8.1.0, psycopg 3.3.6, Gunicorn 26.2.0, image `postgres:17.11`, image `redis:7.4.11`, Ollama 0.40.6.
+- Input: `finding.txt`, case FP-EXP02-001, lift FP-E2-01. It is fictional. It is not one of the 12 evaluation cases.
+- The skeleton has no validators. The calls were sent from inside the `web` container.
+
+### Experiment 02 — Commands
+
+```
+docker compose up -d --build
+docker compose exec -T web python manage.py create_test_user
+```
+
+T1 called `GET http://host.docker.internal:11434/api/version` from `worker`, then from `web`. T2 logged in, posted `finding.txt`, and polled every 2 s. T3 repeated that POST with the same `Idempotency-Key`. T4 recreated `worker` with `OLLAMA_TIMEOUT_S=1`, posted a job, then restored 180. T5 stopped native Ollama, posted a job, then started Ollama again. Raw outputs are in `experiments/02_end_to_end_job/results/`.
+
+### Experiment 02 — Measured results
+
+Client times include the 2 s polling pause. Row time is `finished_at` minus `created_at`. Those are separate measurements.
+
+| Test | Expected | Observed | Pass/fail | Measured time |
+|---|---|---|---|---|
+| T1 | `worker` gets a version. `web` cannot. | `worker` HTTP 200, `{"version":"0.40.6"}`. `web` raised `URLError`, errno -3, temporary failure in name resolution. | Pass | Not timed. |
+| T2 | POST 202, then completed. The row stores the Ollama timings. | POST HTTP 202. Polls HTTP 200: `processing`, then `completed`. Job `c0dded33-7e7a-4d3e-bd17-5b81fe39d302`. Row: model `mistral:7b-instruct-v0.3-q4_K_M`, seed 1, `prompt_eval_count` 94, `eval_count` 95, `total_duration_ms` 3735. | Pass | Client 4.226818 s. Row 3.922239 s. |
+| T3 | Same `job_id`, HTTP 200. | Same job `c0dded33-7e7a-4d3e-bd17-5b81fe39d302`, HTTP 200. | Pass | That POST took 0.011580 s. |
+| T4 | `failed`, `ollama_timeout`. `findings_text` kept. Timeout then put back to 180. | Status `failed`, `error_code` `ollama_timeout`. The findings text was unchanged. `printenv` after restore was `180`. | Pass | Row 1.021250 s. Client 2.030330 s. |
+| T5 | `failed`, `ollama_unavailable`, after one retry. | Status `failed`, `error_code` `ollama_unavailable`. Polls were `processing`, `processing`, then `failed`. | Pass | Row 5.040427 s. Client 6.086109 s. |
+
+### Experiment 02 — Observations
+
+- `127.0.0.1:8000` refused the connection. The container config had the binding, and the published port list was empty.
+- `web` failed T1 by DNS. `host.docker.internal` did not resolve.
+- `osascript` quit of Ollama returned `User canceled` (-128). The version endpoint still returned HTTP 200. `kill` stopped the processes. `open -a Ollama` brought it back. The third version check returned `{"version":"0.40.6"}`.
+- The worker log did not print a retry line. T5's row time is 5.040427 s. The task waits 5 s before the second connection attempt.
+- `GET` does not return `prompt_eval_count`, `eval_count`, or `total_duration_ms`. Those values were read from `postgres`.
+- The completed draft added wording that is not in the finding, including "forensic investigation" and "No definitive conclusion was reached."
+
+### Experiment 02 — Limitations
+
+One job per test. No concurrency. The skeleton has no `proxy`, no validators, and no full permissions. The calls were sent from inside the `web` container. This was measured on the Mac. The production target was not measured.
+
+### Experiment 02 — Design implications
+
+- Confirmed: an internal-only network blocks both host access (`web` could not resolve `host.docker.internal`) and port publishing (`127.0.0.1:8000` was not published). This supports the Section F design: `proxy` on `frontend`, and `worker`, `mlflow`, and `grafana` on `host_access`.
+- Confirmed: `worker` reaches native `ollama` through `host_access`. No `OLLAMA_HOST=0.0.0.0` fallback is needed.
+- Confirmed: the end-to-end job row time was 3.922239 s. The idempotent repeat took 0.011580 s. The timeout and unavailable paths store the right codes and keep the findings.
+- Gap found: the retry left no log line. Add a log line and a Prometheus counter `ollama_retry_total`. Sections C and H state that counter.
+- Second evidence of invented wording ("forensic investigation", "No definitive conclusion was reached") in a skeleton without validators. This confirms the Section D validators and the rule that conclusion sentences come only from the template's fixed phrases.
+- Operating note: stop native Ollama with `pkill ollama`. `osascript` quit did not stop it.

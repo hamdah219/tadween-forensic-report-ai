@@ -53,6 +53,8 @@ One user has one role in a section. The unique key is `(user_id, section_id)`.
 
 `section_list` holds the report headings. It is not the `section` table. The unique key is `(report_type, version_no)`.
 
+`conclusion_phrases` holds the suitability phrases, the three categories with their phrases, the inconclusive reasons, and the prohibited-phrase list. The source is `docs/reference/fingerprint_template_v1.md`.
+
 #### input_revision
 
 | Column | Type | Key | Constraints |
@@ -64,7 +66,7 @@ One user has one role in a section. The unique key is `(user_id, section_id)`.
 | created_by | bigint | FK | NOT NULL, references `auth_user` |
 | created_at | timestamptz | | NOT NULL |
 
-`findings` holds evidence items, findings, `conclusion_category`, and limitations. The unique key is `(case_id, revision_no)`. A row is never updated. A new edit inserts a new revision.
+`findings` holds evidence items, findings, suitability, `conclusion_category` when a latent is of value, and limitations. A latent of no value has no conclusion. The unique key is `(case_id, revision_no)`. A row is never updated. A new edit inserts a new revision.
 
 #### generation_job
 
@@ -273,7 +275,7 @@ flowchart TD
   mlflow -->|SQL| mlflowDb
   mlflow -->|file| artifacts
 
-  pg -->|SQL pg_dump| backup
+  pg -->|"pg_dump -Fc, SQL"| backup
   pdf -->|restic, file read| backup
   artifacts -->|restic, file read| backup
   backup -->|restic, encrypted file write| backupRepo

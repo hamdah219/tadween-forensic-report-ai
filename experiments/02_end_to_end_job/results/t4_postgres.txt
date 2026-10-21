@@ -1,0 +1,7 @@
+---PSQL---
+                  id                  | status |   error_code   |                                                                                                      findings_text                                                                                                       
+--------------------------------------+--------+----------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 95140a1d-fe7e-4148-a846-00aade04dab7 | failed | ollama_timeout | Case FP-EXP02-001 is fictional. It is not one of the 12 evaluation cases. Lift FP-E2-01 came from a training mug in Room 7. The ridge detail is broken. The print is of no value for comparison. There is no conclusion.+
+                                      |        |                | 
+(1 row)
+

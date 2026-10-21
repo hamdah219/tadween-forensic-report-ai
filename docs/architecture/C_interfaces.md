@@ -107,7 +107,7 @@ The browser creates a job and receives HTTP 202. `web` queues the job in `redis`
 | Payload | `job_id` only. `redis` does not store case text. |
 | Authentication | The Compose network. The browser cannot reach `redis`. |
 | Settings | `acks_late` true. Reject the task if the worker is lost. Soft time limit 180 s. Hard time limit 200 s. |
-| Retry | Once, after 5 s, and only for an `ollama` connection error. |
+| Retry | Once, after 5 s, and only for an `ollama` connection error. The retry writes one log line and increments `ollama_retry_total` on `worker` port 9808. |
 | No retry | Timeout and invalid output. The job is marked failed. The user can regenerate. |
 | Idempotency | The `Idempotency-Key` already created one job. A redelivered task uses the same `job_id`. |
 | Error handling | A lost worker returns the task to the queue. `result_writer` will not create a second draft. |
@@ -124,7 +124,7 @@ The browser creates a job and receives HTTP 202. `web` queues the job in `redis`
 | Response fields used | `response`, `prompt_eval_count`, `eval_count`, `total_duration`, `load_duration`, `eval_duration`. |
 | Authentication | None. `ollama` is reachable from `worker` and from localhost only. |
 | Timeout | Client timeout 180 s. |
-| Retry | Connection refused: one retry, under the I5 rule. |
+| Retry | Connection refused: one retry, under the I5 rule. That attempt writes the log line and increments `ollama_retry_total`. |
 | No retry | HTTP 404 model not found: status failed, and a configuration alert. Timeout: failed, code `ollama_timeout`. Body is not valid JSON, or it fails the schema: failed, code `invalid_output`. |
 | Idempotency | One task calls `ollama` for one `job_id`. The retry uses the same job. |
 | Versioning | The saved draft stores the model name, prompt version, and template version. |
@@ -149,7 +149,7 @@ The browser creates a job and receives HTTP 202. `web` queues the job in `redis`
 |---|---|
 | Caller → consumer | `prometheus` → `web` and `worker` |
 | Protocol | HTTP |
-| Endpoints | `web` `/metrics` on port 8000. `worker` `/metrics` on port 9808. |
+| Endpoints | `web` `/metrics` on port 8000. `worker` `/metrics` on port 9808, including `ollama_up` and `ollama_retry_total`. |
 | Interval | 15 s. |
 | Authentication | Compose network only. `proxy` blocks `/metrics` from outside. |
 | Timeout | Scrape timeout 10 s. |
@@ -207,7 +207,7 @@ Content-Type: application/json
 }
 ```
 
-The stored findings, which the browser did not send, are: lift FP-T-01 from a training glass in Room 2 has broken ridge detail. The conclusion is insufficient detail for comparison. The limitation is that the lift cannot identify or exclude any person.
+The stored findings, which the browser did not send, are: lift FP-T-01 from a training glass in Room 2 has broken ridge detail. Results record it as of no value for comparison. There is no conclusion. The limitation is that the lift cannot identify or exclude any person.
 
 I2 response when the job is completed:
 
@@ -219,12 +219,12 @@ I2 response when the job is completed:
     {
       "heading": "Items Received",
       "text": "Fingerprint lift FP-T-01 was received from a training glass in Room 2.",
-      "source_reference": "FP-T-01"
+      "source_references": ["FP-T-01"]
     },
     {
-      "heading": "Conclusions",
-      "text": "Lift FP-T-01 had insufficient detail for comparison. No identification or exclusion could be reached.",
-      "source_reference": "rev_test_001.conclusion"
+      "heading": "Results",
+      "text": "Latent print FP-T-01 is of no value for comparison.",
+      "source_references": ["FP-T-01"]
     }
   ],
   "versions": {

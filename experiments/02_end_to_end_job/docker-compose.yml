@@ -1,0 +1,108 @@
+# Experiment 02 only. web is published on 127.0.0.1:8000.
+# The final design uses proxy on 443 instead.
+
+services:
+  postgres:
+    image: postgres:17.11
+    environment:
+      POSTGRES_USER: experiment
+      POSTGRES_PASSWORD: experiment
+      POSTGRES_DB: app
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U experiment -d app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.4.11
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    build: .
+    command: ["python", "manage.py", "migrate"]
+    environment: &app_env
+      DJANGO_SECRET_KEY: experiment-02-only-not-a-secret
+      DATABASE_URL: postgres://experiment:experiment@postgres:5432/app
+      REDIS_URL: redis://redis:6379/0
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: mistral:7b-instruct-v0.3-q4_K_M
+      OLLAMA_TIMEOUT_S: "180"
+      TEST_USERNAME: examiner
+      TEST_PASSWORD: experiment-only
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build: .
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--timeout", "30"]
+    environment:
+      <<: *app_env
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build: .
+    command: ["celery", "-A", "config", "worker", "--pool=prefork", "--concurrency=1", "--soft-time-limit=180", "--time-limit=200"]
+    environment:
+      <<: *app_env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - backend
+      - host_access
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "celery", "-A", "config", "inspect", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  backend:
+    internal: true
+  host_access:
+
+volumes:
+  postgres_data:
+  redis_data:

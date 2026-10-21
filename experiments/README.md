@@ -62,24 +62,31 @@ Long-input prompt processing time was 5.897 s for Mistral (`prompt_eval_duration
 
 ## 02_end_to_end_job
 
-**Question.** Does one generation job travel `web` → `postgres` → `redis` → `worker` → `ollama` and land as a draft row, and does a timeout leave the findings saved?
+**Question.** Does a generation job pass end to end (`web` → `postgres` → `redis` → `worker` → native `ollama` via `host.docker.internal` on `host_access` → `postgres`), and do the failure paths behave as designed?
 
-**Setup.**
+**Setup.** Run on 2026-10-20. Ollama 0.40.6 was already answering on the Mac. Compose used `postgres:17.11`, `redis:7.4.11`, and the project image. The input was `finding.txt` (case FP-EXP02-001, lift FP-E2-01). Raw outputs are in `experiments/02_end_to_end_job/results/`.
 
-- Compose services needed for this path: `web`, `worker`, `redis`, `postgres`, `ollama`.
-- One fictional case and one expert user.
-- Two runs: one normal completion, one forced timeout.
-- The timeout run must show job status failed, findings still in `postgres`, and manual drafting still available.
-
-**Commands.** To be written at run time. Include the API call, the SQL check, and how the timeout is forced.
-
-**Observed results.** Blank until the run.
-
-| Run | HTTP status | Job status in `postgres` | Findings still present | Draft row written |
+| Test | Expected | Observed | Pass/fail | Measured time |
 |---|---|---|---|---|
-| Normal | | | | |
-| Timeout | | | | |
+| T1 | `worker` gets a version. `web` cannot. | `worker` HTTP 200, `{"version":"0.40.6"}`. `web` raised `URLError`, errno -3, temporary failure in name resolution. | Pass | Not timed. |
+| T2 | POST 202, then completed. The row stores the Ollama timings. | POST HTTP 202. Polls HTTP 200: `processing`, then `completed`. Job `c0dded33-7e7a-4d3e-bd17-5b81fe39d302`. Row: model `mistral:7b-instruct-v0.3-q4_K_M`, seed 1, `prompt_eval_count` 94, `eval_count` 95, `total_duration_ms` 3735. | Pass | Client 4.226818 s from POST to the completed poll. Row `created_at` to `finished_at` 3.922239 s. |
+| T3 | Same `job_id`, HTTP 200. | Same job `c0dded33-7e7a-4d3e-bd17-5b81fe39d302`, HTTP 200. | Pass | That POST took 0.011580 s. |
+| T4 | `failed`, `ollama_timeout`. `findings_text` kept. Timeout then put back to 180. | Status `failed`, `error_code` `ollama_timeout`. The findings text was unchanged. `printenv` after restore was `180`. | Pass | Row 1.021250 s. Client 2.030330 s. |
+| T5 | `failed`, `ollama_unavailable`, after one retry. | Status `failed`, `error_code` `ollama_unavailable`. Polls were `processing`, `processing`, then `failed`. | Pass | Row 5.040427 s. Client 6.086109 s. |
 
-**Limitations.** One user and one case. This does not measure the 5-user target or backup restore.
+Client times include the 2 s pause between polls. The row time is `finished_at` minus `created_at`.
 
-**Design implication.** To be filled from the run. It confirms the async contract, the idempotent request key, and the failure path in `C_interfaces.md` and `D_ai_architecture.md`.
+**Differences from the design.**
+
+- `127.0.0.1:8000` refused the connection. `HostConfig` had the binding, and `NetworkSettings.Ports` was empty. `web` is only on the internal `backend` network. The job calls were sent from inside the `web` container to `127.0.0.1:8000`.
+- `web` failed T1 by DNS. The name `host.docker.internal` did not resolve. It was not a refused connection.
+- `osascript` quit of Ollama returned `User canceled` (-128). The version endpoint still returned HTTP 200. The processes were then stopped with `kill`. `open -a Ollama` brought it back. The third version check returned `{"version":"0.40.6"}`.
+- The worker log did not print a retry line. T5's row time is 5.040427 s. The task waits 5 s before the second connection attempt.
+- `GET` does not return `prompt_eval_count`, `eval_count`, or `total_duration_ms`. Those values were read from `postgres`.
+- The completed draft added wording that is not in the finding, including "forensic investigation" and "No definitive conclusion was reached." The job still completed.
+
+**Limitations.** One user and one fictional finding. This does not measure the 5-user target or backup restore.
+
+## Local development note
+
+On this Mac, WeasyPrint in `experiments/02_end_to_end_job` needs Homebrew `pango`, `gdk-pixbuf`, and `libffi`. Set `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` before importing it.

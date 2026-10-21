@@ -1,0 +1,14 @@
+GET /health HTTP 200 client_s 0.001299
+ok
+POST /api/v1/login HTTP 204 client_s 0.190349
+
+POST /api/v1/generation-jobs HTTP 202 client_s 0.006285
+{"job_id":"476036b1-726f-4dd4-a3b9-7e26c5e6cbb7","status":"queued"}
+GET /api/v1/generation-jobs/476036b1-726f-4dd4-a3b9-7e26c5e6cbb7 HTTP 200 client_s 0.025349
+{"job_id":"476036b1-726f-4dd4-a3b9-7e26c5e6cbb7","status":"processing"}
+GET /api/v1/generation-jobs/476036b1-726f-4dd4-a3b9-7e26c5e6cbb7 HTTP 200 client_s 0.021445
+{"job_id":"476036b1-726f-4dd4-a3b9-7e26c5e6cbb7","status":"processing"}
+GET /api/v1/generation-jobs/476036b1-726f-4dd4-a3b9-7e26c5e6cbb7 HTTP 200 client_s 0.021427
+{"job_id":"476036b1-726f-4dd4-a3b9-7e26c5e6cbb7","status":"failed","error_code":"ollama_unavailable"}
+POST_TO_TERMINAL_S 6.086109
+TERMINAL_STATUS failed

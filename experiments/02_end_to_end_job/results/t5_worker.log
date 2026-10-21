@@ -1,0 +1,25 @@
+---WORKER---
+worker-1  | 2026-10-20T10:42:41.782556086Z /app/.venv/lib/python3.12/site-packages/celery/platforms.py:841: SecurityWarning: You're running the worker with superuser privileges: this is
+worker-1  | 2026-10-20T10:42:41.782566169Z absolutely not recommended!
+worker-1  | 2026-10-20T10:42:41.782567336Z 
+worker-1  | 2026-10-20T10:42:41.782567878Z Please specify a different user using the --uid option.
+worker-1  | 2026-10-20T10:42:41.782568461Z 
+worker-1  | 2026-10-20T10:42:41.782568878Z User information: uid=0 euid=0 gid=0 egid=0
+worker-1  | 2026-10-20T10:42:41.782569669Z 
+worker-1  | 2026-10-20T10:42:41.782570128Z   warnings.warn(SecurityWarning(ROOT_DISCOURAGED.format(
+worker-1  | 2026-10-20T10:42:41.944406670Z  
+worker-1  | 2026-10-20T10:42:41.944415003Z  -------------- celery@550596788a0f v5.6.3 (recovery)
+worker-1  | 2026-10-20T10:42:41.944415920Z --- ***** ----- 
+worker-1  | 2026-10-20T10:42:41.944416586Z -- ******* ---- Linux-7.0.14-linuxkit-aarch64-with-glibc2.36 2026-10-20 10:42:41
+worker-1  | 2026-10-20T10:42:41.944417378Z - *** --- * --- 
+worker-1  | 2026-10-20T10:42:41.944417961Z - ** ---------- [config]
+worker-1  | 2026-10-20T10:42:41.944418753Z - ** ---------- .> app:         config:0xffffb4c166f0
+worker-1  | 2026-10-20T10:42:41.944419336Z - ** ---------- .> transport:   redis://redis:6379/0
+worker-1  | 2026-10-20T10:42:41.944419878Z - ** ---------- .> results:     disabled://
+worker-1  | 2026-10-20T10:42:41.944420670Z - *** --- * --- .> concurrency: 1 (prefork)
+worker-1  | 2026-10-20T10:42:41.944421211Z -- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+worker-1  | 2026-10-20T10:42:41.944421795Z --- ***** ----- 
+worker-1  | 2026-10-20T10:42:41.944422378Z  -------------- [queues]
+worker-1  | 2026-10-20T10:42:41.944422920Z                 .> celery           exchange=celery(direct) key=celery
+worker-1  | 2026-10-20T10:42:41.944423503Z                 
+worker-1  | 2026-10-20T10:42:41.944424045Z 
