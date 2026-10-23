@@ -24,7 +24,7 @@ The document to read is `docs/architecture/Architecture_Deliverable.md`. The PDF
 
 Prerequisites: Ollama 0.40.6 and uv. Pull both models first.
 
-```
+```bash
 ollama pull mistral:7b-instruct-v0.3-q4_K_M
 ollama pull qwen3:8b
 uv run --python 3.12 --with requests experiments/01_ollama_smoke_test/run.py
@@ -36,11 +36,16 @@ Run these commands from the repository root.
 
 Prerequisites: Docker Desktop, Ollama 0.40.6, uv, and both models pulled. Ollama must be running on the Mac.
 
-```
+```bash
 cd experiments/02_end_to_end_job
 cp .env.example .env
+```
+
+Set `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, and `TEST_PASSWORD` in `.env` before `docker compose up`. `.env` is not committed. `.env.example` has placeholders only.
+
+```bash
 docker compose up -d --build
 docker compose exec -T web python manage.py create_test_user
 ```
 
-Set `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, and `TEST_PASSWORD` in `.env` before `docker compose up`. `.env` is not committed. `.env.example` has placeholders only.
+Then run tests T1–T5 as described in `experiments/02_end_to_end_job/README.md`. Results are compared with `experiments/02_end_to_end_job/results/`.
