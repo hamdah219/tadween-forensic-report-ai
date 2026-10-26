@@ -55,6 +55,7 @@ This table maps docs/proposal_v2.md to the locked decisions and Sections A–I.
 | PDF export | WeasyPrint. Approved versions only. Volume `pdf_exports`. | Sections B, C (I4), and E. | WeasyPrint, approved versions only, and `pdf_exports` were specified. |
 | HTTPS access | nginx `proxy`. TLS is self-signed on the prototype and the police CA in production. Ports 443 and 80. | Sections B, F, and H. | nginx, TLS, and ports 443 and 80 were specified. |
 | Release and rollback | Quality gates, the `approve-release` job, a release manifest, and rollback to the previous manifest. | Section G. | Quality gates, the release manifest, and rollback were specified. |
+| Justification of AI (Section 5 of the proposal) | AI limited to narrative wording, behind `AI_DRAFTING_ENABLED`, decided by the baseline comparison. | ADR-11. Section D responsibility map. | Clarified after reviewer question. |
 | English only | English only. | Section A. | No change. |
 
 # A. Requirements and architecture decisions
@@ -284,6 +285,20 @@ Out of scope:
 **Trade-offs.** A live tokenizer would match the model and add a call on every save. The character limit is simple. It can reject a text the model could still accept.
 
 **Consequences.** The ratio is 15218 / 3801 = 4.003683 characters per token. The cap is 4000 × 0.9 = 3600 Mistral tokens, which is 14413 characters after rounding down. `web` refuses longer findings. It does not cut them.
+
+**Status.** Accepted
+
+### ADR-11 AI drafting versus template-only
+
+**Context.** Structured fields and conclusion phrases need no AI. The examiner's free-text notes vary for every case. Those notes are item descriptions, the examination narrative, observations, and case-specific limitations.
+
+**Options considered.** Template-only. AI drafting of narrative sections.
+
+**Decision.** AI drafts narrative sections only. The feature flag is `AI_DRAFTING_ENABLED`.
+
+**Trade-offs.** AI saves writing time on varied text. It can invent wording. Experiments 01 and 02 showed invented wording. Validators and expert review are required.
+
+**Consequences.** The mandatory baseline comparison decides. If AI shows no benefit without lower quality, the flag is turned off. The system then runs template-only.
 
 **Status.** Accepted
 
@@ -787,6 +802,47 @@ sequenceDiagram
 
 This section follows Appendix A and Sections A–C. The model phrases the expert's verified findings into report sections. The expert selects the conclusion. The model does not compare prints, approve a report, or release a PDF.
 
+## Why AI is needed
+
+ADR-11 limits AI to narrative wording. The flag `AI_DRAFTING_ENABLED` turns that drafting on. The baseline comparison decides whether the flag stays on.
+
+| Report content | Who writes it |
+|---|---|
+| Structured fields | Software and the template |
+| Conclusion sentences | The template's fixed phrase |
+| Free-text examiner notes | AI drafts the wording |
+
+The notes below are fictional.
+
+| Examiner notes | Template-only output | AI-assisted draft |
+|---|---|---|
+| E01 glass tumbler, kitchen counter Loc A. CA fumed + BY40, 2 latents dev. L1 rim, partial, smeared → NV. L2 lower body, clear → compared with R-01 right thumb → ID, blind verified. Smear maybe from handling at scene. | Item E01: glass tumbler. Method: CA, BY40. Latent L1: of no value. Latent L2: of value. Conclusion: source identification. | Item E01, a glass tumbler recovered from the kitchen counter at Location A, was processed with cyanoacrylate fuming followed by BY40 dye stain. Two latent prints were developed. Latent L1, on the rim, was partial and smeared and is of no value for comparison. Latent L2, on the lower body, showed clear ridge detail and is of value for comparison. Conclusion (template phrase): Latent print L2 on item E01 and the right thumb of R-01 originated from the same source. Case-specific limitation: Smearing on latent L1 may have resulted from handling before recovery. |
+
+### AI responsibility map
+
+Each box is one section of the fingerprint template. Template and software share one colour. AI sections share a second colour. Expert-only sections share a third.
+
+```mermaid
+flowchart TD
+  header["Section 1: Report header<br/>Software"]
+  request["Section 2: Request and purpose<br/>AI drafts wording, expert verifies"]
+  items["Section 3: Items received<br/>AI drafts wording, expert verifies"]
+  method["Section 4: Examination method<br/>AI drafts wording, expert verifies"]
+  results["Section 5: Results<br/>AI drafts wording, expert verifies"]
+  conclusions["Section 6: Conclusions<br/>Template"]
+  limitations["Section 7: Limitations and qualifications<br/>AI drafts wording, expert verifies"]
+  review["Section 8: Review and authorisation<br/>Expert only"]
+  appendices["Section 9: Appendices<br/>Expert only"]
+
+  classDef ai fill:#d6eaf8,stroke:#1a5276,color:#1a252f
+  classDef fixed fill:#e5e8e8,stroke:#1c2833,color:#1a252f
+  classDef expert fill:#fdebd0,stroke:#7d6608,color:#1a252f
+
+  class request,items,method,results,limitations ai
+  class header,conclusions fixed
+  class review,appendices expert
+```
+
 ## Part 1 — Model, runtime, and execution
 
 ### 1. Model and runtime
@@ -1039,7 +1095,7 @@ This section follows Appendix A and Sections A–D. The operational tables live 
 
 ## Part 1 — Logical model
 
-`auth_user` is Django's user table. Its primary key is `bigint`. This model does not redefine it. Findings text over 14,413 characters is rejected before a revision is stored.
+`auth_user` is Django's user table. Its primary key is `bigint`. This model does not redefine it. `examiner_notes` over 14,413 characters is rejected before a revision is stored.
 
 ### 1. Tables
 
@@ -1101,7 +1157,7 @@ One user has one role in a section. The unique key is `(user_id, section_id)`.
 | created_by | bigint | FK | NOT NULL, references `auth_user` |
 | created_at | timestamptz | | NOT NULL |
 
-`findings` holds evidence items, findings, suitability, `conclusion_category` when a latent is of value, and limitations. A latent of no value has no conclusion. The unique key is `(case_id, revision_no)`. A row is never updated. A new edit inserts a new revision.
+`findings` holds evidence items, findings, suitability, `conclusion_category` when a latent is of value, limitations, and `examiner_notes` (text). A latent of no value has no conclusion. The 14,413-character limit applies to `examiner_notes`. The unique key is `(case_id, revision_no)`. A row is never updated. A new edit inserts a new revision.
 
 #### generation_job
 
@@ -1332,7 +1388,7 @@ There are 4 development cases and 8 held-out cases. Held-out cases are not used 
 
 | Source | Where it comes from | Check |
 |---|---|---|
-| Findings | The expert form in `web`. | Field validation. Findings over 14,413 characters are rejected. They are not cut. |
+| Findings | The expert form in `web`. | Field validation. `examiner_notes` over 14,413 characters is rejected. It is not cut. |
 | Templates | `template_version` rows. | `report_type` plus `version_no` is unique. Only `active` versions are used for new drafts. |
 | Evaluation cases | Git, under `data/eval_cases/fingerprint/v1/`. | `evaluator` reads the JSON files. It does not read casework rows. |
 
@@ -2055,8 +2111,9 @@ One job per test. No concurrency. The skeleton has no `proxy`, no validators, an
 | Queue | Celery 5.6.3 and Redis 7.4.11 with AOF. Job status is in `postgres`. The limit is 10. An advisory lock counts waiting jobs. The task is sent after commit. | Sections C and E |
 | LLM runtime and models | Ollama 0.40.6, native on the prototype. Default model `mistral:7b-instruct-v0.3-q4_K_M`. Candidate `qwen3:8b`. The champion is deferred. | Section D |
 | Model limits | `num_ctx` 8192. `num_predict` 1024. Temperature 0.2. Timeout 180 s. `keep_alive` 30 minutes. Seeds 1, 2, and 3. | Section D |
-| Input limit | Reject findings over 14,413 characters. | Sections A and D |
+| Input limit | Reject `examiner_notes` over 14,413 characters. | Sections A and D |
 | Conclusion model | Suitability is in Results. A latent of value has one conclusion: source identification, source exclusion, or inconclusive. The examiner selects it. | Sections D and E, Appendix B |
+| AI drafting | Narrative wording only, behind `AI_DRAFTING_ENABLED`. The baseline comparison decides whether the flag stays on. | ADR-11 and Section D |
 | Networks and ports | Networks `frontend`, internal `backend`, and `host_access`. HTTPS on 443 and 80. `mlflow` on 127.0.0.1:5000. `grafana` on 127.0.0.1:3000. | Section F |
 | Authentication | Django session cookie and CSRF. Header `Idempotency-Key`, kept 24 hours. | Sections C and H |
 | CI and Git | GitLab.com CI uses simulated AI responses. Real-model evaluation runs on the Mac. GitHub flow uses GitLab merge requests. | Section G |

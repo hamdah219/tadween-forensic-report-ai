@@ -2,6 +2,47 @@
 
 This section follows `docs/architecture/decisions_locked.md` and Sections A–C. The model phrases the expert's verified findings into report sections. The expert selects the conclusion. The model does not compare prints, approve a report, or release a PDF.
 
+## Why AI is needed
+
+ADR-11 limits AI to narrative wording. The flag `AI_DRAFTING_ENABLED` turns that drafting on. The baseline comparison decides whether the flag stays on.
+
+| Report content | Who writes it |
+|---|---|
+| Structured fields | Software and the template |
+| Conclusion sentences | The template's fixed phrase |
+| Free-text examiner notes | AI drafts the wording |
+
+The notes below are fictional.
+
+| Examiner notes | Template-only output | AI-assisted draft |
+|---|---|---|
+| E01 glass tumbler, kitchen counter Loc A. CA fumed + BY40, 2 latents dev. L1 rim, partial, smeared → NV. L2 lower body, clear → compared with R-01 right thumb → ID, blind verified. Smear maybe from handling at scene. | Item E01: glass tumbler. Method: CA, BY40. Latent L1: of no value. Latent L2: of value. Conclusion: source identification. | Item E01, a glass tumbler recovered from the kitchen counter at Location A, was processed with cyanoacrylate fuming followed by BY40 dye stain. Two latent prints were developed. Latent L1, on the rim, was partial and smeared and is of no value for comparison. Latent L2, on the lower body, showed clear ridge detail and is of value for comparison. Conclusion (template phrase): Latent print L2 on item E01 and the right thumb of R-01 originated from the same source. Case-specific limitation: Smearing on latent L1 may have resulted from handling before recovery. |
+
+### AI responsibility map
+
+Each box is one section of the fingerprint template. Template and software share one colour. AI sections share a second colour. Expert-only sections share a third.
+
+```mermaid
+flowchart TD
+  header["Section 1: Report header<br/>Software"]
+  request["Section 2: Request and purpose<br/>AI drafts wording, expert verifies"]
+  items["Section 3: Items received<br/>AI drafts wording, expert verifies"]
+  method["Section 4: Examination method<br/>AI drafts wording, expert verifies"]
+  results["Section 5: Results<br/>AI drafts wording, expert verifies"]
+  conclusions["Section 6: Conclusions<br/>Template"]
+  limitations["Section 7: Limitations and qualifications<br/>AI drafts wording, expert verifies"]
+  review["Section 8: Review and authorisation<br/>Expert only"]
+  appendices["Section 9: Appendices<br/>Expert only"]
+
+  classDef ai fill:#d6eaf8,stroke:#1a5276,color:#1a252f
+  classDef fixed fill:#e5e8e8,stroke:#1c2833,color:#1a252f
+  classDef expert fill:#fdebd0,stroke:#7d6608,color:#1a252f
+
+  class request,items,method,results,limitations ai
+  class header,conclusions fixed
+  class review,appendices expert
+```
+
 ## Part 1 — Model, runtime, and execution
 
 ### 1. Model and runtime

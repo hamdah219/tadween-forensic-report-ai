@@ -27,4 +27,5 @@ This table maps `docs/proposal_v2.md` to the locked decisions and Sections A–I
 | PDF export | WeasyPrint. Approved versions only. Volume `pdf_exports`. | Sections B, C (I4), and E. | WeasyPrint, approved versions only, and `pdf_exports` were specified. |
 | HTTPS access | nginx `proxy`. TLS is self-signed on the prototype and the police CA in production. Ports 443 and 80. | Sections B, F, and H. | nginx, TLS, and ports 443 and 80 were specified. |
 | Release and rollback | Quality gates, the `approve-release` job, a release manifest, and rollback to the previous manifest. | Section G. | Quality gates, the release manifest, and rollback were specified. |
+| Justification of AI (Section 5 of the proposal) | AI limited to narrative wording, behind `AI_DRAFTING_ENABLED`, decided by the baseline comparison. | ADR-11. Section D responsibility map. | Clarified after reviewer question. |
 | English only | English only. | Section A. | No change. |

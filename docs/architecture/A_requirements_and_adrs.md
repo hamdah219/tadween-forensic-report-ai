@@ -227,3 +227,17 @@ Out of scope:
 **Consequences.** The ratio is 15218 / 3801 = 4.003683 characters per token. The cap is 4000 × 0.9 = 3600 Mistral tokens, which is 14413 characters after rounding down. `web` refuses longer findings. It does not cut them.
 
 **Status.** Accepted
+
+### ADR-11 AI drafting versus template-only
+
+**Context.** Structured fields and conclusion phrases need no AI. The examiner's free-text notes vary for every case. Those notes are item descriptions, the examination narrative, observations, and case-specific limitations.
+
+**Options considered.** Template-only. AI drafting of narrative sections.
+
+**Decision.** AI drafts narrative sections only. The feature flag is `AI_DRAFTING_ENABLED`.
+
+**Trade-offs.** AI saves writing time on varied text. It can invent wording. Experiments 01 and 02 showed invented wording. Validators and expert review are required.
+
+**Consequences.** The mandatory baseline comparison decides. If AI shows no benefit without lower quality, the flag is turned off. The system then runs template-only.
+
+**Status.** Accepted

@@ -4,7 +4,7 @@ This section follows `docs/architecture/decisions_locked.md` and Sections A–D.
 
 ## Part 1 — Logical model
 
-`auth_user` is Django's user table. Its primary key is `bigint`. This model does not redefine it. Findings text over 14,413 characters is rejected before a revision is stored.
+`auth_user` is Django's user table. Its primary key is `bigint`. This model does not redefine it. `examiner_notes` over 14,413 characters is rejected before a revision is stored.
 
 ### 1. Tables
 
@@ -66,7 +66,7 @@ One user has one role in a section. The unique key is `(user_id, section_id)`.
 | created_by | bigint | FK | NOT NULL, references `auth_user` |
 | created_at | timestamptz | | NOT NULL |
 
-`findings` holds evidence items, findings, suitability, `conclusion_category` when a latent is of value, and limitations. A latent of no value has no conclusion. The unique key is `(case_id, revision_no)`. A row is never updated. A new edit inserts a new revision.
+`findings` holds evidence items, findings, suitability, `conclusion_category` when a latent is of value, limitations, and `examiner_notes` (text). A latent of no value has no conclusion. The 14,413-character limit applies to `examiner_notes`. The unique key is `(case_id, revision_no)`. A row is never updated. A new edit inserts a new revision.
 
 #### generation_job
 
@@ -297,7 +297,7 @@ There are 4 development cases and 8 held-out cases. Held-out cases are not used 
 
 | Source | Where it comes from | Check |
 |---|---|---|
-| Findings | The expert form in `web`. | Field validation. Findings over 14,413 characters are rejected. They are not cut. |
+| Findings | The expert form in `web`. | Field validation. `examiner_notes` over 14,413 characters is rejected. It is not cut. |
 | Templates | `template_version` rows. | `report_type` plus `version_no` is unique. Only `active` versions are used for new drafts. |
 | Evaluation cases | Git, under `data/eval_cases/fingerprint/v1/`. | `evaluator` reads the JSON files. It does not read casework rows. |
 
