@@ -36,7 +36,7 @@ Section E defines the four boundaries.
 
 `backup` runs nightly. It takes a `pg_dump -Fc` and copies files with restic into `backup_repo`. Section F lists what that run copies.
 
-The recovery point is at most 24 hours. That figure is Estimated. The recovery time target is 1 hour. That figure is Estimated. The one restore test measures it.
+RPO (recovery point objective): at most 24 hours (Estimated). RTO (recovery time objective): 1 hour (Estimated). The one restore test measures it.
 
 Restore: stop `web` and `worker` → restic restore files to `pdf_exports` and `mlflow_artifacts` → `pg_restore` into database `app` and database `mlflow` → start `web` and `worker` → run the smoke check (HTTPS `GET /health`).
 

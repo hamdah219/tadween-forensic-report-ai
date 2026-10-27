@@ -76,6 +76,7 @@ This table maps docs/proposal_v2.md to the locked decisions and Sections A–I.
 | HTTPS access | nginx `proxy`. TLS is self-signed on the prototype and the police CA in production. Ports 443 and 80. | Sections B, F, and H. | nginx, TLS, and ports 443 and 80 were specified. |
 | Release and rollback | Quality gates, the `approve-release` job, a release manifest, and rollback to the previous manifest. | Section G. | Quality gates, the release manifest, and rollback were specified. |
 | Justification of AI (Section 5 of the proposal) | AI limited to narrative wording, behind `AI_DRAFTING_ENABLED`, decided by the baseline comparison. | ADR-11. Section D responsibility map. | Clarified after reviewer question. |
+| Architecture style | Modular monolith plus an async `worker`. | ADR-12. Section B boundaries table. | Added to align with Lecture 8. |
 | English only | English only. | Section A. | No change. |
 
 # A. Requirements and architecture decisions
@@ -330,6 +331,20 @@ These are candidates for later work, to be justified by the baseline comparison 
 
 **Status.** Accepted
 
+### ADR-12 Architecture style: modular monolith with an asynchronous worker
+
+**Context.** One developer builds the system. One host runs it. Approval needs one database transaction. The `worker` already isolates the slow AI work.
+
+**Options considered.** Monolith. Modular monolith. Microservices. Event-driven.
+
+**Decision.** Modular monolith. Django apps are the modules. A separate Celery `worker` runs the AI jobs.
+
+**Trade-offs.** The deployment is shared. The `worker`, the queue limit of 10, and the health checks keep a slow AI job from blocking the pages.
+
+**Consequences.** `web` and `worker` stay one project. They share `postgres`. Section B names the boundaries.
+
+**Status.** Accepted
+
 # B. System architecture and component design
 
 The diagrams show the prototype. Installed versions are in the component table.
@@ -491,6 +506,16 @@ flowchart TB
 | `backup_repo` | Hold the encrypted restic repository. | Folder outside Docker. | In: restic file write from `backup`. | Encrypted snapshots. | Restore data. | `backup` | Loss of this folder removes the backup copies. Live data in Docker stays until a separate failure. | Prototype: folder on the Mac, for example an external drive. Production: separate backup disk or server. |
 
 Production monitoring adds the NVIDIA DCGM exporter and node-exporter. They are not part of the prototype diagram.
+
+### Architectural boundaries
+
+| Boundary | Components |
+|---|---|
+| Client/UX | Browser and Django templates. |
+| API/Edge | nginx `proxy` and the DRF API under `/api/v1`. |
+| Domain | Django apps and `worker`. |
+| Data & Events | `postgres` and the `redis` queue. |
+| Infrastructure | Docker Compose, native `ollama`, `prometheus`, `grafana`, and `backup`. |
 
 ## Part 5 — Consistency check
 
@@ -1654,6 +1679,8 @@ The hourly range uses 3600 ÷ 10.32 = 348.8, about 349, and 3600 ÷ 1.936 = 1859
 
 The bottleneck is the single model instance. A second replica, or a larger GPU, is the scaling path only if monitoring shows queue waits rising. Production GPU size stays Estimated.
 
+Workload isolation: on the prototype, `evaluator` and `worker` share the same native `ollama`, so evaluation runs are scheduled outside working hours. On the production target, evaluation runs on a separate GPU or with a reserved quota.
+
 ### 7. Production target differences
 
 This target is described, not built.
@@ -1898,7 +1925,7 @@ Section E defines the four boundaries.
 
 `backup` runs nightly. It takes a `pg_dump -Fc` and copies files with restic into `backup_repo`. Section F lists what that run copies.
 
-The recovery point is at most 24 hours. That figure is Estimated. The recovery time target is 1 hour. That figure is Estimated. The one restore test measures it.
+RPO (recovery point objective): at most 24 hours (Estimated). RTO (recovery time objective): 1 hour (Estimated). The one restore test measures it.
 
 Restore: stop `web` and `worker` → restic restore files to `pdf_exports` and `mlflow_artifacts` → `pg_restore` into database `app` and database `mlflow` → start `web` and `worker` → run the smoke check (HTTPS `GET /health`).
 

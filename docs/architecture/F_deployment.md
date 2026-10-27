@@ -208,6 +208,8 @@ The hourly range uses 3600 ÷ 10.32 = 348.8, about 349, and 3600 ÷ 1.936 = 1859
 
 The bottleneck is the single model instance. A second replica, or a larger GPU, is the scaling path only if monitoring shows queue waits rising. Production GPU size stays Estimated.
 
+Workload isolation: on the prototype, `evaluator` and `worker` share the same native `ollama`, so evaluation runs are scheduled outside working hours. On the production target, evaluation runs on a separate GPU or with a reserved quota.
+
 ### 7. Production target differences
 
 This target is described, not built.

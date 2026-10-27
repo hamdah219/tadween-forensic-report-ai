@@ -160,6 +160,16 @@ flowchart TB
 
 Production monitoring adds the NVIDIA DCGM exporter and node-exporter. They are not part of the prototype diagram.
 
+### Architectural boundaries
+
+| Boundary | Components |
+|---|---|
+| Client/UX | Browser and Django templates. |
+| API/Edge | nginx `proxy` and the DRF API under `/api/v1`. |
+| Domain | Django apps and `worker`. |
+| Data & Events | `postgres` and the `redis` queue. |
+| Infrastructure | Docker Compose, native `ollama`, `prometheus`, `grafana`, and `backup`. |
+
 ## Part 5 — Consistency check
 
 Section A, `decisions_locked.md`, and this section do not use different numbers for the same fact.

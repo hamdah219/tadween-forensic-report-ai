@@ -249,3 +249,17 @@ These are candidates for later work, to be justified by the baseline comparison 
 **Consequences.** The mandatory baseline comparison decides. If AI shows no benefit without lower quality, the flag is turned off. The system then runs template-only.
 
 **Status.** Accepted
+
+### ADR-12 Architecture style: modular monolith with an asynchronous worker
+
+**Context.** One developer builds the system. One host runs it. Approval needs one database transaction. The `worker` already isolates the slow AI work.
+
+**Options considered.** Monolith. Modular monolith. Microservices. Event-driven.
+
+**Decision.** Modular monolith. Django apps are the modules. A separate Celery `worker` runs the AI jobs.
+
+**Trade-offs.** The deployment is shared. The `worker`, the queue limit of 10, and the health checks keep a slow AI job from blocking the pages.
+
+**Consequences.** `web` and `worker` stay one project. They share `postgres`. Section B names the boundaries.
+
+**Status.** Accepted
