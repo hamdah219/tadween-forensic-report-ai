@@ -86,6 +86,14 @@ Out of scope:
 - Mobile apps, scanning, digital signatures, and Arabic support.
 - Organization-wide rollout and accreditation.
 
+#### Future work (not in this project)
+
+- Bilingual drafting: draft the Arabic version of narrative sections and conclusions from the English findings, since real reports are bilingual. Needs its own evaluation of Arabic quality.
+- AI as a second reader: the model checks the examiner's final draft against the notes and flags mismatches (for example, a latent in the notes missing from Results), without writing text itself.
+- Forensic engineering narratives: turning instrument outputs and measurements into narrative text.
+
+These are candidates for later work, to be justified by the baseline comparison results, and are not part of this architecture.
+
 ## Part 2 — Architecture decision records
 
 ### ADR-01 Django versus FastAPI

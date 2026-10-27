@@ -21,7 +21,7 @@
 11. H. Security, reliability, and observability
 12. I. Architecture validation
 13. Appendix A — Summary of locked decisions
-14. Appendix B: Fingerprint template reference
+14. Appendix B — Fingerprint template reference
 
 ## Introduction
 
@@ -165,6 +165,14 @@ Out of scope:
 - Links to live case-management, laboratory, or CID systems.
 - Mobile apps, scanning, digital signatures, and Arabic support.
 - Organization-wide rollout and accreditation.
+
+#### Future work (not in this project)
+
+- Bilingual drafting: draft the Arabic version of narrative sections and conclusions from the English findings, since real reports are bilingual. Needs its own evaluation of Arabic quality.
+- AI as a second reader: the model checks the examiner's final draft against the notes and flags mismatches (for example, a latent in the notes missing from Results), without writing text itself.
+- Forensic engineering narratives: turning instrument outputs and measurements into narrative text.
+
+These are candidates for later work, to be justified by the baseline comparison results, and are not part of this architecture.
 
 ## Part 2 — Architecture decision records
 
@@ -2135,7 +2143,7 @@ One job per test. No concurrency. The skeleton has no `proxy`, no validators, an
 | Encryption | FileVault on the prototype. LUKS on the production target. TLS in transit. | Section H |
 | Pinned versions | `nginx:1.30.5-alpine`. `ghcr.io/mlflow/mlflow:v3.16.1-full`. `prom/prometheus:v3.15.0`. `grafana/grafana-oss:13.0.2`. django-prometheus 2.5.0. prometheus_client 0.26.0. WeasyPrint 70.0. restic 0.19.1. requests 2.34.2. mlflow client 3.16.1. | Sections B and F |
 
-# Appendix B: Fingerprint template reference
+# Appendix B — Fingerprint template reference
 
 # Fingerprint Examination Report — Template v1
 
