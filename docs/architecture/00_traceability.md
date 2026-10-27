@@ -12,7 +12,7 @@ This table maps `docs/proposal_v2.md` to the locked decisions and Sections A–I
 | PostgreSQL | Database `app` schema, with transactions. | Section E ER diagram. | Tables defined. |
 | Celery and Redis queue | Celery 5.6.3. Redis 7.4.11 with AOF. Job status in `postgres`. Queue limit 10. Advisory lock. Task sent on commit. | Sections C and E. ADR-06. ADR-07. | Queue limit 10, the advisory lock, and send-after-commit were added. |
 | API contract for POST and GET jobs | Interfaces I1–I9, with schemas, errors, and idempotency. | Section C. | Schemas, error codes, and idempotency were added. |
-| Input limit: reject oversized inputs | Reject findings over 14,413 characters. | ADR-10. Experiment 01. | Value set by measurement. |
+| Input limit: reject oversized inputs | Reject `examiner_notes` over 14,413 characters. | ADR-10. Experiment 01. | Value set by measurement. The counted field is `examiner_notes`. |
 | AI output checks | Six validators, placeholders, four conclusion review checks, and prohibited phrases. | Section D. | Expanded after Experiments 01 and 02. |
 | Report types and wording | Suitability is in Results. Conclusions use source identification, source exclusion, or inconclusive. | `docs/reference/fingerprint_template_v1.md`. Sections D and E. | Changed. The proposal example used "insufficient detail for comparison" as a conclusion. The template follows DOJ ULTR categories. |
 | Submitted proposal: 5 cases and 3 drafts (revised in proposal v2 after professor feedback) | 12 distinct cases. Results are reported at case level and generation level. | Sections D and G. | Changed after professor feedback. |

@@ -1,4 +1,4 @@
-# AI-Assisted Forensic Report Generation and Review System — Technical Architecture
+# Tadween: AI-Assisted Forensic Report Generation and Review System — Technical Architecture
 
 **Student:** Hamdah Majid Al Ali
 
@@ -9,22 +9,42 @@
 ## Table of contents
 
 1. Introduction
-2. Proposal-to-architecture traceability
-3. A. Requirements and architecture decisions
-4. B. System architecture and component design
-5. C. Interfaces and communication
-6. D. AI technical architecture
-7. E. Data and storage
-8. F. Deployment and infrastructure
-9. G. DevOps, MLOps, and lifecycle
-10. H. Security, reliability, and observability
-11. I. Architecture validation
-12. Appendix A — Summary of locked decisions
-13. Appendix B: Fingerprint template reference
+2. How to read this document
+3. Proposal-to-architecture traceability
+4. A. Requirements and architecture decisions
+5. B. System architecture and component design
+6. C. Interfaces and communication
+7. D. AI technical architecture
+8. E. Data and storage
+9. F. Deployment and infrastructure
+10. G. DevOps, MLOps, and lifecycle
+11. H. Security, reliability, and observability
+12. I. Architecture validation
+13. Appendix A — Summary of locked decisions
+14. Appendix B: Fingerprint template reference
 
 ## Introduction
 
-This document is the technical architecture of the AI-assisted forensic report system. The prototype is built and measured on a MacBook Pro, with Ollama running natively on the Mac. The production target is an Ubuntu 24.04 server with one NVIDIA GPU, and that target is described but not built. Measured values are marked separately from estimates.
+This document is the technical architecture of the AI-assisted forensic report system. The system is named Tadween (تدوين, Arabic for 'recording' or 'writing down'), because its role is to record the examiner's verified findings as a clear report. It does not judge evidence. The prototype is built and measured on a MacBook Pro, with Ollama running natively on the Mac. The production target is an Ubuntu 24.04 server with one NVIDIA GPU, and that target is described but not built. Measured values are marked separately from estimates.
+
+## How to read this document
+
+Start with the traceability table, then Appendix A. The traceability table shows what changed from the proposal. Appendix A is the locked decision list.
+
+| Need | Read |
+|---|---|
+| The decision, the options rejected, and the measurable targets | Section A |
+| Each component, its technology, and what happens when it fails | Section B |
+| Caller, protocol, schema, error, timeout, and retry | Section C |
+| What the model drafts, the checks, and the fallback | Section D |
+| Tables, keys, retention, and deletion | Section E |
+| Host, networks, ports, volumes, and capacity | Section F |
+| Build, test, release, and rollback | Section G |
+| Trust boundaries, metrics, backup, and restore | Section H |
+| Measured numbers | Section I |
+| Fingerprint report wording | Appendix B |
+
+A number in Section I is a measurement. The same number in another section is that measurement being used. Estimated figures are marked Estimated.
 
 # Proposal-to-architecture traceability
 
@@ -40,7 +60,7 @@ This table maps docs/proposal_v2.md to the locked decisions and Sections A–I.
 | PostgreSQL | Database `app` schema, with transactions. | Section E ER diagram. | Tables defined. |
 | Celery and Redis queue | Celery 5.6.3. Redis 7.4.11 with AOF. Job status in `postgres`. Queue limit 10. Advisory lock. Task sent on commit. | Sections C and E. ADR-06. ADR-07. | Queue limit 10, the advisory lock, and send-after-commit were added. |
 | API contract for POST and GET jobs | Interfaces I1–I9, with schemas, errors, and idempotency. | Section C. | Schemas, error codes, and idempotency were added. |
-| Input limit: reject oversized inputs | Reject findings over 14,413 characters. | ADR-10. Experiment 01. | Value set by measurement. |
+| Input limit: reject oversized inputs | Reject `examiner_notes` over 14,413 characters. | ADR-10. Experiment 01. | Value set by measurement. The counted field is `examiner_notes`. |
 | AI output checks | Six validators, placeholders, four conclusion review checks, and prohibited phrases. | Section D. | Expanded after Experiments 01 and 02. |
 | Report types and wording | Suitability is in Results. Conclusions use source identification, source exclusion, or inconclusive. | Appendix B. Sections D and E. | Changed. The proposal example used "insufficient detail for comparison" as a conclusion. The template follows DOJ ULTR categories. |
 | Submitted proposal: 5 cases and 3 drafts (revised in proposal v2 after professor feedback) | 12 distinct cases. Results are reported at case level and generation level. | Sections D and G. | Changed after professor feedback. |
@@ -60,7 +80,7 @@ This table maps docs/proposal_v2.md to the locked decisions and Sections A–I.
 
 # A. Requirements and architecture decisions
 
-Requirements come from docs/proposal_v2.md. Decisions come from Appendix A. Experiment 01 numbers are measured on the Mac. Production GPU figures stay Estimated.
+Requirements come from docs/proposal_v2.md. Decisions come from Appendix A.
 
 ## Part 1 — Requirements summary
 
@@ -96,7 +116,7 @@ Requirements come from docs/proposal_v2.md. Decisions come from Appendix A. Expe
 | NFR2 | Performance | Up to 50 draft requests per working day. | Count of `generation_job` rows per day in the prototype. | Estimated | NFR2 |
 | NFR2 | Performance | Application P95 under 3 s with 5 users. | Request timing on `web`, excluding model generation. | To be measured | EC5 |
 | NFR2 | Performance | Generation P90 under 120 s. Timeout 180 s. | Experiment 01 wall-clock for one request was 1.936 s to 10.32 s. The 5-user P90 is a later test. | Measured for one request. To be measured for the P90. | EC6 |
-| NFR2 | Performance | Reject findings over 14413 characters. | Character count before queueing. `prompt_eval_count` on every Ollama response. | Limit calculated from Measured counts. Enforcement: To be measured. | NFR2 |
+| NFR2 | Performance | Reject `examiner_notes` over 14413 characters. | Character count before queueing. `prompt_eval_count` on every Ollama response. | Limit calculated from Measured counts. Enforcement: To be measured. | NFR2 |
 | NFR2 | Memory | Loaded model 5.6 GB (Mistral) and 5.8 GB (Qwen). Docker Desktop VM about 8 GB. | `ollama ps` SIZE in Experiment 01. The VM size was not re-measured. | Model: Measured. Docker VM: Estimated. | NFR2 |
 | NFR3 | Reliability | `worker` concurrency 1. At most 10 waiting jobs. | Attempt an 11th job and read the queue-full response. | To be measured | NFR3 |
 | NFR3 | Reliability | At least 99% of health checks pass during the test period. | Health-check successes divided by health checks in that period. | To be measured | NFR3 |
@@ -276,15 +296,15 @@ Out of scope:
 
 ### ADR-10 Character input limit versus an exact tokenizer count
 
-**Context.** The same findings text measured 3801 tokens on Mistral and 3391 tokens on Qwen. Numbers and IDs use more tokens than plain words.
+**Context.** The same findings text measured 3801 tokens on Mistral and 3391 tokens on Qwen. Numbers and IDs use more tokens than plain words. The counted field is `examiner_notes`.
 
 **Options considered.** Count tokens with each model's tokenizer before every save. Reject by a character limit taken from the stricter tokenizer.
 
-**Decision.** Reject findings over 14413 characters. Record `prompt_eval_count` on every request. If measured counts approach 4000 tokens, review the limit.
+**Decision.** Reject `examiner_notes` over 14413 characters. Record `prompt_eval_count` on every request. If measured counts approach 4000 tokens, review the limit.
 
 **Trade-offs.** A live tokenizer would match the model and add a call on every save. The character limit is simple. It can reject a text the model could still accept.
 
-**Consequences.** The ratio is 15218 / 3801 = 4.003683 characters per token. The cap is 4000 × 0.9 = 3600 Mistral tokens, which is 14413 characters after rounding down. `web` refuses longer findings. It does not cut them.
+**Consequences.** Section I records the calculation. `web` refuses longer `examiner_notes`. It does not cut them.
 
 **Status.** Accepted
 
@@ -304,7 +324,7 @@ Out of scope:
 
 # B. System architecture and component design
 
-This section follows Appendix A and Section A. The diagrams show the prototype. Production differences are stated in the text. Installed versions are in the component table.
+The diagrams show the prototype. Installed versions are in the component table.
 
 ## Part 1 — System context
 
@@ -318,7 +338,7 @@ flowchart TB
   developer[Developer]
 
   subgraph boundary ["System boundary"]
-    sys[Forensic report system]
+    sys[Tadween forensic report system]
   end
 
   cid[CID investigator]
@@ -479,15 +499,11 @@ The names below are locked in Appendix A and match this section:
 - django-prometheus 2.5.0 and prometheus_client 0.26.0.
 - The Django app is `report_templates`, so it does not clash with Django's templates folder.
 
-These are the same decision, drawn for the prototype only:
-
-- GitLab.com is the prototype remote. The production remote is an internal GitLab server.
-- `ollama` is native on the Mac. On the production target it is a Compose container. Production GPU memory stays Estimated.
-- DCGM and node-exporter stay on the production target. The prototype uses `worker` metrics and `ollama ps`.
+GitLab.com is the prototype remote. The production remote is an internal GitLab server. The other production differences are in the component table and in Section F.
 
 # C. Interfaces and communication
 
-This section follows Appendix A, Section A, and Section B. Names match the component list. The API prefix is `/api/v1`.
+The API prefix is `/api/v1`.
 
 Every API error uses this body:
 
@@ -525,14 +541,14 @@ The browser creates a job and receives HTTP 202. `web` queues the job in `redis`
 | Success | `202 Accepted`. Body: `job_id`, `status` `"queued"`, `poll_url`, `created_at`. |
 | Same key, same body | `200`. Body is the existing job. |
 | Same key, different body | `409`. Code `idempotency_conflict`. |
-| Other errors | `400` `validation_error` with a field list. `401` `not_authenticated`. `403` `forbidden`. `404` `not_found`. `409` `revision_not_latest`. `413` `input_too_large` when the stored findings are over 14,413 characters. `503` `queue_full` with `Retry-After: 30` when `postgres` already has 10 waiting jobs. `503` `queue_unavailable` when `redis` is down. |
+| Other errors | `400` `validation_error` with a field list. `401` `not_authenticated`. `403` `forbidden`. `404` `not_found`. `409` `revision_not_latest`. `413` `input_too_large` when stored `examiner_notes` are over 14,413 characters. `503` `queue_full` with `Retry-After: 30` when `postgres` already has 10 waiting jobs. `503` `queue_unavailable` when `redis` is down. |
 | Timeout | nginx `proxy_read_timeout` 30 s. Gunicorn timeout 30 s. `postgres` `statement_timeout` 10 s. |
 | Retry | The browser does not retry a 202. It may retry a 503 `queue_full` after 30 s, with the same `Idempotency-Key`. |
 | Idempotency | The key plus the user returns one job. |
 | Versioning | Prefix `/api/v1`. A breaking change uses `/api/v2`. |
 | Consistency | `web` inserts the job and counts waiting jobs in one `postgres` transaction, holding a PostgreSQL advisory lock so the 10-job limit cannot be exceeded by simultaneous requests. The Celery task is sent only after the transaction commits (`transaction.on_commit`). If sending to `redis` fails, the job is marked failed with code `queue_unavailable` and the response is `503` `queue_unavailable`. |
 
-`web` loads the findings from `postgres` by `input_revision_id`. That is where the character count is checked.
+`web` loads the revision from `postgres` by `input_revision_id`. It counts `examiner_notes` there.
 
 ### I2 — Poll a generation job
 
@@ -800,7 +816,7 @@ sequenceDiagram
 
 # D. AI technical architecture
 
-This section follows Appendix A and Sections A–C. The model phrases the expert's verified findings into report sections. The expert selects the conclusion. The model does not compare prints, approve a report, or release a PDF.
+The model phrases the expert's verified findings into report sections. The expert selects the conclusion. The model does not compare prints, approve a report, or release a PDF.
 
 ## Why AI is needed
 
@@ -876,21 +892,20 @@ On the prototype, Ollama 0.40.6 runs natively on macOS and uses the Metal GPU. `
 
 Temperature 0.2 ran in Experiment 01. Its effect on draft quality is tested in the MLflow comparison.
 
-Experiment 01 measured both models at 100% GPU, 5.6 GB (Mistral) and 5.8 GB (Qwen) loaded, and 1.936–10.32 s per request. Full results: Section I.
-
-The longest wall-clock time was 10.32 s. Cold-start load was 2.533 s for Mistral and 1.277 s for Qwen. Warm load stayed under 0.001 s. Mistral's warm drafts added a microscope that was not in the input.
+Experiment 01 measured both models at 100% GPU, 5.6 GB (Mistral) and 5.8 GB (Qwen) loaded, and 1.936–10.32 s per request. Cold-start load was 2.533 s for Mistral and 1.277 s for Qwen. Warm load stayed under 0.001 s. Mistral's warm drafts added a microscope that was not in the input. Section I lists every run.
 
 ### 2. Execution steps
 
 `worker` runs these steps for task `generation.run_job.v1`. The Celery payload is `job_id` only.
 
 1. Load the input revision and the template version from `postgres` by `job_id`. The mechanism is SQL.
-2. Validate the required fields. Enforce the 14,413-character limit. Findings over that limit are rejected. They are not cut.
-3. Pseudonymize. Replace names, case numbers, and dates with placeholders such as `[PERSON_1]`, `[CASE_NO]`, and `[DATE_1]`. Evidence IDs such as E01 and E02 stay as they are.
-4. `prompt_builder` builds the prompt. It contains the system rules, the template's section list, the permitted findings, and the JSON output schema. The findings sit in a clearly marked data block. That block is data. It is never treated as instructions.
-5. Call `ollama` with the I6 settings. `format` is the JSON schema for the draft sections. The mechanism is HTTP REST.
-6. Parse the JSON.
-7. `output_validator` runs these checks, in order.
+2. Validate the required fields. Enforce the 14,413-character limit on `examiner_notes`. Notes over that limit are rejected. They are not cut.
+3. If `AI_DRAFTING_ENABLED` is off, stop. `worker` does not call `ollama`. Software fills the structured fields and the template phrases. `result_writer` saves the draft with the label "template-only". Steps 4–10 do not run. The expert still reviews that draft.
+4. Pseudonymize. Replace names, case numbers, and dates with placeholders such as `[PERSON_1]`, `[CASE_NO]`, and `[DATE_1]`. Evidence IDs such as E01 and E02 stay as they are.
+5. `prompt_builder` builds the prompt. It contains the system rules, the template's section list, the permitted findings, and the JSON output schema. The findings sit in a clearly marked data block. That block is data. It is never treated as instructions.
+6. Call `ollama` with the I6 settings. `format` is the JSON schema for the draft sections. The mechanism is HTTP REST.
+7. Parse the JSON.
+8. `output_validator` runs these checks, in order.
 
 | Check | Pass rule | Failure code |
 |---|---|---|
@@ -906,9 +921,9 @@ The longest wall-clock time was 10.32 s. Cold-start load was 2.533 s for Mistral
 
 Experiment 01 found Mistral adding a microscope. That term fails the invented-fact check. This check can flag harmless numbers or words. Its false-positive rate is measured in the evaluation, and the controlled list is adjusted if needed.
 
-8. Restore the placeholders with the real values. Software does this. The model does not.
-9. `result_writer` saves the draft. The label is "AI draft". The row stores the model, prompt version, template version, seed, and token counts. The I7 rule applies. The draft is saved only if the job is still `processing` and the input revision is still the latest. Otherwise the job becomes `superseded` and nothing is overwritten.
-10. The expert reviews the draft and edits it. The page counts those edits for the baseline comparison.
+9. Restore the placeholders with the real values. Software does this. The model does not.
+10. `result_writer` saves the draft. The label is "AI draft". The row stores the model, prompt version, template version, seed, and token counts. The I7 rule applies. The draft is saved only if the job is still `processing` and the input revision is still the latest. Otherwise the job becomes `superseded` and nothing is overwritten.
+11. The expert reviews the draft and edits it. The page counts those edits for the baseline comparison.
 
 A failed check marks the job `failed` and stores the error code. The findings stay. The page offers regenerate or manual drafting. `ollama_timeout` and `ollama_unavailable` offer manual drafting. `invalid_output`, `invented_fact`, and `critical_content_missing` offer regenerate.
 
@@ -916,29 +931,32 @@ A failed check marks the job `failed` and stores the error code. The findings st
 
 ```mermaid
 flowchart TD
-  s1["1. Load input revision and template"]
-  s2["2. Validate fields and the 14413-character limit"]
-  s3["3. Pseudonymize names, case numbers, and dates"]
-  s4["4. prompt_builder builds the prompt"]
-  s5["5. Call ollama with the JSON schema"]
-  s6["6. Parse the JSON"]
-  c1["7a. Schema check"]
-  c2["7b. Placeholder check"]
-  c3["7c. Reference check"]
-  c4a["7d. One conclusion per latent of value"]
-  c4b["7e. Phrase matches the category"]
-  c4c["7f. Inconclusive has a reason"]
-  c4d["7g. No prohibited phrase"]
-  c5["7h. Limitation check"]
-  c6["7i. Invented-fact check"]
-  s8["8. Restore placeholders in software"]
-  s9["9. result_writer saves the AI draft"]
-  s10["10. Expert reviews and edits"]
+  s1["Step 1: Load input revision and template"]
+  s2["Step 2: Validate examiner_notes and the 14413-character limit"]
+  tmpl["Step 3: Flag off. Save a template-only draft"]
+  s3["Step 4: Pseudonymize names, case numbers, and dates"]
+  s4["Step 5: prompt_builder builds the prompt"]
+  s5["Step 6: Call ollama with the JSON schema"]
+  s6["Step 7: Parse the JSON"]
+  c1["8a. Schema check"]
+  c2["8b. Placeholder check"]
+  c3["8c. Reference check"]
+  c4a["8d. One conclusion per latent of value"]
+  c4b["8e. Phrase matches the category"]
+  c4c["8f. Inconclusive has a reason"]
+  c4d["8g. No prohibited phrase"]
+  c5["8h. Limitation check"]
+  c6["8i. Invented-fact check"]
+  s8["Step 9: Restore placeholders in software"]
+  s9["Step 10: result_writer saves the AI draft"]
+  s10["Step 11: Expert reviews and edits"]
   fail["Job failed. Regenerate or draft manually"]
   keep["Expert keeps newer edit"]
 
   s1 -->|SQL| s2
-  s2 -->|function call| s3
+  s2 -->|AI_DRAFTING_ENABLED off, function call| tmpl
+  tmpl -->|SQL| s10
+  s2 -->|AI_DRAFTING_ENABLED on, function call| s3
   s2 -->|"validation_error or input_too_large (second check in worker; web checks first), SQL"| fail
   s3 -->|function call| s4
   s4 -->|function call| s5
@@ -1051,12 +1069,10 @@ The main do-not rules are:
 | Budget | Value | Status |
 |---|---|---|
 | `num_ctx` | 8192 | Confirmed by Experiment 01. |
-| Findings | Up to 14,413 characters, about 3600 Mistral tokens. | The limit is calculated. 14413 characters is 3599.93 Mistral tokens. |
+| `examiner_notes` | Up to 14,413 characters, about 3600 Mistral tokens. | Calculated in Section I. |
 | Output | Up to `num_predict` 1024. | Confirmed by Experiment 01. The longest measured draft was 263 tokens. |
 | Instructions in the smoke-test long prompt | 112 tokens (3913 − 3801), Mistral only. | Measured on that one prompt. |
 | Full production prompt | Not measured yet. | To be measured. |
-
-The same findings text was 3801 Mistral tokens and 3391 Qwen tokens. `prompt_eval_count` is recorded on every request.
 
 ### 4. Why no RAG
 
@@ -1064,7 +1080,7 @@ All draft content comes from the expert's verified findings and the template. Em
 
 ### 5. Fallback
 
-If the AI call fails or `ollama` is unavailable, the expert gets a template-only draft. Software fills the structured fields. The model is not called. This is the same condition as the mandatory baseline comparison. Manual drafting is always available. The findings stay in `postgres`.
+If the AI call fails or `ollama` is unavailable, the expert gets a template-only draft. Software fills the structured fields. Manual drafting is always available. The findings stay in `postgres`.
 
 ### 6. Evaluation pipeline
 
@@ -1091,7 +1107,7 @@ The expert edits every draft. The page keeps the source findings beside the draf
 
 # E. Data and storage
 
-This section follows Appendix A and Sections A–D. The operational tables live in database `app` on `postgres`.
+The operational tables live in database `app` on `postgres`.
 
 ## Part 1 — Logical model
 
@@ -1421,7 +1437,7 @@ Any deletion is done by an administrator script. The script inserts an `audit_ev
 
 # F. Deployment and infrastructure
 
-This section follows Appendix A and Sections A–E. It describes the prototype on this Mac. The production target is still Ubuntu 24.04 with `ollama` in Compose. That target is not drawn here.
+The diagram shows the Mac prototype. Production differences are in the table at the end of this section.
 
 ## Part 1 — Prototype deployment
 
@@ -1646,7 +1662,7 @@ This target is described, not built.
 
 # G. DevOps, MLOps, and lifecycle
 
-This section follows Appendix A and Sections A–F. The software release path is separate from the model path.
+The software release path is separate from the model path.
 
 ## Part 1 — DevOps: software release
 
@@ -1837,8 +1853,6 @@ flowchart TD
 
 # H. Security, reliability, and observability
 
-This section follows Appendix A and Sections A–G.
-
 ## Part 1 — Reliability and security
 
 ### 1. Workload and bottleneck
@@ -1926,7 +1940,7 @@ The model output is treated as untrusted.
 
 ### 10. Input validation
 
-`web` validates every form field. It enforces the 14,413-character limit. A generation job accepts IDs only from the browser. Section C states that request. The model output is validated separately. Section D states those checks.
+`web` validates every form field. It rejects `examiner_notes` over 14,413 characters. A generation job accepts IDs only from the browser. Section C states that request. The model output is validated separately. Section D states those checks.
 
 ## Part 2 — Metrics and alerts
 
@@ -1953,6 +1967,8 @@ Alerts are Grafana alert rules. On the prototype they show on the Grafana dashbo
 # I. Architecture validation
 
 Both experiments have been run on this Mac. Details are in experiments/README.md. Measured numbers come from those runs. The 120 s P90 figure and the production GPU figures are targets or estimates. They are not measurements from these tests.
+
+The summary table is the result of both runs. The sections below it are the evidence.
 
 ## Summary of both experiments
 
@@ -2011,12 +2027,10 @@ The findings text alone measured 3801 tokens on Mistral and 3391 tokens on Qwen.
 
 ### Experiment 01 — Observations
 
-- Both models ran at 100% GPU. The loaded size was 5.6 GB for Mistral and 5.8 GB for Qwen.
-- Warm wall-clock times were 2.118 s to 2.206 s for Mistral and 1.936 s to 1.943 s for Qwen. That is about 2 s. Long-input wall-clock time was 8.054 s for Mistral and 10.32 s for Qwen. The longest measured run was 10.32 s. The 120 s P90 figure is a target. The 180 s timeout is a limit. Every measured run was under both.
-- Cold-start load time was 2.533 s for Mistral and 1.277 s for Qwen.
+These points are not columns in the table above.
+
 - Mistral's three warm drafts each added a microscope that was not in the input. That is an invented fact. The limitation stayed. The conclusion was not strengthened.
 - Qwen's three warm drafts were the same text for seeds 1, 2, and 3 at temperature 0.2.
-- The same long text counted 3801 tokens on Mistral and 3391 tokens on Qwen.
 
 ### Experiment 01 — Limitations
 
@@ -2037,10 +2051,9 @@ Character-limit calculation, using the Mistral findings probe:
 - Safety margin: 4000 × 0.9 = 3600 Mistral tokens.
 - Character limit: 3600 × 15218 / 3801 = 14413.26, rounded down to 14413.
 
-14413 characters is 3599.93 Mistral tokens. 14414 characters would pass 3600. Findings over 14413 characters are rejected. They are not cut.
+14413 characters is 3599.93 Mistral tokens. 14414 characters would pass 3600. `examiner_notes` over 14413 characters are rejected. They are not cut.
 
 - Set Ollama `keep_alive` to 30 minutes. Warm-run load time stayed under 0.001 s. Cold-start load was 2.533 s and 1.277 s.
-- The champion is still chosen by the MLflow comparison. This smoke test does not choose it.
 
 ## Experiment 02 — `02_end_to_end_job`
 
@@ -2082,7 +2095,6 @@ Client times include the 2 s polling pause. Row time is `finished_at` minus `cre
 ### Experiment 02 — Observations
 
 - `127.0.0.1:8000` refused the connection. The container config had the binding, and the published port list was empty.
-- `web` failed T1 by DNS. `host.docker.internal` did not resolve.
 - `osascript` quit of Ollama returned `User canceled` (-128). The version endpoint still returned HTTP 200. `kill` stopped the processes. `open -a Ollama` brought it back. The third version check returned `{"version":"0.40.6"}`.
 - The worker log did not print a retry line. T5's row time is 5.040427 s. The task waits 5 s before the second connection attempt.
 - `GET` does not return `prompt_eval_count`, `eval_count`, or `total_duration_ms`. Those values were read from `postgres`.
@@ -2096,7 +2108,7 @@ One job per test. No concurrency. The skeleton has no `proxy`, no validators, an
 
 - Confirmed: an internal-only network blocks both host access (`web` could not resolve `host.docker.internal`) and port publishing (`127.0.0.1:8000` was not published). This supports the Section F design: `proxy` on `frontend`, and `worker`, `mlflow`, and `grafana` on `host_access`.
 - Confirmed: `worker` reaches native `ollama` through `host_access`. No `OLLAMA_HOST=0.0.0.0` fallback is needed.
-- Confirmed: the end-to-end job row time was 3.922239 s. The idempotent repeat took 0.011580 s. The timeout and unavailable paths store the right codes and keep the findings.
+- Confirmed: the timeout and unavailable paths store the right codes and keep the findings. The row times are in the table above.
 - Gap found: the retry left no log line. Add a log line and a Prometheus counter `ollama_retry_total`. Sections C and H state that counter.
 - Second evidence of invented wording ("forensic investigation", "No definitive conclusion was reached") in a skeleton without validators. This confirms the Section D validators and the rule that conclusion sentences come only from the template's fixed phrases.
 - Operating note: stop native Ollama with `pkill ollama`. `osascript` quit did not stop it.
@@ -2113,7 +2125,7 @@ One job per test. No concurrency. The skeleton has no `proxy`, no validators, an
 | Model limits | `num_ctx` 8192. `num_predict` 1024. Temperature 0.2. Timeout 180 s. `keep_alive` 30 minutes. Seeds 1, 2, and 3. | Section D |
 | Input limit | Reject `examiner_notes` over 14,413 characters. | Sections A and D |
 | Conclusion model | Suitability is in Results. A latent of value has one conclusion: source identification, source exclusion, or inconclusive. The examiner selects it. | Sections D and E, Appendix B |
-| AI drafting | Narrative wording only, behind `AI_DRAFTING_ENABLED`. The baseline comparison decides whether the flag stays on. | ADR-11 and Section D |
+| AI drafting | Narrative wording only, behind `AI_DRAFTING_ENABLED`. If the flag is off, the worker saves a template-only draft and does not call the model. The baseline comparison decides whether the flag stays on. | ADR-11 and Section D |
 | Networks and ports | Networks `frontend`, internal `backend`, and `host_access`. HTTPS on 443 and 80. `mlflow` on 127.0.0.1:5000. `grafana` on 127.0.0.1:3000. | Section F |
 | Authentication | Django session cookie and CSRF. Header `Idempotency-Key`, kept 24 hours. | Sections C and H |
 | CI and Git | GitLab.com CI uses simulated AI responses. Real-model evaluation runs on the Mac. GitHub flow uses GitLab merge requests. | Section G |

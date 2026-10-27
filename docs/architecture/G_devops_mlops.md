@@ -1,6 +1,6 @@
 # G. DevOps, MLOps, and lifecycle
 
-This section follows `docs/architecture/decisions_locked.md` and Sections A–F. The software release path is separate from the model path.
+The software release path is separate from the model path.
 
 ## Part 1 — DevOps: software release
 

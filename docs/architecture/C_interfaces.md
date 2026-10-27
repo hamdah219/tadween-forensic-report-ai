@@ -1,6 +1,6 @@
 # C. Interfaces and communication
 
-This section follows `docs/architecture/decisions_locked.md`, Section A, and Section B. Names match the component list. The API prefix is `/api/v1`.
+The API prefix is `/api/v1`.
 
 Every API error uses this body:
 
@@ -38,14 +38,14 @@ The browser creates a job and receives HTTP 202. `web` queues the job in `redis`
 | Success | `202 Accepted`. Body: `job_id`, `status` `"queued"`, `poll_url`, `created_at`. |
 | Same key, same body | `200`. Body is the existing job. |
 | Same key, different body | `409`. Code `idempotency_conflict`. |
-| Other errors | `400` `validation_error` with a field list. `401` `not_authenticated`. `403` `forbidden`. `404` `not_found`. `409` `revision_not_latest`. `413` `input_too_large` when the stored findings are over 14,413 characters. `503` `queue_full` with `Retry-After: 30` when `postgres` already has 10 waiting jobs. `503` `queue_unavailable` when `redis` is down. |
+| Other errors | `400` `validation_error` with a field list. `401` `not_authenticated`. `403` `forbidden`. `404` `not_found`. `409` `revision_not_latest`. `413` `input_too_large` when stored `examiner_notes` are over 14,413 characters. `503` `queue_full` with `Retry-After: 30` when `postgres` already has 10 waiting jobs. `503` `queue_unavailable` when `redis` is down. |
 | Timeout | nginx `proxy_read_timeout` 30 s. Gunicorn timeout 30 s. `postgres` `statement_timeout` 10 s. |
 | Retry | The browser does not retry a 202. It may retry a 503 `queue_full` after 30 s, with the same `Idempotency-Key`. |
 | Idempotency | The key plus the user returns one job. |
 | Versioning | Prefix `/api/v1`. A breaking change uses `/api/v2`. |
 | Consistency | `web` inserts the job and counts waiting jobs in one `postgres` transaction, holding a PostgreSQL advisory lock so the 10-job limit cannot be exceeded by simultaneous requests. The Celery task is sent only after the transaction commits (`transaction.on_commit`). If sending to `redis` fails, the job is marked failed with code `queue_unavailable` and the response is `503` `queue_unavailable`. |
 
-`web` loads the findings from `postgres` by `input_revision_id`. That is where the character count is checked.
+`web` loads the revision from `postgres` by `input_revision_id`. It counts `examiner_notes` there.
 
 ### I2 — Poll a generation job
 

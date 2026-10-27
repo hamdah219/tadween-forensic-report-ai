@@ -1,4 +1,6 @@
-# AI-Assisted Forensic Report Generation and Review System
+# Tadween: AI-Assisted Forensic Report Generation and Review System
+
+From the examiner's notes to a precise report.
 
 Student: Hamdah Majid Al Ali. ID: 26021257. Course: MAAI7102.
 

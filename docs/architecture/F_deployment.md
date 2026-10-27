@@ -1,6 +1,6 @@
 # F. Deployment and infrastructure
 
-This section follows `docs/architecture/decisions_locked.md` and Sections A–E. It describes the prototype on this Mac. The production target is still Ubuntu 24.04 with `ollama` in Compose. That target is not drawn here.
+The diagram shows the Mac prototype. Production differences are in the table at the end of this section.
 
 ## Part 1 — Prototype deployment
 

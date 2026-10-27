@@ -2,6 +2,8 @@
 
 Both experiments have been run on this Mac. Details are in `experiments/README.md`. Measured numbers come from those runs. The 120 s P90 figure and the production GPU figures are targets or estimates. They are not measurements from these tests.
 
+The summary table is the result of both runs. The sections below it are the evidence.
+
 ## Summary of both experiments
 
 | Experiment | Question | Result | Design impact |
@@ -59,12 +61,10 @@ The findings text alone measured 3801 tokens on Mistral and 3391 tokens on Qwen.
 
 ### Experiment 01 — Observations
 
-- Both models ran at 100% GPU. The loaded size was 5.6 GB for Mistral and 5.8 GB for Qwen.
-- Warm wall-clock times were 2.118 s to 2.206 s for Mistral and 1.936 s to 1.943 s for Qwen. That is about 2 s. Long-input wall-clock time was 8.054 s for Mistral and 10.32 s for Qwen. The longest measured run was 10.32 s. The 120 s P90 figure is a target. The 180 s timeout is a limit. Every measured run was under both.
-- Cold-start load time was 2.533 s for Mistral and 1.277 s for Qwen.
+These points are not columns in the table above.
+
 - Mistral's three warm drafts each added a microscope that was not in the input. That is an invented fact. The limitation stayed. The conclusion was not strengthened.
 - Qwen's three warm drafts were the same text for seeds 1, 2, and 3 at temperature 0.2.
-- The same long text counted 3801 tokens on Mistral and 3391 tokens on Qwen.
 
 ### Experiment 01 — Limitations
 
@@ -85,10 +85,9 @@ Character-limit calculation, using the Mistral findings probe:
 - Safety margin: 4000 × 0.9 = 3600 Mistral tokens.
 - Character limit: 3600 × 15218 / 3801 = 14413.26, rounded down to 14413.
 
-14413 characters is 3599.93 Mistral tokens. 14414 characters would pass 3600. Findings over 14413 characters are rejected. They are not cut.
+14413 characters is 3599.93 Mistral tokens. 14414 characters would pass 3600. `examiner_notes` over 14413 characters are rejected. They are not cut.
 
 - Set Ollama `keep_alive` to 30 minutes. Warm-run load time stayed under 0.001 s. Cold-start load was 2.533 s and 1.277 s.
-- The champion is still chosen by the MLflow comparison. This smoke test does not choose it.
 
 ## Experiment 02 — `02_end_to_end_job`
 
@@ -130,7 +129,6 @@ Client times include the 2 s polling pause. Row time is `finished_at` minus `cre
 ### Experiment 02 — Observations
 
 - `127.0.0.1:8000` refused the connection. The container config had the binding, and the published port list was empty.
-- `web` failed T1 by DNS. `host.docker.internal` did not resolve.
 - `osascript` quit of Ollama returned `User canceled` (-128). The version endpoint still returned HTTP 200. `kill` stopped the processes. `open -a Ollama` brought it back. The third version check returned `{"version":"0.40.6"}`.
 - The worker log did not print a retry line. T5's row time is 5.040427 s. The task waits 5 s before the second connection attempt.
 - `GET` does not return `prompt_eval_count`, `eval_count`, or `total_duration_ms`. Those values were read from `postgres`.
@@ -144,7 +142,7 @@ One job per test. No concurrency. The skeleton has no `proxy`, no validators, an
 
 - Confirmed: an internal-only network blocks both host access (`web` could not resolve `host.docker.internal`) and port publishing (`127.0.0.1:8000` was not published). This supports the Section F design: `proxy` on `frontend`, and `worker`, `mlflow`, and `grafana` on `host_access`.
 - Confirmed: `worker` reaches native `ollama` through `host_access`. No `OLLAMA_HOST=0.0.0.0` fallback is needed.
-- Confirmed: the end-to-end job row time was 3.922239 s. The idempotent repeat took 0.011580 s. The timeout and unavailable paths store the right codes and keep the findings.
+- Confirmed: the timeout and unavailable paths store the right codes and keep the findings. The row times are in the table above.
 - Gap found: the retry left no log line. Add a log line and a Prometheus counter `ollama_retry_total`. Sections C and H state that counter.
 - Second evidence of invented wording ("forensic investigation", "No definitive conclusion was reached") in a skeleton without validators. This confirms the Section D validators and the rule that conclusion sentences come only from the template's fixed phrases.
 - Operating note: stop native Ollama with `pkill ollama`. `osascript` quit did not stop it.

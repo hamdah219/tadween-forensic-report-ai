@@ -1,6 +1,6 @@
 # D. AI technical architecture
 
-This section follows `docs/architecture/decisions_locked.md` and Sections A–C. The model phrases the expert's verified findings into report sections. The expert selects the conclusion. The model does not compare prints, approve a report, or release a PDF.
+The model phrases the expert's verified findings into report sections. The expert selects the conclusion. The model does not compare prints, approve a report, or release a PDF.
 
 ## Why AI is needed
 
@@ -76,21 +76,20 @@ On the prototype, Ollama 0.40.6 runs natively on macOS and uses the Metal GPU. `
 
 Temperature 0.2 ran in Experiment 01. Its effect on draft quality is tested in the MLflow comparison.
 
-Experiment 01 measured both models at 100% GPU, 5.6 GB (Mistral) and 5.8 GB (Qwen) loaded, and 1.936–10.32 s per request. Full results: Section I.
-
-The longest wall-clock time was 10.32 s. Cold-start load was 2.533 s for Mistral and 1.277 s for Qwen. Warm load stayed under 0.001 s. Mistral's warm drafts added a microscope that was not in the input.
+Experiment 01 measured both models at 100% GPU, 5.6 GB (Mistral) and 5.8 GB (Qwen) loaded, and 1.936–10.32 s per request. Cold-start load was 2.533 s for Mistral and 1.277 s for Qwen. Warm load stayed under 0.001 s. Mistral's warm drafts added a microscope that was not in the input. Section I lists every run.
 
 ### 2. Execution steps
 
 `worker` runs these steps for task `generation.run_job.v1`. The Celery payload is `job_id` only.
 
 1. Load the input revision and the template version from `postgres` by `job_id`. The mechanism is SQL.
-2. Validate the required fields. Enforce the 14,413-character limit. Findings over that limit are rejected. They are not cut.
-3. Pseudonymize. Replace names, case numbers, and dates with placeholders such as `[PERSON_1]`, `[CASE_NO]`, and `[DATE_1]`. Evidence IDs such as E01 and E02 stay as they are.
-4. `prompt_builder` builds the prompt. It contains the system rules, the template's section list, the permitted findings, and the JSON output schema. The findings sit in a clearly marked data block. That block is data. It is never treated as instructions.
-5. Call `ollama` with the I6 settings. `format` is the JSON schema for the draft sections. The mechanism is HTTP REST.
-6. Parse the JSON.
-7. `output_validator` runs these checks, in order.
+2. Validate the required fields. Enforce the 14,413-character limit on `examiner_notes`. Notes over that limit are rejected. They are not cut.
+3. If `AI_DRAFTING_ENABLED` is off, stop. `worker` does not call `ollama`. Software fills the structured fields and the template phrases. `result_writer` saves the draft with the label "template-only". Steps 4–10 do not run. The expert still reviews that draft.
+4. Pseudonymize. Replace names, case numbers, and dates with placeholders such as `[PERSON_1]`, `[CASE_NO]`, and `[DATE_1]`. Evidence IDs such as E01 and E02 stay as they are.
+5. `prompt_builder` builds the prompt. It contains the system rules, the template's section list, the permitted findings, and the JSON output schema. The findings sit in a clearly marked data block. That block is data. It is never treated as instructions.
+6. Call `ollama` with the I6 settings. `format` is the JSON schema for the draft sections. The mechanism is HTTP REST.
+7. Parse the JSON.
+8. `output_validator` runs these checks, in order.
 
 | Check | Pass rule | Failure code |
 |---|---|---|
@@ -106,9 +105,9 @@ The longest wall-clock time was 10.32 s. Cold-start load was 2.533 s for Mistral
 
 Experiment 01 found Mistral adding a microscope. That term fails the invented-fact check. This check can flag harmless numbers or words. Its false-positive rate is measured in the evaluation, and the controlled list is adjusted if needed.
 
-8. Restore the placeholders with the real values. Software does this. The model does not.
-9. `result_writer` saves the draft. The label is "AI draft". The row stores the model, prompt version, template version, seed, and token counts. The I7 rule applies. The draft is saved only if the job is still `processing` and the input revision is still the latest. Otherwise the job becomes `superseded` and nothing is overwritten.
-10. The expert reviews the draft and edits it. The page counts those edits for the baseline comparison.
+9. Restore the placeholders with the real values. Software does this. The model does not.
+10. `result_writer` saves the draft. The label is "AI draft". The row stores the model, prompt version, template version, seed, and token counts. The I7 rule applies. The draft is saved only if the job is still `processing` and the input revision is still the latest. Otherwise the job becomes `superseded` and nothing is overwritten.
+11. The expert reviews the draft and edits it. The page counts those edits for the baseline comparison.
 
 A failed check marks the job `failed` and stores the error code. The findings stay. The page offers regenerate or manual drafting. `ollama_timeout` and `ollama_unavailable` offer manual drafting. `invalid_output`, `invented_fact`, and `critical_content_missing` offer regenerate.
 
@@ -116,29 +115,32 @@ A failed check marks the job `failed` and stores the error code. The findings st
 
 ```mermaid
 flowchart TD
-  s1["1. Load input revision and template"]
-  s2["2. Validate fields and the 14413-character limit"]
-  s3["3. Pseudonymize names, case numbers, and dates"]
-  s4["4. prompt_builder builds the prompt"]
-  s5["5. Call ollama with the JSON schema"]
-  s6["6. Parse the JSON"]
-  c1["7a. Schema check"]
-  c2["7b. Placeholder check"]
-  c3["7c. Reference check"]
-  c4a["7d. One conclusion per latent of value"]
-  c4b["7e. Phrase matches the category"]
-  c4c["7f. Inconclusive has a reason"]
-  c4d["7g. No prohibited phrase"]
-  c5["7h. Limitation check"]
-  c6["7i. Invented-fact check"]
-  s8["8. Restore placeholders in software"]
-  s9["9. result_writer saves the AI draft"]
-  s10["10. Expert reviews and edits"]
+  s1["Step 1: Load input revision and template"]
+  s2["Step 2: Validate examiner_notes and the 14413-character limit"]
+  tmpl["Step 3: Flag off. Save a template-only draft"]
+  s3["Step 4: Pseudonymize names, case numbers, and dates"]
+  s4["Step 5: prompt_builder builds the prompt"]
+  s5["Step 6: Call ollama with the JSON schema"]
+  s6["Step 7: Parse the JSON"]
+  c1["8a. Schema check"]
+  c2["8b. Placeholder check"]
+  c3["8c. Reference check"]
+  c4a["8d. One conclusion per latent of value"]
+  c4b["8e. Phrase matches the category"]
+  c4c["8f. Inconclusive has a reason"]
+  c4d["8g. No prohibited phrase"]
+  c5["8h. Limitation check"]
+  c6["8i. Invented-fact check"]
+  s8["Step 9: Restore placeholders in software"]
+  s9["Step 10: result_writer saves the AI draft"]
+  s10["Step 11: Expert reviews and edits"]
   fail["Job failed. Regenerate or draft manually"]
   keep["Expert keeps newer edit"]
 
   s1 -->|SQL| s2
-  s2 -->|function call| s3
+  s2 -->|AI_DRAFTING_ENABLED off, function call| tmpl
+  tmpl -->|SQL| s10
+  s2 -->|AI_DRAFTING_ENABLED on, function call| s3
   s2 -->|"validation_error or input_too_large (second check in worker; web checks first), SQL"| fail
   s3 -->|function call| s4
   s4 -->|function call| s5
@@ -251,12 +253,10 @@ The main do-not rules are:
 | Budget | Value | Status |
 |---|---|---|
 | `num_ctx` | 8192 | Confirmed by Experiment 01. |
-| Findings | Up to 14,413 characters, about 3600 Mistral tokens. | The limit is calculated. 14413 characters is 3599.93 Mistral tokens. |
+| `examiner_notes` | Up to 14,413 characters, about 3600 Mistral tokens. | Calculated in Section I. |
 | Output | Up to `num_predict` 1024. | Confirmed by Experiment 01. The longest measured draft was 263 tokens. |
 | Instructions in the smoke-test long prompt | 112 tokens (3913 − 3801), Mistral only. | Measured on that one prompt. |
 | Full production prompt | Not measured yet. | To be measured. |
-
-The same findings text was 3801 Mistral tokens and 3391 Qwen tokens. `prompt_eval_count` is recorded on every request.
 
 ### 4. Why no RAG
 
@@ -264,7 +264,7 @@ All draft content comes from the expert's verified findings and the template. Em
 
 ### 5. Fallback
 
-If the AI call fails or `ollama` is unavailable, the expert gets a template-only draft. Software fills the structured fields. The model is not called. This is the same condition as the mandatory baseline comparison. Manual drafting is always available. The findings stay in `postgres`.
+If the AI call fails or `ollama` is unavailable, the expert gets a template-only draft. Software fills the structured fields. Manual drafting is always available. The findings stay in `postgres`.
 
 ### 6. Evaluation pipeline
 

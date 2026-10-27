@@ -1,6 +1,6 @@
 # A. Requirements and architecture decisions
 
-Requirements come from `docs/proposal_v2.md`. Decisions come from `docs/architecture/decisions_locked.md`. Experiment 01 numbers are measured on the Mac. Production GPU figures stay Estimated.
+Requirements come from `docs/proposal_v2.md`. Decisions come from `docs/architecture/decisions_locked.md`.
 
 ## Part 1 — Requirements summary
 
@@ -36,7 +36,7 @@ Requirements come from `docs/proposal_v2.md`. Decisions come from `docs/architec
 | NFR2 | Performance | Up to 50 draft requests per working day. | Count of `generation_job` rows per day in the prototype. | Estimated | NFR2 |
 | NFR2 | Performance | Application P95 under 3 s with 5 users. | Request timing on `web`, excluding model generation. | To be measured | EC5 |
 | NFR2 | Performance | Generation P90 under 120 s. Timeout 180 s. | Experiment 01 wall-clock for one request was 1.936 s to 10.32 s. The 5-user P90 is a later test. | Measured for one request. To be measured for the P90. | EC6 |
-| NFR2 | Performance | Reject findings over 14413 characters. | Character count before queueing. `prompt_eval_count` on every Ollama response. | Limit calculated from Measured counts. Enforcement: To be measured. | NFR2 |
+| NFR2 | Performance | Reject `examiner_notes` over 14413 characters. | Character count before queueing. `prompt_eval_count` on every Ollama response. | Limit calculated from Measured counts. Enforcement: To be measured. | NFR2 |
 | NFR2 | Memory | Loaded model 5.6 GB (Mistral) and 5.8 GB (Qwen). Docker Desktop VM about 8 GB. | `ollama ps` SIZE in Experiment 01. The VM size was not re-measured. | Model: Measured. Docker VM: Estimated. | NFR2 |
 | NFR3 | Reliability | `worker` concurrency 1. At most 10 waiting jobs. | Attempt an 11th job and read the queue-full response. | To be measured | NFR3 |
 | NFR3 | Reliability | At least 99% of health checks pass during the test period. | Health-check successes divided by health checks in that period. | To be measured | NFR3 |
@@ -216,15 +216,15 @@ Out of scope:
 
 ### ADR-10 Character input limit versus an exact tokenizer count
 
-**Context.** The same findings text measured 3801 tokens on Mistral and 3391 tokens on Qwen. Numbers and IDs use more tokens than plain words.
+**Context.** The same findings text measured 3801 tokens on Mistral and 3391 tokens on Qwen. Numbers and IDs use more tokens than plain words. The counted field is `examiner_notes`.
 
 **Options considered.** Count tokens with each model's tokenizer before every save. Reject by a character limit taken from the stricter tokenizer.
 
-**Decision.** Reject findings over 14413 characters. Record `prompt_eval_count` on every request. If measured counts approach 4000 tokens, review the limit.
+**Decision.** Reject `examiner_notes` over 14413 characters. Record `prompt_eval_count` on every request. If measured counts approach 4000 tokens, review the limit.
 
 **Trade-offs.** A live tokenizer would match the model and add a call on every save. The character limit is simple. It can reject a text the model could still accept.
 
-**Consequences.** The ratio is 15218 / 3801 = 4.003683 characters per token. The cap is 4000 × 0.9 = 3600 Mistral tokens, which is 14413 characters after rounding down. `web` refuses longer findings. It does not cut them.
+**Consequences.** Section I records the calculation. `web` refuses longer `examiner_notes`. It does not cut them.
 
 **Status.** Accepted
 

@@ -1,7 +1,5 @@
 # H. Security, reliability, and observability
 
-This section follows `docs/architecture/decisions_locked.md` and Sections A–G.
-
 ## Part 1 — Reliability and security
 
 ### 1. Workload and bottleneck
@@ -89,7 +87,7 @@ The model output is treated as untrusted.
 
 ### 10. Input validation
 
-`web` validates every form field. It enforces the 14,413-character limit. A generation job accepts IDs only from the browser. Section C states that request. The model output is validated separately. Section D states those checks.
+`web` validates every form field. It rejects `examiner_notes` over 14,413 characters. A generation job accepts IDs only from the browser. Section C states that request. The model output is validated separately. Section D states those checks.
 
 ## Part 2 — Metrics and alerts
 

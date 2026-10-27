@@ -1,6 +1,6 @@
 # E. Data and storage
 
-This section follows `docs/architecture/decisions_locked.md` and Sections A–D. The operational tables live in database `app` on `postgres`.
+The operational tables live in database `app` on `postgres`.
 
 ## Part 1 — Logical model
 

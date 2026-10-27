@@ -1,6 +1,6 @@
 # B. System architecture and component design
 
-This section follows `docs/architecture/decisions_locked.md` and Section A. The diagrams show the prototype. Production differences are stated in the text. Installed versions are in the component table.
+The diagrams show the prototype. Installed versions are in the component table.
 
 ## Part 1 — System context
 
@@ -14,7 +14,7 @@ flowchart TB
   developer[Developer]
 
   subgraph boundary ["System boundary"]
-    sys[Forensic report system]
+    sys[Tadween forensic report system]
   end
 
   cid[CID investigator]
@@ -175,8 +175,4 @@ The names below are locked in `decisions_locked.md` and match this section:
 - django-prometheus 2.5.0 and prometheus_client 0.26.0.
 - The Django app is `report_templates`, so it does not clash with Django's templates folder.
 
-These are the same decision, drawn for the prototype only:
-
-- GitLab.com is the prototype remote. The production remote is an internal GitLab server.
-- `ollama` is native on the Mac. On the production target it is a Compose container. Production GPU memory stays Estimated.
-- DCGM and node-exporter stay on the production target. The prototype uses `worker` metrics and `ollama ps`.
+GitLab.com is the prototype remote. The production remote is an internal GitLab server. The other production differences are in the component table and in Section F.
