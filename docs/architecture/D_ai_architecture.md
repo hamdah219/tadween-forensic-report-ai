@@ -33,6 +33,7 @@ flowchart TD
   limitations["Section 7: Limitations and qualifications<br/>AI drafts wording, expert verifies"]
   review["Section 8: Review and authorisation<br/>Expert only"]
   appendices["Section 9: Appendices<br/>Expert only"]
+  header ~~~ request ~~~ items ~~~ method ~~~ results ~~~ conclusions ~~~ limitations ~~~ review ~~~ appendices
 
   classDef ai fill:#d6eaf8,stroke:#1a5276,color:#1a252f
   classDef fixed fill:#e5e8e8,stroke:#1c2833,color:#1a252f
