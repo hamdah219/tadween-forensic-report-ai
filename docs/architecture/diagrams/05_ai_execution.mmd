@@ -1,0 +1,55 @@
+flowchart TD
+  s1["Step 1: Load input revision and template"]
+  s2["Step 2: Validate examiner_notes and the 14413-character limit"]
+  tmpl["Step 3: Flag off. Save a template-only draft"]
+  s3["Step 4: Pseudonymize names, case numbers, and dates"]
+  s4["Step 5: prompt_builder builds the prompt"]
+  s5["Step 6: Call ollama with the JSON schema"]
+  s6["Step 7: Parse the JSON"]
+  c1["V1. Schema check"]
+  c2["V2. Placeholder check"]
+  c3["V3. Reference check"]
+  c4a["V4. One conclusion per latent of value"]
+  c4b["V5. Phrase matches the category"]
+  c4c["V6. Inconclusive has a reason"]
+  c4d["V7. No prohibited phrase"]
+  c5["V8. Limitation check"]
+  c6["V9. Invented-fact check"]
+  s8["Step 9: Restore placeholders in software"]
+  s9["Step 10: result_writer saves the AI draft"]
+  s10["Step 11: Expert reviews and edits"]
+  fail["Job failed. Regenerate or draft manually"]
+  keep["Expert keeps newer edit"]
+
+  s1 -->|SQL| s2
+  s2 -->|AI_DRAFTING_ENABLED off, function call| tmpl
+  tmpl -->|SQL| s10
+  s2 -->|AI_DRAFTING_ENABLED on, function call| s3
+  s2 -->|"validation_error or input_too_large (second check in worker; web checks first), SQL"| fail
+  s3 -->|function call| s4
+  s4 -->|function call| s5
+  s5 -->|HTTP REST| s6
+  s5 -->|"ollama_timeout or ollama_unavailable → manual drafting offered, HTTP REST then SQL"| fail
+  s6 -->|function call| c1
+  s6 -->|"JSON cannot be parsed → invalid_output, function call then SQL"| fail
+  c1 -->|pass, function call| c2
+  c1 -->|invalid_output, SQL| fail
+  c2 -->|pass, function call| c3
+  c2 -->|critical_content_missing, SQL| fail
+  c3 -->|pass, function call| c4a
+  c3 -->|invalid_output, SQL| fail
+  c4a -->|pass, function call| c4b
+  c4a -->|critical_content_missing, SQL| fail
+  c4b -->|pass, function call| c4c
+  c4b -->|critical_content_missing, SQL| fail
+  c4c -->|pass, function call| c4d
+  c4c -->|critical_content_missing, SQL| fail
+  c4d -->|pass, function call| c5
+  c4d -->|invented_fact, SQL| fail
+  c5 -->|pass, function call| c6
+  c5 -->|critical_content_missing, SQL| fail
+  c6 -->|pass, function call| s8
+  c6 -->|invented_fact, SQL| fail
+  s8 -->|function call| s9
+  s9 -->|SQL| s10
+  s9 -->|"newer edit saved → job superseded, nothing overwritten, SQL"| keep

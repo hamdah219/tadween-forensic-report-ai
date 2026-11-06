@@ -1,0 +1,56 @@
+flowchart TB
+  subgraph mac ["MacBook Pro M4 Max, 36 GB, macOS 15.4.1"]
+    ollama["ollama, native, Metal GPU, port 11434"]
+    models["~/.ollama/models"]
+    evaluator["evaluator, uv"]
+    backup["backup, launchd"]
+    backupRepo["backup_repo, outside Docker"]
+    subgraph vm ["Docker Desktop VM, about 8 GB"]
+      subgraph frontend ["frontend network"]
+        proxy["proxy, frontend and backend, host 443 and 80"]
+      end
+      subgraph backend ["backend network, internal"]
+        web[web]
+        worker["worker, backend and host_access"]
+        postgres[postgres]
+        redis[redis]
+        mlflow["mlflow, backend and host_access, 127.0.0.1:5000"]
+        prometheus[prometheus]
+        grafana["grafana, backend and host_access, 127.0.0.1:3000"]
+      end
+      subgraph hostAccess ["host_access, bridge, not internal"]
+        hostNote["worker, mlflow, grafana"]
+      end
+    end
+    postgresData[postgres_data]
+    pdf[pdf_exports]
+    artifacts[mlflow_artifacts]
+    redisData[redis_data]
+    promData[prometheus_data]
+    grafData[grafana_data]
+  end
+
+  browser[Browser] -->|HTTPS 443| proxy
+  proxy -->|HTTP 8000| web
+  web -->|SQL 5432| postgres
+  worker -->|SQL 5432| postgres
+  mlflow -->|SQL 5432, database mlflow| postgres
+  web -->|Redis protocol 6379| redis
+  worker -->|Redis protocol 6379| redis
+  worker -->|HTTP REST 11434, host.docker.internal, host_access| ollama
+  evaluator -->|HTTP REST 11434, localhost| ollama
+  evaluator -->|MLflow REST 127.0.0.1:5000| mlflow
+  prometheus -->|HTTP 8000 /metrics| web
+  prometheus -->|HTTP 9808 /metrics| worker
+  grafana -->|HTTP 9090| prometheus
+  ollama -->|file| models
+  postgres -->|file| postgresData
+  web -->|file| pdf
+  mlflow -->|file| artifacts
+  redis -->|file| redisData
+  prometheus -->|file| promData
+  grafana -->|file| grafData
+  backup -->|pg_dump -Fc, SQL 5432| postgres
+  backup -->|restic, file read| pdf
+  backup -->|restic, file read| artifacts
+  backup -->|restic, encrypted file write| backupRepo

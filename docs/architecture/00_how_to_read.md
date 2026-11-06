@@ -14,5 +14,6 @@ Start with the traceability table, then Appendix A. The traceability table shows
 | Trust boundaries, metrics, backup, and restore | Section H |
 | Measured numbers | Section I |
 | Fingerprint report wording | Appendix B |
+| Diagram sources | `docs/architecture/diagrams/` |
 
 A number in Section I is a measurement. The same number in another section is that measurement being used. Estimated figures are marked Estimated.

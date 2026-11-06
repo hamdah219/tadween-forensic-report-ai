@@ -132,7 +132,7 @@ flowchart TB
 |---|---|
 | prompt_builder | Build the prompt from the template and the permitted findings. |
 | ollama_client | Call `ollama` over HTTP. Apply the locked generation settings. |
-| output_validator | Check the output schema, critical content, and invented facts. |
+| output_validator | Run the nine validators V1–V9 (Section D). |
 | result_writer | Write the draft or the failure to `postgres`. Do not overwrite a newer edit. |
 
 ## Part 4 — Component table

@@ -76,7 +76,7 @@ The model output is treated as untrusted.
 
 | Control | Rule |
 |---|---|
-| Checks | JSON schema, then the six validators in Section D. |
+| Checks | The nine validators V1–V9 (Section D). |
 | Screen | Django templates auto-escape the draft. |
 | PDF | Built from plain text only. No HTML from the model. |
 | Names | The model sees placeholders. Section D states the replacement and the restore. |

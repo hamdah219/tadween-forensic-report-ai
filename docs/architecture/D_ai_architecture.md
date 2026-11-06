@@ -90,21 +90,21 @@ Experiment 01 measured both models at 100% GPU, 5.6 GB (Mistral) and 5.8 GB (Qwe
 5. `prompt_builder` builds the prompt. It contains the system rules, the template's section list, the permitted findings, and the JSON output schema. The findings sit in a clearly marked data block. That block is data. It is never treated as instructions.
 6. Call `ollama` with the I6 settings. `format` is the JSON schema for the draft sections. The mechanism is HTTP REST.
 7. Parse the JSON.
-8. `output_validator` runs these checks, in order.
+8. `output_validator` runs the nine validators V1–V9, in order. V4–V7 are the conclusion review checks.
 
-| Check | Pass rule | Failure code |
-|---|---|---|
-| Schema | The body is valid JSON, matches the schema, and each of the five headings appears exactly once. | `invalid_output` |
-| Placeholder | Every placeholder required by the template is present exactly. No unknown placeholder appears. | `critical_content_missing` |
-| Reference | Every `source_references` entry points to an existing evidence ID or finding. | `invalid_output` |
-| One conclusion | Every latent of value has exactly one conclusion. A latent of no value has none. | `critical_content_missing` |
-| Phrase | Each conclusion phrase matches its category word for word. | `critical_content_missing` |
-| Inconclusive reason | Every inconclusive has a stated reason. | `critical_content_missing` |
-| Prohibited phrase | No prohibited phrase from Part C of the template appears anywhere in the report. | `invented_fact` |
-| Limitation | Every stated limitation appears. | `critical_content_missing` |
-| Invented fact | A number, evidence ID, or term from the controlled equipment and methods list appears in the draft and not in the findings. | `invented_fact` |
+| ID | Check | Pass rule | Failure code |
+|---|---|---|---|
+| V1 | Schema | The body is valid JSON, matches the schema, and each of the five headings appears exactly once. | `invalid_output` |
+| V2 | Placeholder | Every placeholder required by the template is present exactly. No unknown placeholder appears. | `critical_content_missing` |
+| V3 | Reference | Every `source_references` entry points to an existing evidence ID or finding. | `invalid_output` |
+| V4 | One conclusion | Every latent of value has exactly one conclusion. A latent of no value has none. | `critical_content_missing` |
+| V5 | Phrase | Each conclusion phrase matches its category word for word. | `critical_content_missing` |
+| V6 | Inconclusive reason | Every inconclusive has a stated reason. | `critical_content_missing` |
+| V7 | Prohibited phrase | No prohibited phrase from Part C of the template appears anywhere in the report. | `invented_fact` |
+| V8 | Limitation | Every stated limitation appears. | `critical_content_missing` |
+| V9 | Invented fact | A number, evidence ID, or term from the controlled equipment and methods list appears in the draft and not in the findings. | `invented_fact` |
 
-Experiment 01 found Mistral adding a microscope. That term fails the invented-fact check. This check can flag harmless numbers or words. Its false-positive rate is measured in the evaluation, and the controlled list is adjusted if needed.
+Experiment 01 found Mistral adding a microscope. That term fails V9. V9 can flag harmless numbers or words. Its false-positive rate is measured in the evaluation, and the controlled list is adjusted if needed.
 
 9. Restore the placeholders with the real values. Software does this. The model does not.
 10. `result_writer` saves the draft. The label is "AI draft". The row stores the model, prompt version, template version, seed, and token counts. The I7 rule applies. The draft is saved only if the job is still `processing` and the input revision is still the latest. Otherwise the job becomes `superseded` and nothing is overwritten.
@@ -123,15 +123,15 @@ flowchart TD
   s4["Step 5: prompt_builder builds the prompt"]
   s5["Step 6: Call ollama with the JSON schema"]
   s6["Step 7: Parse the JSON"]
-  c1["8a. Schema check"]
-  c2["8b. Placeholder check"]
-  c3["8c. Reference check"]
-  c4a["8d. One conclusion per latent of value"]
-  c4b["8e. Phrase matches the category"]
-  c4c["8f. Inconclusive has a reason"]
-  c4d["8g. No prohibited phrase"]
-  c5["8h. Limitation check"]
-  c6["8i. Invented-fact check"]
+  c1["V1. Schema check"]
+  c2["V2. Placeholder check"]
+  c3["V3. Reference check"]
+  c4a["V4. One conclusion per latent of value"]
+  c4b["V5. Phrase matches the category"]
+  c4c["V6. Inconclusive has a reason"]
+  c4d["V7. No prohibited phrase"]
+  c5["V8. Limitation check"]
+  c6["V9. Invented-fact check"]
   s8["Step 9: Restore placeholders in software"]
   s9["Step 10: result_writer saves the AI draft"]
   s10["Step 11: Expert reviews and edits"]

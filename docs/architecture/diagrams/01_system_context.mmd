@@ -1,0 +1,22 @@
+flowchart TB
+  expert[Forensic expert]
+  supervisor[Supervisor]
+  admin[System administrator]
+  developer[Developer]
+
+  subgraph boundary ["System boundary"]
+    sys[Tadween forensic report system]
+  end
+
+  cid[CID investigator]
+  gitlab[GitLab.com]
+  library[Ollama model library]
+  ca[Police certificate authority]
+
+  expert -->|HTTPS| sys
+  supervisor -->|HTTPS| sys
+  admin -->|HTTPS| sys
+  sys -.->|"Approved PDF, authorized delivery (outside the system)"| cid
+  developer -->|"git push over HTTPS (code only, no case data)"| gitlab
+  library -->|"Model download over HTTPS, at setup only"| sys
+  ca -->|"TLS certificate (production only)"| sys

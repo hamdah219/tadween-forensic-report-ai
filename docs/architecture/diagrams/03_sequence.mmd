@@ -1,0 +1,56 @@
+sequenceDiagram
+  participant Expert
+  participant Browser
+  participant proxy
+  participant web
+  participant postgres
+  participant redis
+  participant worker
+  participant ollama
+
+  Expert->>Browser: Request draft
+  Browser->>proxy: HTTPS POST /api/v1/generation-jobs
+  proxy->>web: HTTP 8000
+  web->>postgres: SQL load revision, count waiting jobs (advisory lock)
+
+  alt validation error 400 or input too large 413
+    web-->>proxy: HTTP 400 validation_error or 413 input_too_large
+    proxy-->>Browser: HTTPS error body
+  else queue full or redis down
+    web-->>proxy: HTTP 503 queue_full (Retry-After 30) or 503 queue_unavailable
+    proxy-->>Browser: HTTPS error body
+  else same Idempotency-Key and same body
+    web-->>proxy: HTTP 200 existing job
+    proxy-->>Browser: HTTPS existing job
+  else new job
+    web->>postgres: SQL insert job status queued (one transaction)
+    Note over web,redis: Task sent only after commit (on_commit)
+    web->>redis: Redis protocol 6379 task generation.run_job.v1
+    web-->>proxy: HTTP 202 job_id and poll_url
+    proxy-->>Browser: HTTPS 202
+    worker->>redis: Celery consumer, Redis protocol 6379
+    worker->>postgres: SQL load findings by job_id
+    opt worker crash during the job
+      Note over worker,redis: acks_late. Task not acknowledged.
+      redis->>worker: Task redelivered to the restarted worker
+      Note over worker,postgres: Status check prevents a second draft.
+    end
+    worker->>ollama: HTTP POST /api/generate
+    alt ollama timeout
+      worker->>postgres: SQL status failed, ollama_timeout
+    else invalid output, invented fact, or critical content missing
+      worker->>postgres: SQL status failed, invalid_output / invented_fact / critical_content_missing
+    else newer edit saved during generation
+      worker->>postgres: SQL status superseded, no overwrite
+    else output accepted and revision still latest
+      worker->>postgres: SQL save draft (one transaction)
+    end
+    loop Poll every 2 s, stop after 200 s
+      Browser->>proxy: HTTPS GET /api/v1/generation-jobs/{job_id}
+      proxy->>web: HTTP 8000
+      web->>postgres: SQL read job
+      web-->>proxy: HTTP status, draft, or error
+      proxy-->>Browser: HTTPS response
+    end
+    Browser-->>Expert: Draft beside findings, or failure with regenerate or manual drafting
+  end

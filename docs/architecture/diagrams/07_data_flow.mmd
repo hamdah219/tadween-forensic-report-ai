@@ -1,0 +1,50 @@
+flowchart TD
+  expert[Expert]
+  web[web]
+  revision["input_revision in database app"]
+  worker[worker]
+  pseudo[Pseudonymize]
+  ollama[ollama]
+  validate[Validate]
+  restore[Restore placeholders]
+  version[report_version]
+  review["Expert review and edit"]
+  approval[approval]
+  exportNode[export]
+  pdf[pdf_exports]
+  cid[CID investigator]
+  gitCases["Git data/eval_cases"]
+  evaluator[evaluator]
+  mlflow[mlflow]
+  mlflowDb["database mlflow"]
+  artifacts[mlflow_artifacts]
+  pg[postgres]
+  backup[backup]
+  backupRepo[backup_repo]
+
+  expert -->|HTTPS| web
+  web -->|SQL| revision
+  revision -->|SQL| worker
+  worker -->|function call| pseudo
+  pseudo -->|HTTP REST| ollama
+  ollama -->|HTTP REST response| worker
+  worker -->|function call| validate
+  validate -->|function call| restore
+  restore -->|SQL| version
+  version -->|SQL| review
+  review -->|SQL| approval
+  approval -->|SQL| exportNode
+  exportNode -->|file| pdf
+  pdf -.->|file, authorized delivery| cid
+
+  gitCases -->|file| evaluator
+  evaluator -->|HTTP REST| ollama
+  ollama -->|HTTP REST| evaluator
+  evaluator -->|MLflow REST| mlflow
+  mlflow -->|SQL| mlflowDb
+  mlflow -->|file| artifacts
+
+  pg -->|"pg_dump -Fc, SQL"| backup
+  pdf -->|restic, file read| backup
+  artifacts -->|restic, file read| backup
+  backup -->|restic, encrypted file write| backupRepo

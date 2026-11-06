@@ -1,0 +1,62 @@
+flowchart TB
+  subgraph userNet ["User network"]
+    browser[Browser]
+  end
+
+  subgraph compose ["Docker Compose"]
+    subgraph frontend ["frontend"]
+      proxy["proxy nginx, frontend and backend"]
+    end
+    subgraph backend ["backend, internal"]
+      web["web Django 5.2.18, Gunicorn 26.2.0"]
+      worker["worker Celery 5.6.3, also on host_access"]
+      redis["redis 7.4.11"]
+      postgres["postgres 17.11, databases app and mlflow"]
+      mlflow["mlflow, also on host_access"]
+      prometheus[prometheus]
+      grafana["grafana, also on host_access"]
+    end
+    subgraph hostAccess ["host_access, bridge, not internal"]
+      hostNote["worker, mlflow, and grafana"]
+    end
+    pdf[pdf_exports]
+    artifacts[mlflow_artifacts]
+    pgdata[postgres_data]
+    redisData[redis_data]
+    promData[prometheus_data]
+    grafData[grafana_data]
+  end
+
+  subgraph host ["macOS host"]
+    adminBrowser[Admin browser]
+    ollama["ollama native"]
+    evaluator["evaluator uv CLI"]
+    backup["backup launchd script"]
+    backupRepo["backup_repo outside Docker"]
+  end
+
+  browser -->|"HTTPS 443. Port 80 redirects to 443"| proxy
+  adminBrowser -->|"HTTP 127.0.0.1:5000"| mlflow
+  adminBrowser -->|"HTTP 127.0.0.1:3000"| grafana
+  proxy -->|"HTTP 8000"| web
+  web -->|"SQL 5432 database app"| postgres
+  worker -->|"SQL 5432 database app"| postgres
+  mlflow -->|"SQL 5432 database mlflow"| postgres
+  web -->|"Celery broker protocol 6379"| redis
+  worker -->|"Celery consumer, Redis protocol 6379"| redis
+  worker -->|"HTTP REST 11434 via host.docker.internal, host_access"| ollama
+  evaluator -->|"HTTP REST 11434 localhost"| ollama
+  evaluator -->|"MLflow REST 127.0.0.1:5000"| mlflow
+  web -->|"file write"| pdf
+  mlflow -->|"file write"| artifacts
+  postgres -->|"file write"| pgdata
+  redis -->|"file write"| redisData
+  prometheus -->|"file write"| promData
+  grafana -->|"file write"| grafData
+  backup -->|"pg_dump -Fc, SQL 5432"| postgres
+  backup -->|"restic, file read"| pdf
+  backup -->|"restic, file read"| artifacts
+  backup -->|"restic, encrypted file write"| backupRepo
+  prometheus -->|"HTTP /metrics port 8000. nginx blocks /metrics"| web
+  prometheus -->|"HTTP /metrics port 9808"| worker
+  grafana -->|"HTTP 9090 PromQL"| prometheus

@@ -1,0 +1,46 @@
+flowchart TD
+  subgraph devops ["DevOps: software release"]
+    branch[Feature branch]
+    mr[Merge request]
+    behave{Behaviour change?}
+    ci["CI: lint, test, security, config, evidence, build"]
+    review[Review]
+    mainNode[main]
+    manifest[Release manifest]
+    owner["Owner approval, approve-release"]
+    tag[Git tag]
+    deploy[docker compose deploy]
+    monitor[Monitor]
+    alert{Alert?}
+    rollback[Previous release manifest]
+  end
+
+  subgraph mlops ["MLOps: AI behaviour"]
+    evaluator[evaluator on the Mac]
+    mlflow[mlflow]
+    gates[Quality gates]
+    evidence[Evidence file]
+  end
+
+  branch -->|git push, HTTPS| mr
+  mr -->|GitLab CI| ci
+  mr -->|behaviour check| behave
+  behave -->|yes, host CLI| evaluator
+  behave -->|no| ci
+  evaluator -->|MLflow REST 127.0.0.1:5000| mlflow
+  mlflow -->|run metrics| gates
+  gates -->|file write| evidence
+  gates -->|fail, fix and retry| branch
+  evidence -->|git commit| mr
+  ci -->|merge request| review
+  ci -->|fail| branch
+  review -->|git merge| mainNode
+  mainNode -->|git file| manifest
+  manifest -->|GitLab manual job| owner
+  owner -->|git tag| tag
+  tag -->|docker compose| deploy
+  deploy -->|Prometheus scrape| monitor
+  monitor -->|Grafana alert| alert
+  alert -->|yes, docker compose| rollback
+  alert -->|no| monitor
+  rollback -->|docker compose up previous tag| deploy
