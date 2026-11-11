@@ -112,7 +112,11 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "EXCEPTION_HANDLER": "apps.api.exception_handler.tadween_exception_handler",
 }
+
+# Shown in I2 completed job version block.
+APPLICATION_VERSION = "0.1.0"
 
 REDIS_URL = require_env("REDIS_URL")
 CELERY_BROKER_URL = REDIS_URL

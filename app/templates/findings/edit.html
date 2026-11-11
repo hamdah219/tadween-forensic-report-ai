@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Findings · {{ case.case_number }} · Tadween{% endblock %}
+{% block content %}
+  <h1>Findings — {{ case.case_number }}</h1>
+  <p><a href="{% url 'case_detail' case.id %}">Back to case</a></p>
+  {% if revision %}
+    <p>Latest revision: {{ revision.revision_no }} ({{ revision.created_at }})</p>
+  {% else %}
+    <p>No findings saved yet.</p>
+  {% endif %}
+  {% if not template %}
+    <p>No active template for report type {{ case.report_type }}. Run load_templates.</p>
+  {% endif %}
+
+  {% if field_errors %}
+    <ul>
+      {% for field, msgs in field_errors.items %}
+        {% for msg in msgs %}
+          <li>{{ field }}: {{ msg }}</li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="evidence-TOTAL_FORMS" value="{{ evidence_items|length }}">
+
+    {% for item in evidence_items %}
+      <fieldset {% if not can_edit %}disabled{% endif %}>
+        <legend>Evidence item {{ forloop.counter }}</legend>
+        <p>
+          <label>Item ID
+            <input name="evidence-{{ forloop.counter0 }}-item_id" value="{{ item.item_id }}" {% if not can_edit %}readonly{% endif %}>
+          </label>
+        </p>
+        <p>
+          <label>Description
+            <input name="evidence-{{ forloop.counter0 }}-description" value="{{ item.description }}" {% if not can_edit %}readonly{% endif %}>
+          </label>
+        </p>
+        <p>
+          <label>Condition / seal
+            <input name="evidence-{{ forloop.counter0 }}-condition" value="{{ item.condition }}" {% if not can_edit %}readonly{% endif %}>
+          </label>
+        </p>
+        <input type="hidden" name="evidence-{{ forloop.counter0 }}-latent-TOTAL_FORMS" value="{{ item.latents|length }}">
+        {% for latent in item.latents %}
+          <fieldset>
+            <legend>Latent {{ forloop.counter }}</legend>
+            <p>
+              <label>Latent ID
+                <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-latent_id" value="{{ latent.latent_id }}" {% if not can_edit %}readonly{% endif %}>
+              </label>
+            </p>
+            <p>
+              <label>Location
+                <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-location" value="{{ latent.location }}" {% if not can_edit %}readonly{% endif %}>
+              </label>
+            </p>
+            <p>
+              <label>Suitability
+                <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-suitability" {% if not can_edit %}disabled{% endif %}>
+                  <option value="">—</option>
+                  {% for value, label in suitability_choices %}
+                    <option value="{{ value }}" {% if latent.suitability == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            </p>
+            <p>
+              <label>Conclusion category (only when of value)
+                <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-conclusion_category" {% if not can_edit %}disabled{% endif %}>
+                  <option value="">—</option>
+                  {% for value, label in conclusion_choices %}
+                    <option value="{{ value }}" {% if latent.conclusion_category == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            </p>
+            <p>
+              <label>Inconclusive reason
+                <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-inconclusive_reason" {% if not can_edit %}disabled{% endif %}>
+                  <option value="">—</option>
+                  {% for reason in inconclusive_reasons %}
+                    <option value="{{ reason }}" {% if latent.inconclusive_reason == reason %}selected{% endif %}>{{ reason }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            </p>
+          </fieldset>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+
+    <p>
+      <label>Case-specific limitations
+        <textarea name="case_specific_limitations" rows="3" {% if not can_edit %}readonly{% endif %}>{{ case_specific_limitations }}</textarea>
+      </label>
+    </p>
+    <p>
+      <label>Examiner notes
+        <textarea name="examiner_notes" rows="6" maxlength="14413" {% if not can_edit %}readonly{% endif %}>{{ examiner_notes }}</textarea>
+      </label>
+    </p>
+    {% if can_edit %}
+      <button type="submit">Save findings</button>
+    {% else %}
+      <p>Read only. Only the assigned expert can edit findings.</p>
+    {% endif %}
+  </form>
+{% endblock %}

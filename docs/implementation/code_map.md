@@ -119,3 +119,27 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `app/apps/approval/migrations/0002_self_approval_trigger.py` installs the PostgreSQL trigger that rejects self-approval.
 
 `app/apps/audit/migrations/0002_db_append_only_triggers.py` installs triggers that reject UPDATE and DELETE on `audit_event`, and UPDATE on `input_revision`, including queryset.update() and raw SQL.
+
+## Findings and generation API
+
+`app/apps/findings/validation.py` validates structured evidence items, latents (suitability and conclusion rules), limitations, and the examiner_notes character limit.
+
+`app/apps/findings/forms.py` parses the HTML findings form POST into a findings dict for validation.
+
+`app/apps/findings/services.py` loads the active template and inserts a new InputRevision (revision_no + 1). Old revisions stay.
+
+`app/apps/findings/views.py` serves the findings page. Only the assigned expert can save. Field errors are shown on the form.
+
+`app/templates/findings/edit.html` is the findings entry form built from the active template conclusion phrases.
+
+`app/apps/generation/services.py` implements I1: idempotency, revision checks, input size, advisory lock, queue limit, redis check, and send-after-commit.
+
+`app/apps/generation/tasks.py` defines `generation.run_job.v1`. It is labelled SIMULATED and completes with a fixed placeholder draft until the AI pipeline is built.
+
+`app/apps/api/urls.py` and `app/apps/api/views.py` expose `POST /api/v1/generation-jobs` and `GET /api/v1/generation-jobs/{id}`.
+
+`app/apps/api/exception_handler.py` maps DRF 401/403 to the Section C error body.
+
+`app/tests/test_findings.py` checks expert-only save and new revisions.
+
+`app/tests/test_generation_api.py` checks each I1 error code, the advisory lock race, send-after-commit, and the SIMULATED task.

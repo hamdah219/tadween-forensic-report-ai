@@ -15,4 +15,12 @@
     <dt>Created</dt>
     <dd>{{ case.created_at }}</dd>
   </dl>
+  <p><a href="{% url 'findings_edit' case.id %}">Findings</a></p>
+  {% if can_edit_findings %}
+    {% if ai_drafting_enabled %}
+      <p>AI drafting is enabled. Use POST /api/v1/generation-jobs after findings are saved.</p>
+    {% else %}
+      <p>AI drafting is disabled. Template-only drafting will be available in the next step.</p>
+    {% endif %}
+  {% endif %}
 {% endblock %}
