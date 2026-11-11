@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Cases · Tadween{% endblock %}
+{% block content %}
+  <h1>Cases</h1>
+  {% if cases %}
+    <ul>
+      {% for case in cases %}
+        <li>
+          <a href="{% url 'case_detail' case.id %}">{{ case.case_number }}</a>
+          — {{ case.status }} — {{ case.assigned_expert.username }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No cases are visible to you.</p>
+  {% endif %}
+{% endblock %}

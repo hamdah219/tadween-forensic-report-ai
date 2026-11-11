@@ -42,7 +42,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `app/tadween/wsgi.py` is the entry Gunicorn loads for `web`.
 
-`app/tadween/urls.py` routes `GET /health` and the Django admin. API routes are not here yet.
+`app/tadween/urls.py` routes `GET /health`, login and logout, the case list and detail pages, and the Django admin. API routes are not here yet.
 
 `app/tadween/health.py` checks the database and redis. It returns JSON. A failure is logged and the response is HTTP 503.
 
@@ -56,7 +56,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `app/tadween/settings/test.py` is the settings module used by pytest. It uses PostgreSQL in Docker through `DATABASE_URL`.
 
-`app/templates/.gitkeep` keeps the empty templates folder in Git. Django will load page templates from here.
+`app/templates/base.html` is the shared page chrome. `app/templates/registration/login.html` is the login form. `app/templates/cases/case_list.html` and `case_detail.html` show the cases the signed-in user may view.
 
 `app/static/.gitkeep` keeps the empty static folder in Git. CSS and scripts will live here.
 
@@ -67,6 +67,30 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 `app/tests/test_health.py` checks that `GET /health` returns 200 when the database answers. The redis ping in this test is marked SIMULATED.
 
 `app/tests/test_models.py` checks unique constraints, CHECK constraints, immutability rules, the self-approval trigger, the examiner_notes limit, and database triggers that block queryset.update and raw SQL on append-only tables.
+
+`app/tests/test_auth_permissions.py` checks login redirects, case visibility for experts and supervisors, `can_approve` rules, `load_templates` validation and idempotency, and a clear failure when `SEED_PASSWORD` is missing.
+
+## Auth, permissions, and templates
+
+`app/apps/accounts/permissions.py` holds `can_view_case`, `can_edit_findings`, and `can_approve`. Views and the API use these functions only.
+
+`app/apps/accounts/views.py` wraps Django's session login and logout pages.
+
+`app/apps/accounts/management/commands/seed_fictional.py` creates one fictional section, five users with roles, and two test cases. Passwords come from `SEED_PASSWORD`.
+
+`app/apps/api/errors.py` builds the Section C error body `{"error": {"code", "message", "fields"}}` for `forbidden` and `not_found`.
+
+`app/apps/cases/views.py` serves the case list and read-only case detail. Access uses `can_view_case`.
+
+`templates/schema.json` is the JSON Schema for report template files under `templates/<report_type>/vN.json`.
+
+`templates/fingerprint/v1.json` is the fingerprint template from `docs/reference/fingerprint_template_v1.md` (sections, form fields, suitability phrases, conclusion categories, inconclusive reasons, prohibited phrases).
+
+`app/apps/report_templates/validation.py` checks a template file against that schema.
+
+`app/apps/report_templates/management/commands/load_templates.py` validates each Git template and creates or updates the read-only `TemplateVersion` copy. A second run does not create duplicates.
+
+The Dockerfile copies `templates/` to `/report_templates` and sets `REPORT_TEMPLATES_DIR`.
 
 `app/apps/__init__.py` marks the Django apps folder as a Python package.
 

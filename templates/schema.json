@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tadween.local/schemas/report-template.json",
+  "title": "Report template version",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_type",
+    "version_no",
+    "prompt_version",
+    "section_list",
+    "form_schema",
+    "conclusion_phrases"
+  ],
+  "properties": {
+    "report_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version_no": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prompt_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "section_list": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "form_schema": {
+      "type": "object",
+      "required": ["fields"],
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["section", "field", "type", "required", "filled_by", "ai_may_draft"],
+            "properties": {
+              "section": { "type": "string" },
+              "field": { "type": "string" },
+              "type": { "type": "string" },
+              "required": { "type": "string" },
+              "filled_by": { "type": "string" },
+              "ai_may_draft": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "conclusion_phrases": {
+      "type": "object",
+      "required": [
+        "suitability",
+        "categories",
+        "inconclusive_reasons",
+        "standard_limitations",
+        "prohibited_phrases"
+      ],
+      "properties": {
+        "suitability": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "categories": {
+          "type": "object",
+          "required": [
+            "source_identification",
+            "source_exclusion",
+            "inconclusive"
+          ],
+          "properties": {
+            "source_identification": { "type": "string" },
+            "source_exclusion": { "type": "string" },
+            "inconclusive": { "type": "string" }
+          }
+        },
+        "inconclusive_reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "standard_limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "prohibited_phrases": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

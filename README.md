@@ -50,6 +50,21 @@ Run the model tests against PostgreSQL in Docker (the `test` service uses profil
 docker compose run --rm test
 ```
 
+## Load report templates and fictional seed data
+
+With the stack up, load the Git template files into `template_version`, then create the fictional users and cases. Set `SEED_PASSWORD` in `.env` first (see `.env.example`).
+
+```bash
+docker compose exec -T web python manage.py load_templates
+docker compose exec -T web python manage.py seed_fictional
+```
+
+`load_templates` validates `templates/<report_type>/vN.json` against `templates/schema.json` and upserts read-only copies. Running it twice does not create duplicates.
+
+`seed_fictional` creates section Fingerprints, users `expert1`, `expert2`, `supervisor1`, `supervisor2`, and `admin1`, and cases `FP-TEST-2026-001` (expert1) and `FP-TEST-2026-002` (expert2). It fails if `SEED_PASSWORD` is not set.
+
+Log in at `/login/` then open `/cases/`.
+
 ## Rerun Experiment 01
 
 Prerequisites: Ollama 0.40.6 and uv. Pull both models first.

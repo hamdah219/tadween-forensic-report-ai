@@ -4,6 +4,7 @@ import logging
 
 import redis
 from django.conf import settings
+from django.contrib.auth.decorators import login_not_required
 from django.db import connection
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.http import require_GET
@@ -37,9 +38,10 @@ def redis_is_up() -> bool:
             client.close()
 
 
+@login_not_required
 @require_GET
 def health(request: HttpRequest) -> JsonResponse:
-    """Return 200 when the database and redis are up."""
+    """Return 200 when the database and redis are up. Public for Compose checks."""
     database_ok = database_is_up()
     redis_ok = redis_is_up()
     ready = database_ok and redis_ok

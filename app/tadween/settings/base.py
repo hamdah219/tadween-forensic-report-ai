@@ -1,5 +1,6 @@
 """Shared Django settings. Every value comes from the environment."""
 
+import os
 from pathlib import Path
 
 from tadween.settings.env import (
@@ -15,6 +16,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = require_env("DJANGO_SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = require_hosts("ALLOWED_HOSTS")
+
+# Report template JSON files live at the repository root templates/ folder.
+# In Docker, REPORT_TEMPLATES_DIR points at /report_templates.
+_default_report_templates = BASE_DIR.parent / "templates"
+REPORT_TEMPLATES_DIR = Path(os.environ.get("REPORT_TEMPLATES_DIR", str(_default_report_templates)))
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "case_list"
+LOGOUT_REDIRECT_URL = "login"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -42,6 +52,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Section H: every page requires a signed-in session except views marked login_not_required.
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

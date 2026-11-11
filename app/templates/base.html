@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Tadween{% endblock %}</title>
+</head>
+<body>
+  <header>
+    <p><strong>Tadween</strong></p>
+    {% if user.is_authenticated %}
+      <p>
+        {{ user.username }} · <a href="{% url 'case_list' %}">Cases</a> ·
+        <form method="post" action="{% url 'logout' %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      </p>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
