@@ -1,0 +1,19 @@
+stages:
+  - validate
+
+terraform:fmt:
+  stage: validate
+  image:
+    name: hashicorp/terraform:1.17.1
+    entrypoint: [""]
+  script:
+    - terraform -chdir=infra/terraform fmt -check -recursive
+
+terraform:validate:
+  stage: validate
+  image:
+    name: hashicorp/terraform:1.17.1
+    entrypoint: [""]
+  script:
+    - terraform -chdir=infra/terraform init -backend=false
+    - terraform -chdir=infra/terraform validate

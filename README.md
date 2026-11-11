@@ -12,6 +12,12 @@ All data in this repository is fictional.
 
 `docs/reference` holds the fingerprint report template.
 
+`docs/implementation` holds the code map and recorded deviations.
+
+`app` holds the Django application.
+
+`infra/terraform` holds Terraform for Docker networks and volumes.
+
 `experiments/01_ollama_smoke_test` holds the Ollama smoke test and its measured results.
 
 `experiments/02_end_to_end_job` holds the minimal generation-job stack and its measured results.
@@ -21,6 +27,22 @@ All data in this repository is fictional.
 ## Main document
 
 The document to read is `docs/architecture/Architecture_Deliverable.md`. The PDF is submitted separately.
+
+## Start the development stack
+
+Prerequisites: Docker Desktop, Terraform 1.17.1, and a filled `.env` (copy from `.env.example`).
+
+Terraform creates the Docker networks and volumes. Compose starts the application services.
+
+```bash
+cp .env.example .env
+chmod 600 .env
+terraform -chdir=infra/terraform init && terraform -chdir=infra/terraform apply
+docker compose up -d
+docker compose exec -T web curl -fsS http://127.0.0.1:8000/health
+```
+
+On Linux, set `TF_VAR_docker_host=unix:///var/run/docker.sock` before `terraform apply`. The prototype default is the Docker Desktop socket on macOS.
 
 ## Rerun Experiment 01
 

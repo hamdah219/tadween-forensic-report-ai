@@ -263,3 +263,17 @@ These are candidates for later work, to be justified by the baseline comparison 
 **Consequences.** `web` and `worker` stay one project. They share `postgres`. Section B names the boundaries.
 
 **Status.** Accepted
+
+### ADR-13 Terraform for infrastructure provisioning
+
+**Context.** The prototype needs Docker networks and named volumes before Compose starts. The instructor asked for infrastructure as code. Compose already defines the application services.
+
+**Options considered.** Compose only for networks, volumes, and services. Terraform for everything, including containers. Terraform for infrastructure (networks and volumes) and Compose for application services.
+
+**Decision.** Terraform for infrastructure. Compose for application services.
+
+**Trade-offs.** Two tools are needed. Compose alone would keep one file. Terraform for containers would duplicate the Compose service definitions. Splitting infrastructure from services keeps one definition of each container.
+
+**Consequences.** `infra/terraform` creates `frontend`, `backend` (internal), and `host_access`, plus the six named volumes. Compose marks those resources `external: true` and starts `postgres`, `redis`, `migrate`, `web`, and `worker`. State is local. No credentials are stored in Terraform.
+
+**Status.** Accepted

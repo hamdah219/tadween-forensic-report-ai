@@ -1,5 +1,6 @@
 # Development stack only: postgres, redis, migrate, web, and worker.
 # proxy, mlflow, prometheus, and grafana are not in this file yet.
+# Networks and volumes are created by Terraform (infra/terraform).
 
 x-logging: &default-logging
   driver: json-file
@@ -56,6 +57,8 @@ services:
     build: .
     command: ["gunicorn", "tadween.wsgi:application", "--bind", "0.0.0.0:8000", "--timeout", "30"]
     env_file: .env
+    volumes:
+      - pdf_exports:/srv/pdf_exports
     networks:
       - backend
     depends_on:
@@ -100,10 +103,32 @@ services:
       retries: 5
 
 networks:
+  frontend:
+    external: true
+    name: tadween_frontend
   backend:
-    internal: true
+    external: true
+    name: tadween_backend
   host_access:
+    external: true
+    name: tadween_host_access
 
 volumes:
   postgres_data:
+    external: true
+    name: tadween_postgres_data
+  pdf_exports:
+    external: true
+    name: tadween_pdf_exports
+  mlflow_artifacts:
+    external: true
+    name: tadween_mlflow_artifacts
   redis_data:
+    external: true
+    name: tadween_redis_data
+  prometheus_data:
+    external: true
+    name: tadween_prometheus_data
+  grafana_data:
+    external: true
+    name: tadween_grafana_data

@@ -12,13 +12,25 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `Dockerfile` builds one image for `web`, `worker`, and `migrate`. It installs Pango, HarfBuzz, and the Liberation fonts, then checks that WeasyPrint can import.
 
-`docker-compose.yml` starts the development stack: `postgres`, `redis`, `migrate`, `web`, and `worker`. `web` is not published on the host. `worker` is the only service on `host_access`.
+`docker-compose.yml` starts the development stack: `postgres`, `redis`, `migrate`, `web`, and `worker`. Networks and volumes are `external: true` and come from Terraform. `web` is not published on the host. `worker` is the only service on `host_access`.
 
 `.env.example` lists the settings with placeholder values. Copy it to `.env`. The real `.env` is not committed.
 
 `.dockerignore` keeps `.env`, `.venv`, and Python cache files out of the image.
 
-`.gitignore` ignores `.env`, the virtual environment, and pytest coverage files.
+`.gitignore` ignores `.env`, the virtual environment, pytest coverage files, and Terraform state under `infra/terraform`.
+
+`.gitlab-ci.yml` runs `terraform fmt -check` and `terraform validate` on GitLab CI.
+
+## Infrastructure
+
+`infra/terraform/versions.tf` pins Terraform and the `kreuzwerker/docker` provider to 4.6.0. It picks the Docker Desktop socket on macOS when present. State is local. There are no credentials in this folder.
+
+`infra/terraform/variables.tf` defines `project_name`, default `tadween`, and optional `docker_host`. Every network and volume name uses the project prefix.
+
+`infra/terraform/main.tf` creates the three Docker networks (`frontend`, internal `backend`, `host_access`) and the six named volumes from Section F.
+
+`infra/terraform/outputs.tf` prints the created network and volume names so Compose can be checked against them.
 
 ## Application
 
