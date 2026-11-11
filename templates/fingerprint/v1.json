@@ -367,6 +367,17 @@
       "100% certain",
       "positive identification",
       "scientific certainty"
+    ],
+    "equipment_and_methods": [
+      "microscope",
+      "digital microscope",
+      "cyanoacrylate",
+      "BY40",
+      "ninhydrin",
+      "AFIS",
+      "laser",
+      "ALS",
+      "powder"
     ]
   }
 }

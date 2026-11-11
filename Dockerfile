@@ -24,9 +24,11 @@ RUN if [ "$INSTALL_DEV" = "true" ]; then \
 
 COPY app/ ./
 COPY templates /report_templates
+COPY prompts /prompts
 ENV PATH="/srv/.venv/bin:$PATH" \
     DJANGO_SETTINGS_MODULE=tadween.settings.dev \
     PYTHONUNBUFFERED=1 \
-    REPORT_TEMPLATES_DIR=/report_templates
+    REPORT_TEMPLATES_DIR=/report_templates \
+    PROMPTS_DIR=/prompts
 
 CMD ["gunicorn", "tadween.wsgi:application", "--bind", "0.0.0.0:8000", "--timeout", "30"]

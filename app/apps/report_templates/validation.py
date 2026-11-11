@@ -65,6 +65,12 @@ def validate_template(data: Any, schema: dict[str, Any]) -> None:
     ):
         if key not in phrases:
             raise TemplateValidationError(f"conclusion_phrases.{key} is required")
+    if "equipment_and_methods" in phrases:
+        _require_type(
+            phrases["equipment_and_methods"],
+            list,
+            "conclusion_phrases.equipment_and_methods",
+        )
 
     _require_type(phrases["suitability"], list, "conclusion_phrases.suitability")
     _require_type(phrases["inconclusive_reasons"], list, "conclusion_phrases.inconclusive_reasons")

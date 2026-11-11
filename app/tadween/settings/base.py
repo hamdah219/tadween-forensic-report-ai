@@ -22,6 +22,11 @@ ALLOWED_HOSTS = require_hosts("ALLOWED_HOSTS")
 _default_report_templates = BASE_DIR.parent / "templates"
 REPORT_TEMPLATES_DIR = Path(os.environ.get("REPORT_TEMPLATES_DIR", str(_default_report_templates)))
 
+# Prompt files live at the repository root prompts/ folder.
+# In Docker, PROMPTS_DIR points at /prompts.
+_default_prompts = BASE_DIR.parent / "prompts"
+PROMPTS_DIR = Path(os.environ.get("PROMPTS_DIR", str(_default_prompts)))
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "case_list"
 LOGOUT_REDIRECT_URL = "login"

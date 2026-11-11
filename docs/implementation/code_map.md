@@ -143,3 +143,21 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `app/tests/test_findings.py` checks expert-only save and new revisions.
 
 `app/tests/test_generation_api.py` checks each I1 error code, the advisory lock race, send-after-commit, and the SIMULATED task.
+
+## AI pipeline modules (Section D)
+
+`prompts/fingerprint/v1/` holds `system.txt`, `user_template.txt`, and `schema.json` for the fingerprint prompt version.
+
+`app/apps/generation/placeholders.py` replaces names, case numbers, and dates with placeholders and restores them after drafting; evidence and latent IDs stay unchanged.
+
+`app/apps/generation/prompt_builder.py` builds the system and user prompts and keeps findings only inside the marked data block.
+
+`app/apps/generation/ollama_client.py` calls Ollama `/api/generate` with the locked options, one connection retry, and mapped error codes.
+
+`app/apps/generation/conclusions.py` builds the Conclusions section from template phrases only and discards any model Conclusions text.
+
+`app/apps/generation/output_validator.py` runs validators V1–V9 in order and returns the first failure code.
+
+`app/apps/generation/template_only.py` builds a full draft from structured fields with no AI call, for fallback and baseline.
+
+`app/tests/test_placeholders.py`, `test_prompt_builder.py`, `test_ollama_client.py`, `test_conclusions.py`, `test_output_validator.py`, and `test_template_only.py` cover each module.
