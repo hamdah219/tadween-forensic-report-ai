@@ -10,9 +10,9 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `.python-version` tells uv to use Python 3.12.14.
 
-`Dockerfile` builds one image for `web`, `worker`, and `migrate`. It installs Pango, HarfBuzz, and the Liberation fonts, then checks that WeasyPrint can import.
+`Dockerfile` builds one image for `web`, `worker`, and `migrate`. It installs Pango, HarfBuzz, and the Liberation fonts, then checks that WeasyPrint can import. A build arg `INSTALL_DEV=true` adds pytest for the Compose `test` service.
 
-`docker-compose.yml` starts the development stack: `postgres`, `redis`, `migrate`, `web`, and `worker`. Networks and volumes are `external: true` and come from Terraform. `web` is not published on the host. `worker` is the only service on `host_access`.
+`docker-compose.yml` starts the development stack: `postgres`, `redis`, `migrate`, `web`, `worker`, and `test`. Networks and volumes are `external: true` and come from Terraform. `web` is not published on the host. `worker` is the only service on `host_access`.
 
 `.env.example` lists the settings with placeholder values. Copy it to `.env`. The real `.env` is not committed.
 
@@ -42,7 +42,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `app/tadween/wsgi.py` is the entry Gunicorn loads for `web`.
 
-`app/tadween/urls.py` routes `GET /health` to the health view. API routes are not here yet.
+`app/tadween/urls.py` routes `GET /health` and the Django admin. API routes are not here yet.
 
 `app/tadween/health.py` checks the database and redis. It returns JSON. A failure is logged and the response is HTTP 503.
 
@@ -54,7 +54,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `app/tadween/settings/dev.py` is the settings module used by Docker Compose. It uses the shared settings.
 
-`app/tadween/settings/test.py` is the settings module used by pytest. It uses SQLite in memory so the tests do not need Docker.
+`app/tadween/settings/test.py` is the settings module used by pytest. It uses PostgreSQL in Docker through `DATABASE_URL`.
 
 `app/templates/.gitkeep` keeps the empty templates folder in Git. Django will load page templates from here.
 
@@ -62,28 +62,34 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `app/tests/__init__.py` marks the test folder as a Python package.
 
+`app/tests/conftest.py` builds shared fixtures for Section E model tests.
+
 `app/tests/test_health.py` checks that `GET /health` returns 200 when the database answers. The redis ping in this test is marked SIMULATED.
+
+`app/tests/test_models.py` checks unique constraints, CHECK constraints, immutability rules, the self-approval trigger, and the examiner_notes limit.
 
 `app/apps/__init__.py` marks the Django apps folder as a Python package.
 
-Each app below has an empty `__init__.py` so Python can import it, and an `apps.py` that names the app. There is no other code in these apps yet.
+## Models (Section E)
 
-`app/apps/accounts/apps.py` will handle login, roles, section, and case permissions.
+`app/apps/accounts/models.py` defines `Section` and `UserRole` (expert, supervisor, or admin; unique user + section).
 
-`app/apps/cases/apps.py` will handle case records and assignment.
+`app/apps/cases/models.py` defines `Case` with a UUID primary key, unique case number, and status open, report_submitted, approved, or closed.
 
-`app/apps/findings/apps.py` will handle structured findings, evidence IDs, conclusions, and limitations.
+`app/apps/report_templates/models.py` defines `TemplateVersion` with JSON form fields and unique report_type + version_no.
 
-`app/apps/report_templates/apps.py` will handle versioned forms and templates for each report type.
+`app/apps/findings/models.py` defines immutable `InputRevision` rows and rejects examiner_notes over INPUT_CHAR_LIMIT.
 
-`app/apps/generation/apps.py` will create and poll generation jobs.
+`app/apps/generation/models.py` defines `GenerationJob` with idempotency keys and a partial index on queued created_at.
 
-`app/apps/review/apps.py` will show findings beside the draft, and will edit, reject, or regenerate.
+`app/apps/review/models.py` defines `ReportVersion` (approved rows cannot be updated) and `DraftingSession` for the baseline comparison.
 
-`app/apps/approval/apps.py` will let a different supervisor approve one exact version.
+`app/apps/approval/models.py` defines `Approval` and rejects self-approval in `clean()`; a database trigger also blocks it.
 
-`app/apps/export/apps.py` will build the approved PDF with WeasyPrint.
+`app/apps/export/models.py` defines `PdfExport` with file path and sha256 for an approved version.
 
-`app/apps/audit/apps.py` will keep the append-only history of inputs, edits, and approvals.
+`app/apps/audit/models.py` defines append-only `AuditEvent` rows that cannot be updated or deleted.
 
-`app/apps/api/apps.py` will hold the Django REST Framework routes under `/api/v1`.
+Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` is read-only there.
+
+`app/apps/approval/migrations/0002_self_approval_trigger.py` installs the PostgreSQL trigger that rejects self-approval.

@@ -13,7 +13,13 @@ RUN pip install --no-cache-dir uv==0.12.7
 
 WORKDIR /srv
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev \
+# INSTALL_DEV=true adds pytest and ruff for the Compose test service.
+ARG INSTALL_DEV=false
+RUN if [ "$INSTALL_DEV" = "true" ]; then \
+      uv sync --frozen; \
+    else \
+      uv sync --frozen --no-dev; \
+    fi \
     && /srv/.venv/bin/python -c "import weasyprint"
 
 COPY app/ ./

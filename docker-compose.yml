@@ -102,6 +102,25 @@ services:
       timeout: 5s
       retries: 5
 
+  test:
+    build:
+      context: .
+      args:
+        INSTALL_DEV: "true"
+    command: ["pytest", "-q", "tests"]
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: tadween.settings.test
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: "no"
+    logging: *default-logging
+
 networks:
   frontend:
     external: true

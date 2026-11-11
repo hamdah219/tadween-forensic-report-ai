@@ -44,6 +44,12 @@ docker compose exec -T web curl -fsS http://127.0.0.1:8000/health
 
 On Linux, set `TF_VAR_docker_host=unix:///var/run/docker.sock` before `terraform apply`. The prototype default is the Docker Desktop socket on macOS.
 
+Run the model tests against PostgreSQL in Docker:
+
+```bash
+docker compose run --rm test
+```
+
 ## Rerun Experiment 01
 
 Prerequisites: Ollama 0.40.6 and uv. Pull both models first.

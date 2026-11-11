@@ -34,7 +34,7 @@ constraint-dependencies = ["kombu==5.6.2"]
 target-version = "py312"
 line-length = 100
 src = ["app"]
-extend-exclude = ["experiments", "evaluator"]
+extend-exclude = ["experiments", "evaluator", "**/migrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
