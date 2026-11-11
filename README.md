@@ -44,7 +44,7 @@ docker compose exec -T web curl -fsS http://127.0.0.1:8000/health
 
 On Linux, set `TF_VAR_docker_host=unix:///var/run/docker.sock` before `terraform apply`. The prototype default is the Docker Desktop socket on macOS.
 
-Run the model tests against PostgreSQL in Docker:
+Run the model tests against PostgreSQL in Docker (the `test` service uses profile `test`):
 
 ```bash
 docker compose run --rm test

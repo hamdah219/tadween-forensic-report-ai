@@ -309,6 +309,49 @@ def test_audit_event_append_only(case: Case, expert: object) -> None:
         event.delete()
 
 
+def test_audit_event_db_trigger_blocks_queryset_and_sql(
+    case: Case,
+    expert: object,
+) -> None:
+    """Database triggers reject queryset.update/delete and raw SQL on audit_event."""
+    event = AuditEvent.objects.create(
+        case=case,
+        actor=expert,
+        action="case.created",
+        object_type="case",
+        object_id=str(case.id),
+        details={},
+        created_at=timezone.now(),
+    )
+    with pytest.raises(Exception, match="audit_event_append_only"), transaction.atomic():
+        AuditEvent.objects.filter(pk=event.pk).update(action="case.updated")
+    with pytest.raises(Exception, match="audit_event_append_only"), transaction.atomic():
+        AuditEvent.objects.filter(pk=event.pk).delete()
+    with pytest.raises(Exception, match="audit_event_append_only"), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE audit_event SET action = %s WHERE id = %s",
+                ["case.updated", event.pk],
+            )
+    with pytest.raises(Exception, match="audit_event_append_only"), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM audit_event WHERE id = %s", [event.pk])
+
+
+def test_input_revision_db_trigger_blocks_queryset_and_sql(
+    revision: InputRevision,
+) -> None:
+    """Database trigger rejects queryset.update and raw SQL UPDATE on input_revision."""
+    with pytest.raises(Exception, match="input_revision_immutable"), transaction.atomic():
+        InputRevision.objects.filter(pk=revision.pk).update(revision_no=99)
+    with pytest.raises(Exception, match="input_revision_immutable"), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE input_revision SET revision_no = %s WHERE id = %s",
+                [99, revision.pk],
+            )
+
+
 def test_examiner_notes_limit(case: Case, expert: object) -> None:
     """examiner_notes over 14413 is rejected; exactly 14413 is accepted."""
     with pytest.raises(ValidationError):

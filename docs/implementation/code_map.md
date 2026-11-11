@@ -12,7 +12,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `Dockerfile` builds one image for `web`, `worker`, and `migrate`. It installs Pango, HarfBuzz, and the Liberation fonts, then checks that WeasyPrint can import. A build arg `INSTALL_DEV=true` adds pytest for the Compose `test` service.
 
-`docker-compose.yml` starts the development stack: `postgres`, `redis`, `migrate`, `web`, `worker`, and `test`. Networks and volumes are `external: true` and come from Terraform. `web` is not published on the host. `worker` is the only service on `host_access`.
+`docker-compose.yml` starts the development stack: `postgres`, `redis`, `migrate`, `web`, and `worker`. The `test` service is under Compose profile `test`, so `docker compose up` does not start it; run `docker compose run --rm test` instead. Networks and volumes are `external: true` and come from Terraform. `web` is not published on the host. `worker` is the only service on `host_access`.
 
 `.env.example` lists the settings with placeholder values. Copy it to `.env`. The real `.env` is not committed.
 
@@ -66,7 +66,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `app/tests/test_health.py` checks that `GET /health` returns 200 when the database answers. The redis ping in this test is marked SIMULATED.
 
-`app/tests/test_models.py` checks unique constraints, CHECK constraints, immutability rules, the self-approval trigger, and the examiner_notes limit.
+`app/tests/test_models.py` checks unique constraints, CHECK constraints, immutability rules, the self-approval trigger, the examiner_notes limit, and database triggers that block queryset.update and raw SQL on append-only tables.
 
 `app/apps/__init__.py` marks the Django apps folder as a Python package.
 
@@ -93,3 +93,5 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` is read-only there.
 
 `app/apps/approval/migrations/0002_self_approval_trigger.py` installs the PostgreSQL trigger that rejects self-approval.
+
+`app/apps/audit/migrations/0002_db_append_only_triggers.py` installs triggers that reject UPDATE and DELETE on `audit_event`, and UPDATE on `input_revision`, including queryset.update() and raw SQL.
