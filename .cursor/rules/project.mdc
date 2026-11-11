@@ -42,3 +42,29 @@ web (Django), worker (Celery), redis, postgres, ollama, mlflow, prometheus, graf
 - Never invent measurements. Mark any number not yet measured as "Estimated".
 - Do not add technologies, services, or agents that are not needed.
 - If something is unclear, ask me instead of guessing.
+
+# Implementation phase
+The architecture documents are the design source of truth: `docs/architecture/Architecture_Deliverable.md` and `docs/architecture/decisions_locked.md`.
+Read them before any implementation task.
+Any deviation must be recorded in `docs/implementation/deviations.md` with the reason.
+
+Code rules:
+- Use clear names. Keep functions small.
+- Put a docstring on every public function and class.
+- Use type hints.
+- Do not hardcode values. Use environment variables and Django settings.
+- Do not put credentials in code.
+- Log. Do not use `print`.
+- Handle errors explicitly. Use the Section C error codes. The body is `{"error": {"code": "...", "message": "...", "fields": {}}}`. Do not invent codes. API codes: `validation_error`, `not_authenticated`, `forbidden`, `not_found`, `idempotency_conflict`, `revision_not_latest`, `input_too_large`, `queue_full`, `queue_unavailable`, `self_approval_forbidden`, `version_changed`, `already_approved`, `not_approved`. Job failure codes: `ollama_timeout`, `ollama_unavailable`, `invalid_output`, `invented_fact`, `critical_content_missing`.
+
+Every new feature comes with automated tests.
+Run Ruff and pytest before saying a task is done.
+
+Keep it simple. Implement only what the architecture defines.
+Do not add services, agents, or frameworks that the architecture does not name.
+
+Mocked or simulated parts must be labelled `SIMULATED` in code comments and in docs.
+
+After each task, add a short entry to `docs/implementation/code_map.md`.
+Explain each new file in 1–2 plain sentences, so the code can be explained in the defense.
+Commit after each task with a meaningful message.

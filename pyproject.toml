@@ -1,0 +1,58 @@
+[project]
+name = "tadween"
+version = "0.1.0"
+description = "AI-assisted forensic report generation and review."
+requires-python = "==3.12.14"
+dependencies = [
+    "celery==5.6.3",
+    "django==5.2.18",
+    "django-prometheus==2.5.0",
+    "djangorestframework==3.18.3",
+    "gunicorn==26.2.0",
+    "prometheus-client==0.26.0",
+    "psycopg[binary]==3.3.6",
+    "redis==8.1.0",
+    "requests==2.34.2",
+    "weasyprint==70.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "pytest-django>=4.11",
+    "ruff>=0.9",
+]
+
+[tool.uv]
+package = false
+# kombu 5.7.0 imports packaging but does not depend on it, so the worker
+# crashes. Experiment 02 used kombu 5.6.2, which declares that dependency.
+constraint-dependencies = ["kombu==5.6.2"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app"]
+extend-exclude = ["experiments", "evaluator"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/tadween/settings/dev.py" = ["F403"]
+"app/tadween/settings/test.py" = ["E402", "F403"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "tadween"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tadween.settings.test"
+pythonpath = ["app"]
+testpaths = ["app/tests"]
+addopts = "--cov=tadween --cov=apps --cov-report=term-missing"
+
+[tool.coverage.run]
+branch = true
+source = ["tadween", "apps"]
+omit = ["app/tests/*", "app/manage.py"]
