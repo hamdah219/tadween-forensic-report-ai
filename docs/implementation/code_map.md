@@ -28,7 +28,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `infra/terraform/variables.tf` defines `project_name`, default `tadween`, and optional `docker_host`. Every network and volume name uses the project prefix.
 
-`infra/terraform/main.tf` creates the three Docker networks (`frontend`, internal `backend`, `host_access`) and the six named volumes from Section F.
+`infra/terraform/main.tf` creates the three Docker networks (`frontend`, internal `backend`, `host_access`) and the six named volumes from Section F. `postgres_data`, `pdf_exports`, and `mlflow_artifacts` use `lifecycle.prevent_destroy` so Terraform will not remove them; that protects case data from accidental terraform destroy.
 
 `infra/terraform/outputs.tf` prints the created network and volume names so Compose can be checked against them.
 
