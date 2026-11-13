@@ -130,15 +130,20 @@ def validate_findings_payload(
                 conclusion = None
                 inconclusive_reason = None
 
-            clean_latents.append(
-                {
-                    "latent_id": latent_id,
-                    "location": location,
-                    "suitability": suitability,
-                    "conclusion_category": conclusion,
-                    "inconclusive_reason": inconclusive_reason,
-                }
-            )
+            latent_out: dict[str, Any] = {
+                "latent_id": latent_id,
+                "location": location,
+                "suitability": suitability,
+                "conclusion_category": conclusion,
+                "inconclusive_reason": inconclusive_reason,
+            }
+            reference_id = str(latent.get("reference_id") or "").strip()
+            finger_position = str(latent.get("finger_position") or "").strip()
+            if reference_id:
+                latent_out["reference_id"] = reference_id
+            if finger_position:
+                latent_out["finger_position"] = finger_position
+            clean_latents.append(latent_out)
 
         clean_items.append(
             {

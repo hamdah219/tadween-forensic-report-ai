@@ -81,7 +81,8 @@ def sample_findings(**overrides: Any) -> dict[str, Any]:
         ),
         "examiner_notes": (
             "Case FP-TEST-2026-001 examined by Ali Hassan on 2026-03-15. "
-            "E01 glass tumbler, Loc A. CA fumed + BY40. L1 rim NV. "
+            "E01 glass tumbler, Loc A. cyanoacrylate fuming + BY40. "
+            "2 latents developed. L1 rim NV. "
             "L2 lower body ID to R-01 right thumb, blind verified."
         ),
     }

@@ -3,6 +3,22 @@
 {% block content %}
   <h1>Findings — {{ case.case_number }}</h1>
   <p><a href="{% url 'case_detail' case.id %}">Back to case</a></p>
+
+  {% if show_ollama_banner %}
+    <p role="status">
+      The drafting model is unavailable (ollama_status={{ ollama_status }}).
+      You can write the report manually or create a template-only draft.
+    </p>
+  {% endif %}
+
+  {% if messages %}
+    <ul>
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
   {% if revision %}
     <p>Latest revision: {{ revision.revision_no }} ({{ revision.created_at }})</p>
   {% else %}
@@ -10,6 +26,28 @@
   {% endif %}
   {% if not template %}
     <p>No active template for report type {{ case.report_type }}. Run load_templates.</p>
+  {% endif %}
+
+  {% if latest_job %}
+    <p>
+      Latest job: {{ latest_job.id }} — status {{ latest_job.status }}
+      {% if latest_job.error_code %} ({{ latest_job.error_code }}){% endif %}
+    </p>
+    {% if can_edit and latest_job.status == "failed" %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="template_only_draft">
+        <button type="submit">Create template-only draft</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  {% if can_edit and revision and template %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="generate_draft">
+      <button type="submit">Generate draft</button>
+    </form>
   {% endif %}
 
   {% if field_errors %}
@@ -24,6 +62,7 @@
 
   <form method="post">
     {% csrf_token %}
+    <input type="hidden" name="action" value="save">
     <input type="hidden" name="evidence-TOTAL_FORMS" value="{{ evidence_items|length }}">
 
     {% for item in evidence_items %}
@@ -76,6 +115,16 @@
                     <option value="{{ value }}" {% if latent.conclusion_category == value %}selected{% endif %}>{{ label }}</option>
                   {% endfor %}
                 </select>
+              </label>
+            </p>
+            <p>
+              <label>Reference ID (when of value)
+                <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-reference_id" value="{{ latent.reference_id|default:'' }}" {% if not can_edit %}readonly{% endif %}>
+              </label>
+            </p>
+            <p>
+              <label>Finger position (when of value)
+                <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-finger_position" value="{{ latent.finger_position|default:'' }}" {% if not can_edit %}readonly{% endif %}>
               </label>
             </p>
             <p>

@@ -63,7 +63,21 @@ docker compose exec -T web python manage.py seed_fictional
 
 `seed_fictional` creates section Fingerprints, users `expert1`, `expert2`, `supervisor1`, `supervisor2`, and `admin1`, and cases `FP-TEST-2026-001` (expert1) and `FP-TEST-2026-002` (expert2). It fails if `SEED_PASSWORD` is not set.
 
-Log in at `/login/` then open `/cases/`.
+Log in at `/login/` then open `/cases/`. On the findings page, save notes and use **Generate draft**. If a job fails, use **Create template-only draft**.
+
+## Ollama integration tests
+
+Default `pytest` skips tests marked `ollama` (CI cannot reach the Mac host). With native Ollama running and the Compose `test` service on `host_access`:
+
+```bash
+docker compose run --rm test pytest -m ollama -q
+```
+
+Or on the host, with `DATABASE_URL` pointing at a reachable Postgres and `OLLAMA_BASE_URL=http://127.0.0.1:11434`:
+
+```bash
+cd app && uv run pytest -m ollama -q
+```
 
 ## Rerun Experiment 01
 

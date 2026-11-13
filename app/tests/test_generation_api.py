@@ -1,4 +1,4 @@
-"""Tests for generation job API I1/I2 and the SIMULATED Celery task."""
+"""Tests for generation job API I1/I2."""
 
 from __future__ import annotations
 
@@ -17,7 +17,6 @@ from apps.cases.models import Case
 from apps.findings.models import InputRevision
 from apps.generation.models import GenerationJob
 from apps.generation.services import create_generation_job
-from apps.generation.tasks import run_job
 from apps.report_templates.models import TemplateVersion
 from apps.review.models import ReportVersion
 
@@ -309,18 +308,20 @@ def test_i1_idempotency_conflict(
     assert second.json()["error"]["code"] == "idempotency_conflict"
 
 
-def test_i1_ai_disabled_returns_409(
+def test_i1_queues_when_ai_disabled(
     api: APIClient,
     case: Case,
     revision: InputRevision,
     template: TemplateVersion,
     settings,
 ) -> None:
-    """When AI_DRAFTING_ENABLED is false, POST returns 409 with a clear message."""
+    """When AI_DRAFTING_ENABLED is false, I1 still queues; worker builds template-only."""
     settings.AI_DRAFTING_ENABLED = False
-    response = _post(api, _body(case, revision, template), key=str(uuid4()))
-    assert response.status_code == 409
-    assert "AI drafting is disabled" in response.json()["error"]["message"]
+    with patch("apps.generation.services.redis_is_available", return_value=True):
+        with patch("apps.generation.tasks.run_job.delay"):
+            response = _post(api, _body(case, revision, template), key=str(uuid4()))
+    assert response.status_code == 202
+    assert response.json()["status"] == "queued"
 
 
 @pytest.mark.django_db(transaction=True)
@@ -427,27 +428,19 @@ def test_task_sent_after_successful_commit(
     delay.assert_called_once()
 
 
-def test_simulated_task_completes_with_placeholder(
-    job: GenerationJob,
-) -> None:
-    """SIMULATED task marks the job completed and stores a placeholder draft."""
-    run_job(str(job.id))
-    job.refresh_from_db()
-    assert job.status == GenerationJob.Status.COMPLETED
-    assert job.model == "SIMULATED"
-    report = ReportVersion.objects.get(generation_job=job)
-    assert "SIMULATED" in report.sections[0]["heading"]
-
-
 def test_i2_returns_completed_draft(
     api: APIClient,
     job: GenerationJob,
+    report_version: ReportVersion,
 ) -> None:
-    """GET job after the SIMULATED task returns sections and versions."""
-    run_job(str(job.id))
+    """GET job returns sections and versions when completed."""
+    job.status = GenerationJob.Status.COMPLETED
+    job.model = "mistral:7b-instruct-v0.3-q4_K_M"
+    job.prompt_version = "fingerprint/v1"
+    job.save(update_fields=["status", "model", "prompt_version"])
     response = api.get(reverse("api_get_generation_job", args=[job.id]))
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "completed"
-    assert body["sections"][0]["heading"] == "SIMULATED"
+    assert body["sections"][0]["heading"] == "Findings"
     assert "versions" in body

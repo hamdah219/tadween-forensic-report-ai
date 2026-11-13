@@ -51,6 +51,9 @@ DJANGO_SETTINGS_MODULE = "tadween.settings.test"
 pythonpath = ["app"]
 testpaths = ["app/tests"]
 addopts = "--cov=tadween --cov=apps --cov-report=term-missing"
+markers = [
+    "ollama: real Ollama integration (skipped unless pytest -m ollama)",
+]
 
 [tool.coverage.run]
 branch = true

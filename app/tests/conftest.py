@@ -17,6 +17,30 @@ from apps.review.models import ReportVersion
 User = get_user_model()
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    """Register the ollama marker."""
+    config.addinivalue_line(
+        "markers",
+        "ollama: real Ollama integration (skipped unless pytest -m ollama)",
+    )
+
+
+def pytest_collection_modifyitems(
+    config: pytest.Config,
+    items: list[pytest.Item],
+) -> None:
+    """Skip ollama tests unless the user selected them with -m ollama."""
+    markexpr = getattr(config.option, "markexpr", "") or ""
+    if "ollama" in markexpr and "not ollama" not in markexpr:
+        return
+    skip_ollama = pytest.mark.skip(
+        reason="ollama integration; run with: pytest -m ollama",
+    )
+    for item in items:
+        if "ollama" in item.keywords:
+            item.add_marker(skip_ollama)
+
+
 @pytest.fixture
 def section(db) -> Section:
     """Create one section."""

@@ -107,21 +107,7 @@ def create_generation_job(
     """
     from apps.generation.tasks import run_job
 
-    if not settings.AI_DRAFTING_ENABLED:
-        # Interim: template-only drafting arrives in the next step.
-        return JobCreateResult(
-            status_code=409,
-            body={
-                "error": {
-                    "code": "validation_error",
-                    "message": (
-                        "AI drafting is disabled. Use template-only drafting on the case page."
-                    ),
-                    "fields": {"AI_DRAFTING_ENABLED": ["false"]},
-                }
-            },
-        )
-
+    # AI_DRAFTING_ENABLED is applied in the worker: false → template-only draft.
     if not idempotency_key_raw:
         return JobCreateResult(
             status_code=400,

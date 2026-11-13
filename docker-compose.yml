@@ -112,8 +112,11 @@ services:
     env_file: .env
     environment:
       DJANGO_SETTINGS_MODULE: tadween.settings.test
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - backend
+      - host_access
     depends_on:
       postgres:
         condition: service_healthy

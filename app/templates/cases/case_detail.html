@@ -17,10 +17,11 @@
   </dl>
   <p><a href="{% url 'findings_edit' case.id %}">Findings</a></p>
   {% if can_edit_findings %}
-    {% if ai_drafting_enabled %}
-      <p>AI drafting is enabled. Use POST /api/v1/generation-jobs after findings are saved.</p>
-    {% else %}
-      <p>AI drafting is disabled. Template-only drafting will be available in the next step.</p>
-    {% endif %}
+    <p>
+      Open <a href="{% url 'findings_edit' case.id %}">Findings</a> to save notes and generate a draft.
+      {% if not ai_drafting_enabled %}
+        AI drafting is off; queued jobs produce a template-only draft.
+      {% endif %}
+    </p>
   {% endif %}
 {% endblock %}

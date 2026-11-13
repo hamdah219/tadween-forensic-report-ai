@@ -10,14 +10,10 @@ from typing import Any
 
 import requests
 from django.conf import settings
-from prometheus_client import Counter
+
+from apps.generation.metrics import ollama_retry_total
 
 logger = logging.getLogger(__name__)
-
-ollama_retry_total = Counter(
-    "ollama_retry_total",
-    "Number of Ollama connection retries (one retry after 5 s).",
-)
 
 
 class OllamaClientError(Exception):

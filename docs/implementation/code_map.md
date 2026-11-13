@@ -134,7 +134,15 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `app/apps/generation/services.py` implements I1: idempotency, revision checks, input size, advisory lock, queue limit, redis check, and send-after-commit.
 
-`app/apps/generation/tasks.py` defines `generation.run_job.v1`. It is labelled SIMULATED and completes with a fixed placeholder draft until the AI pipeline is built.
+`app/apps/generation/tasks.py` defines `generation.run_job.v1`. It runs the Section D pipeline (template-only or AI) and saves through `result_writer`.
+
+`app/apps/generation/result_writer.py` applies the I7 save rule: write a ReportVersion only while the job is processing and its revision is still latest; otherwise mark superseded.
+
+`app/apps/generation/metrics.py` serves worker Prometheus metrics on port 9808 and writes the redis `ollama_status` key every 30 s.
+
+`app/apps/generation/limitations.py` appends any missing standard or case-specific limitation text after the model draft so V8 can pass when the model rephrases.
+
+`app/apps/generation/references.py` drops model `source_references` that are not evidence, latent, or reference IDs (for example `examiner_notes`).
 
 `app/apps/api/urls.py` and `app/apps/api/views.py` expose `POST /api/v1/generation-jobs` and `GET /api/v1/generation-jobs/{id}`.
 
@@ -142,7 +150,13 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `app/tests/test_findings.py` checks expert-only save and new revisions.
 
-`app/tests/test_generation_api.py` checks each I1 error code, the advisory lock race, send-after-commit, and the SIMULATED task.
+`app/tests/test_generation_api.py` checks each I1 error code, the advisory lock race, send-after-commit, and that AI-off still queues.
+
+`app/tests/test_pipeline_task.py` mocks Ollama for success, failure codes, supersede, and template-only when AI is off.
+
+`app/tests/test_fallback_draft.py` checks the findings-page template-only fallback button.
+
+`app/tests/test_ollama_integration.py` hits real Ollama; marked `@pytest.mark.ollama` and skipped by default.
 
 ## AI pipeline modules (Section D)
 

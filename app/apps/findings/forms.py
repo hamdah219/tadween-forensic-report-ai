@@ -27,15 +27,20 @@ def parse_findings_post(post: QueryDict) -> dict[str, Any]:
             suitability = post.get(f"{lprefix}-suitability", "").strip()
             conclusion = post.get(f"{lprefix}-conclusion_category", "").strip() or None
             reason = post.get(f"{lprefix}-inconclusive_reason", "").strip() or None
-            latents.append(
-                {
-                    "latent_id": post.get(f"{lprefix}-latent_id", "").strip(),
-                    "location": post.get(f"{lprefix}-location", "").strip(),
-                    "suitability": suitability,
-                    "conclusion_category": conclusion,
-                    "inconclusive_reason": reason,
-                }
-            )
+            latent: dict[str, Any] = {
+                "latent_id": post.get(f"{lprefix}-latent_id", "").strip(),
+                "location": post.get(f"{lprefix}-location", "").strip(),
+                "suitability": suitability,
+                "conclusion_category": conclusion,
+                "inconclusive_reason": reason,
+            }
+            reference_id = post.get(f"{lprefix}-reference_id", "").strip()
+            finger_position = post.get(f"{lprefix}-finger_position", "").strip()
+            if reference_id:
+                latent["reference_id"] = reference_id
+            if finger_position:
+                latent["finger_position"] = finger_position
+            latents.append(latent)
         evidence_items.append(
             {
                 "item_id": post.get(f"{prefix}-item_id", "").strip(),
