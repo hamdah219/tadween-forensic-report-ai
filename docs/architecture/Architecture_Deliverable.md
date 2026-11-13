@@ -962,11 +962,11 @@ Experiment 01 measured both models at 100% GPU, 5.6 GB (Mistral) and 5.8 GB (Qwe
 | V2 | Placeholder | Every placeholder required by the template is present exactly. No unknown placeholder appears. | `critical_content_missing` |
 | V3 | Reference | Every `source_references` entry points to an existing evidence ID or finding. | `invalid_output` |
 | V4 | One conclusion | Every latent of value has exactly one conclusion. A latent of no value has none. | `critical_content_missing` |
-| V5 | Phrase | Each conclusion phrase matches its category word for word. | `critical_content_missing` |
+| V5 | Phrase | Each conclusion phrase matches its category word for word. Narrative sections (Items Received, Examination, Results, Limitations) must not contain conclusion terms (identification, identified, exclusion, excluded, same source, different sources, inconclusive). | `critical_content_missing` |
 | V6 | Inconclusive reason | Every inconclusive has a stated reason. | `critical_content_missing` |
 | V7 | Prohibited phrase | No prohibited phrase from Part C of the template appears anywhere in the report. | `invented_fact` |
 | V8 | Limitation | Every stated limitation appears. | `critical_content_missing` |
-| V9 | Invented fact | A number, evidence ID, or term from the controlled equipment and methods list appears in the draft and not in the findings. | `invented_fact` |
+| V9 | Invented fact | A number, evidence ID, person name, or term from the controlled equipment and methods list appears in the draft and not in the findings. A person name that is not a placeholder is `invented_fact`. | `invented_fact` |
 
 Experiment 01 found Mistral adding a microscope. That term fails V9. V9 can flag harmless numbers or words. Its false-positive rate is measured in the evaluation, and the controlled list is adjusted if needed.
 

@@ -1,44 +1,52 @@
-"""Ensure stated limitations appear in the Limitations section (software)."""
+"""Assemble the Limitations section in software (template + case-specific once)."""
 
 from __future__ import annotations
 
 from typing import Any
 
 
-def ensure_limitations_section(
+def assemble_limitations_section(
     sections: list[dict[str, Any]],
     findings: dict[str, Any],
     conclusion_phrases: dict[str, Any],
 ) -> list[dict[str, Any]]:
     """
-    Append any missing standard or case-specific limitation text.
+    Replace Limitations with template standards plus the case-specific text once.
 
-    The model may rephrase; software keeps every stated limitation present for V8.
+    The model may rephrase case-specific limitations; software discards that text
+    and uses the examiner's exact statement once, without interpretation.
     """
+    parts: list[str] = []
+    for standard in conclusion_phrases.get("standard_limitations") or []:
+        standard_text = str(standard).strip()
+        if standard_text:
+            parts.append(standard_text)
+    case_specific = str(findings.get("case_specific_limitations") or "").strip()
+    if case_specific:
+        parts.append(case_specific)
+    assembled = " ".join(parts).strip()
+
     updated: list[dict[str, Any]] = []
+    found = False
     for section in sections:
         if section.get("heading") != "Limitations":
             updated.append(section)
             continue
-        text = str(section.get("text") or "")
-        additions: list[str] = []
-        for standard in conclusion_phrases.get("standard_limitations") or []:
-            standard_text = str(standard).strip()
-            if not standard_text:
-                continue
-            if standard_text in text:
-                continue
-            # Prefer the full standard sentence when the draft omitted it.
-            fragment = standard_text.split(".")[0]
-            if fragment and fragment in text:
-                continue
-            additions.append(standard_text)
-        case_specific = str(findings.get("case_specific_limitations") or "").strip()
-        if case_specific and case_specific not in text:
-            additions.append(case_specific)
-        if additions:
-            text = (text + " " + " ".join(additions)).strip()
+        found = True
         item = dict(section)
-        item["text"] = text
+        item["text"] = assembled
+        item["source_references"] = []
         updated.append(item)
+    if not found:
+        updated.append(
+            {
+                "heading": "Limitations",
+                "text": assembled,
+                "source_references": [],
+            }
+        )
     return updated
+
+
+# Backwards-compatible name used by earlier pipeline code and tests.
+ensure_limitations_section = assemble_limitations_section

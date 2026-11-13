@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from apps.generation.conclusions import build_conclusions_section, suitability_sentence
+from apps.generation.system_fields import examination_system_sentence
 
 
 def build_template_only_draft(
@@ -21,6 +22,10 @@ def build_template_only_draft(
     exam_lines: list[str] = []
     result_lines: list[str] = []
     result_refs: list[str] = []
+
+    system_sentence = examination_system_sentence(findings)
+    if system_sentence:
+        exam_lines.append(system_sentence)
 
     for item in findings.get("evidence_items") or []:
         if not isinstance(item, dict):

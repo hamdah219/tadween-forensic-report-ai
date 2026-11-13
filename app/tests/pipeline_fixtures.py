@@ -79,11 +79,14 @@ def sample_findings(**overrides: Any) -> dict[str, Any]:
         "case_specific_limitations": (
             "Smearing on latent L1 may have resulted from handling before recovery."
         ),
+        "examiner_name": "Ali Hassan",
+        "verifier_name": "Sara Ahmed",
+        "examination_date": "2026-03-15",
         "examiner_notes": (
-            "Case FP-TEST-2026-001 examined by Ali Hassan on 2026-03-15. "
+            "Case FP-TEST-2026-001. "
             "E01 glass tumbler, Loc A. cyanoacrylate fuming + BY40. "
             "2 latents developed. L1 rim NV. "
-            "L2 lower body ID to R-01 right thumb, blind verified."
+            "L2 lower body compared with R-01 right thumb, blind verified."
         ),
     }
     data.update(overrides)

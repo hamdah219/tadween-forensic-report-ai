@@ -140,9 +140,15 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `app/apps/generation/metrics.py` serves worker Prometheus metrics on port 9808 and writes the redis `ollama_status` key every 30 s.
 
-`app/apps/generation/limitations.py` appends any missing standard or case-specific limitation text after the model draft so V8 can pass when the model rephrases.
+`app/apps/generation/limitations.py` assembles Limitations in software: template standard statements plus the examiner's case-specific limitation once (model paraphrases and duplicates are discarded).
+
+`app/apps/generation/system_fields.py` keeps examiner name, verifier name, and examination date out of the model prompt and inserts the fixed Examination sentence in software.
 
 `app/apps/generation/references.py` drops model `source_references` that are not evidence, latent, or reference IDs (for example `examiner_notes`).
+
+`app/apps/generation/output_validator.py` runs V1–V9. V5 also rejects conclusion terms in narrative sections. V9 also rejects person names that are not placeholders and not in the findings.
+
+`experiments/06_validator_accuracy/first_false_negative.md` stores the first real AI draft that passed validation incorrectly, and the three problems it exposed.
 
 `app/apps/api/urls.py` and `app/apps/api/views.py` expose `POST /api/v1/generation-jobs` and `GET /api/v1/generation-jobs/{id}`.
 

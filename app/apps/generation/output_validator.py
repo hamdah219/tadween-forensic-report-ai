@@ -33,6 +33,25 @@ _ID_RE = re.compile(
     r"\b(?:[ELR]\d{1,4}|[ELR]-\d{1,4}|FP-[A-Z]{1,4}-\d{1,4}|FP-SMK-\d{1,4}|FP-TEST-\d{4}-\d+)\b",
     re.IGNORECASE,
 )
+_PERSON_NAME_RE = re.compile(r"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b")
+
+NARRATIVE_HEADINGS = (
+    "Items Received",
+    "Examination",
+    "Results",
+    "Limitations",
+)
+
+# Conclusion language must stay in Conclusions only (extended V5).
+CONCLUSION_TERMS_IN_NARRATIVE = (
+    "identification",
+    "identified",
+    "exclusion",
+    "excluded",
+    "same source",
+    "different sources",
+    "inconclusive",
+)
 
 
 @dataclass(frozen=True)
@@ -245,7 +264,26 @@ def v5_phrase_match(
     findings: dict[str, Any],
     conclusion_phrases: dict[str, Any],
 ) -> ValidationResult:
-    """V5: each conclusion phrase matches its category word for word."""
+    """
+    V5: each conclusion phrase matches its category word for word.
+
+    Narrative sections must not contain conclusion terms (identification,
+    identified, exclusion, excluded, same source, different sources, inconclusive).
+    """
+    for section in sections:
+        heading = section.get("heading")
+        if heading not in NARRATIVE_HEADINGS:
+            continue
+        narrative = str(section.get("text") or "").lower()
+        for term in CONCLUSION_TERMS_IN_NARRATIVE:
+            if term in narrative:
+                return ValidationResult(
+                    False,
+                    "critical_content_missing",
+                    f"Conclusion term {term!r} must not appear in {heading}",
+                    "V5",
+                )
+
     conclusions = _section_by_heading(sections, "Conclusions")
     text = (conclusions or {}).get("text", "") or ""
     categories = conclusion_phrases.get("categories") or {}
@@ -379,10 +417,11 @@ def v9_invented_facts(
     equipment_methods: list[str] | tuple[str, ...] | None = None,
 ) -> ValidationResult:
     """
-    V9: numbers, IDs, or equipment/method terms in the draft but not in findings.
+    V9: numbers, IDs, names, or equipment/method terms in the draft but not in findings.
 
-    The Experiment 01 "microscope" case is caught when microscope is on the list
-    and absent from the findings.
+    A person name that is not a placeholder and not present in the findings is
+    invented_fact. The Experiment 01 "microscope" case is caught when microscope
+    is on the list and absent from the findings.
     """
     findings_text = _findings_blob(findings)
     draft = _draft_text(sections)
@@ -398,16 +437,10 @@ def v9_invented_facts(
                 "V9",
             )
 
-    findings_ids = {match.group(0).upper() for match in _ID_RE.finditer(findings_text.upper())}
-    # Rebuild from original findings for accurate ID set.
     findings_ids = {item.upper() for item in _known_ids(findings)}
     for match in _ID_RE.finditer(draft):
         token = match.group(0)
-        if token.upper() not in findings_ids and token.upper() not in {
-            item.upper() for item in _known_ids(findings)
-        }:
-            # Case numbers that were pseudonymized may appear restored; allow CASE pattern
-            # only if present in findings blob.
+        if token.upper() not in findings_ids:
             if token.lower() not in findings_text and token.upper() not in findings_ids:
                 return ValidationResult(
                     False,
@@ -423,6 +456,18 @@ def v9_invented_facts(
                 False,
                 "invented_fact",
                 f"Invented number: {number}",
+                "V9",
+            )
+
+    for match in _PERSON_NAME_RE.finditer(draft):
+        name = match.group(0)
+        if name.startswith("[") and name.endswith("]"):
+            continue
+        if name.lower() not in findings_text:
+            return ValidationResult(
+                False,
+                "invented_fact",
+                f"Invented person name: {name}",
                 "V9",
             )
     return ValidationResult(True, validator="V9")

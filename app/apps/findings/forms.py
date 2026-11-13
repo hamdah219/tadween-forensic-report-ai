@@ -54,6 +54,9 @@ def parse_findings_post(post: QueryDict) -> dict[str, Any]:
         "evidence_items": evidence_items,
         "case_specific_limitations": post.get("case_specific_limitations", ""),
         "examiner_notes": post.get("examiner_notes", ""),
+        "examiner_name": post.get("examiner_name", "").strip(),
+        "verifier_name": post.get("verifier_name", "").strip(),
+        "examination_date": post.get("examination_date", "").strip(),
     }
 
 
@@ -86,6 +89,9 @@ def findings_form_context(
         "evidence_items": items,
         "examiner_notes": data.get("examiner_notes", ""),
         "case_specific_limitations": data.get("case_specific_limitations", ""),
+        "examiner_name": data.get("examiner_name", ""),
+        "verifier_name": data.get("verifier_name", ""),
+        "examination_date": data.get("examination_date", ""),
         "field_errors": errors or {},
         "suitability_choices": [
             ("of_value", "of value for comparison"),

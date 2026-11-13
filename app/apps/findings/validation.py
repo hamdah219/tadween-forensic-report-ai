@@ -157,11 +157,13 @@ def validate_findings_payload(
     if errors:
         return None, errors
 
-    return (
-        {
-            "evidence_items": clean_items,
-            "case_specific_limitations": limitations,
-            "examiner_notes": notes,
-        },
-        {},
-    )
+    clean: dict[str, Any] = {
+        "evidence_items": clean_items,
+        "case_specific_limitations": limitations,
+        "examiner_notes": notes,
+    }
+    for key in ("examiner_name", "verifier_name", "examination_date"):
+        value = str(raw.get(key) or "").strip()
+        if value:
+            clean[key] = value
+    return clean, {}

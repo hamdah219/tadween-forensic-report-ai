@@ -143,6 +143,21 @@
     {% endfor %}
 
     <p>
+      <label>Examiner name
+        <input name="examiner_name" value="{{ examiner_name }}" {% if not can_edit %}readonly{% endif %}>
+      </label>
+    </p>
+    <p>
+      <label>Verifier name
+        <input name="verifier_name" value="{{ verifier_name }}" {% if not can_edit %}readonly{% endif %}>
+      </label>
+    </p>
+    <p>
+      <label>Examination date
+        <input name="examination_date" value="{{ examination_date }}" placeholder="YYYY-MM-DD" {% if not can_edit %}readonly{% endif %}>
+      </label>
+    </p>
+    <p>
       <label>Case-specific limitations
         <textarea name="case_specific_limitations" rows="3" {% if not can_edit %}readonly{% endif %}>{{ case_specific_limitations }}</textarea>
       </label>

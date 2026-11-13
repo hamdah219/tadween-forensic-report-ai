@@ -88,6 +88,23 @@ def test_v5_pass_and_fail() -> None:
     assert result.code == "critical_content_missing"
 
 
+def test_v5_rejects_conclusion_terms_in_results() -> None:
+    """V5 fails when Results uses the real-draft conclusion wording."""
+    findings = sample_findings()
+    sections = _valid_sections()
+    for section in sections:
+        if section["heading"] == "Results":
+            section["text"] = (
+                "Latent L2, located on the lower body of the glass tumbler, "
+                "was clear and provided a source identification to R-01, right thumb."
+            )
+    result = v5_phrase_match(sections, findings, SAMPLE_PHRASES)
+    assert not result.ok
+    assert result.code == "critical_content_missing"
+    assert result.validator == "V5"
+    assert "identification" in result.message
+
+
 def test_v6_pass_and_fail() -> None:
     """V6 passes when inconclusive reasons appear; fails when omitted."""
     findings = sample_findings()
@@ -164,6 +181,21 @@ def test_v9_microscope_from_experiment_01() -> None:
     assert not result.ok
     assert result.code == "invented_fact"
     assert "microscope" in result.message
+
+
+def test_v9_rejects_invented_person_name() -> None:
+    """V9 fails when a person name appears that is not in the findings."""
+    findings = sample_findings()
+    sections = _valid_sections()
+    sections[1]["text"] += " Reviewed by John Smith."
+    result = v9_invented_facts(
+        sections,
+        findings,
+        equipment_methods=SAMPLE_PHRASES["equipment_and_methods"],
+    )
+    assert not result.ok
+    assert result.code == "invented_fact"
+    assert "John Smith" in result.message
 
 
 def test_prompt_injection_unsupported_identification_fails() -> None:

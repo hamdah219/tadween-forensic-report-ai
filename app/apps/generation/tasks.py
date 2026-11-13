@@ -13,7 +13,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from apps.generation.conclusions import merge_conclusions
-from apps.generation.limitations import ensure_limitations_section
+from apps.generation.limitations import assemble_limitations_section
 from apps.generation.metrics import (
     generation_duration_seconds,
     record_job_result,
@@ -28,6 +28,10 @@ from apps.generation.placeholders import pseudonymize, restore
 from apps.generation.prompt_builder import build_prompt
 from apps.generation.references import sanitize_source_references
 from apps.generation.result_writer import mark_job_failed, save_draft
+from apps.generation.system_fields import (
+    findings_for_model,
+    insert_examination_system_sentence,
+)
 from apps.generation.template_only import build_template_only_draft
 from apps.review.models import ReportVersion
 
@@ -111,7 +115,9 @@ def build_ai_draft(
     PipelineError.
     """
     phrases = job.template_version.conclusion_phrases or {}
-    pseudo_findings, mapping = pseudonymize(findings)
+    # Examiner, verifier, and examination date stay out of the model.
+    model_findings = findings_for_model(findings)
+    pseudo_findings, mapping = pseudonymize(model_findings)
     section_list = [
         "Items Received",
         "Examination",
@@ -142,7 +148,8 @@ def build_ai_draft(
     # Conclusions from original findings (real IDs); discard any model Conclusions.
     merged = merge_conclusions(model_sections, findings, phrases)
     sections = restore_section_texts(merged, mapping)
-    sections = ensure_limitations_section(sections, findings, phrases)
+    sections = assemble_limitations_section(sections, findings, phrases)
+    sections = insert_examination_system_sentence(sections, findings)
     validation = validate_all(sections, findings, phrases)
     if not validation.ok:
         logger.warning(
@@ -184,6 +191,7 @@ def run_template_only_path(
     """Build a template-only draft with no Ollama call."""
     phrases = job.template_version.conclusion_phrases or {}
     sections = build_template_only_draft(findings, phrases)
+    sections = insert_examination_system_sentence(sections, findings)
     meta = {
         "model": None,
         "prompt_version": job.template_version.prompt_version,
