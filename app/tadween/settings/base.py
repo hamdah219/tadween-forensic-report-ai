@@ -142,6 +142,10 @@ QUEUE_LIMIT = require_int("QUEUE_LIMIT")
 INPUT_CHAR_LIMIT = require_int("INPUT_CHAR_LIMIT")
 AI_DRAFTING_ENABLED = require_bool("AI_DRAFTING_ENABLED")
 
+# Approved PDFs (Docker volume pdf_exports on web).
+_pdf_dir = os.environ.get("PDF_EXPORTS_DIR", "/srv/pdf_exports").strip()
+PDF_EXPORTS_DIR = _pdf_dir or "/srv/pdf_exports"
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

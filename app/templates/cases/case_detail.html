@@ -15,7 +15,10 @@
     <dt>Created</dt>
     <dd>{{ case.created_at }}</dd>
   </dl>
-  <p><a href="{% url 'findings_edit' case.id %}">Findings</a></p>
+  <p>
+    <a href="{% url 'findings_edit' case.id %}">Findings</a> ·
+    <a href="{% url 'review_page' case.id %}">Review</a>
+  </p>
   {% if can_edit_findings %}
     <p>
       Open <a href="{% url 'findings_edit' case.id %}">Findings</a> to save notes and generate a draft.

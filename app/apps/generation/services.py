@@ -18,6 +18,7 @@ from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from apps.accounts.permissions import can_edit_findings, can_view_case
+from apps.audit.services import record_audit
 from apps.cases.models import Case
 from apps.findings.models import InputRevision
 from apps.generation.models import GenerationJob
@@ -375,6 +376,17 @@ def create_generation_job(
                 idempotency_expires_at=now + timedelta(hours=24),
                 status=GenerationJob.Status.QUEUED,
                 created_at=now,
+            )
+            record_audit(
+                case=case,
+                actor=user,
+                action="generation_job.created",
+                object_type="generation_job",
+                object_id=str(job.id),
+                details={
+                    "input_revision_id": revision.id,
+                    "template_version_id": template.id,
+                },
             )
             job_id = str(job.id)
             transaction.on_commit(lambda: _enqueue(job_id))

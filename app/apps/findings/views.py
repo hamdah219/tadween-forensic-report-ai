@@ -121,7 +121,7 @@ def findings_edit(request: HttpRequest, case_id: str) -> HttpResponse:
                 request,
                 f"Created template-only draft version {report.version_no}.",
             )
-            return redirect("findings_edit", case_id=case.id)
+            return redirect("review_page", case_id=case.id)
 
         raw = parse_findings_post(request.POST)
         revision, errors = save_findings_revision(

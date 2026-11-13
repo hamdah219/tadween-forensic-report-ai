@@ -79,14 +79,25 @@ class ReportVersion(models.Model):
         return f"{self.case_id}:v{self.version_no}"
 
     def save(self, *args: object, **kwargs: object) -> None:
-        """Block updates once the version is approved or exported."""
+        """
+        Block content updates once approved or exported.
+
+        State may move from approved to exported after PDF write.
+        """
         if self.pk is not None:
             existing = ReportVersion.objects.filter(pk=self.pk).first()
-            if existing is not None and existing.state in {
-                self.State.APPROVED,
-                self.State.EXPORTED,
-            }:
-                raise ValueError("Approved ReportVersion rows cannot be updated")
+            if existing is not None:
+                if existing.state == self.State.EXPORTED:
+                    raise ValueError("Exported ReportVersion rows cannot be updated")
+                if existing.state == self.State.APPROVED:
+                    only_export = self.state == self.State.EXPORTED
+                    content_same = (
+                        self.sections == existing.sections
+                        and self.content_hash == existing.content_hash
+                        and self.source == existing.source
+                    )
+                    if not (only_export and content_same):
+                        raise ValueError("Approved ReportVersion rows cannot be updated")
         super().save(*args, **kwargs)
 
 

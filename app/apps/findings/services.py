@@ -9,6 +9,7 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
+from apps.audit.services import record_audit
 from apps.cases.models import Case
 from apps.findings.models import InputRevision
 from apps.findings.validation import validate_findings_payload
@@ -61,4 +62,12 @@ def save_findings_revision(
         created_at=timezone.now(),
     )
     revision.save()
+    record_audit(
+        case=case,
+        actor=user,
+        action="findings.saved",
+        object_type="input_revision",
+        object_id=str(revision.id),
+        details={"revision_no": revision.revision_no},
+    )
     return revision, {}

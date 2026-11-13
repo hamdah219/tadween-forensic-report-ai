@@ -150,6 +150,20 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `experiments/06_validator_accuracy/first_false_negative.md` stores the first real AI draft that passed validation incorrectly, and the three problems it exposed.
 
+## Review, approval, and PDF export
+
+`app/apps/review/services.py` and `views.py` implement the review page: draft beside findings, expert edits (new ReportVersion), submit, and DraftingSession timing fields.
+
+`app/apps/approval/services.py` implements I3: approve or request changes in one transaction with Approval, state, DraftingSession, and AuditEvent. HTML buttons use `approve_action`.
+
+`app/apps/export/services.py` implements I4: WeasyPrint PDF to a temp file, rename into `pdf_exports`, then PdfExport (sha256) and AuditEvent; state becomes exported.
+
+`app/apps/audit/services.py` inserts append-only audit rows. Findings save, job create, draft save, edit, submit, approve, changes requested, and export all record events.
+
+`app/templates/review/review.html` and `app/templates/export/report_pdf.html` are the review screen and the PDF HTML.
+
+`app/tests/test_review_approval_export.py` covers the end-to-end flow and the I3/I4 error codes.
+
 `app/apps/api/urls.py` and `app/apps/api/views.py` expose `POST /api/v1/generation-jobs` and `GET /api/v1/generation-jobs/{id}`.
 
 `app/apps/api/exception_handler.py` maps DRF 401/403 to the Section C error body.

@@ -11,6 +11,7 @@ from typing import Any
 from django.db import transaction
 from django.utils import timezone
 
+from apps.audit.services import record_audit
 from apps.findings.models import InputRevision
 from apps.generation.models import GenerationJob
 from apps.review.models import ReportVersion
@@ -119,6 +120,21 @@ def save_draft(
         created_by=job.requested_by,
         created_at=timezone.now(),
     )
+    from apps.review.services import ensure_session_for_draft
+
+    ensure_session_for_draft(
+        case=job.case,
+        expert=job.requested_by,
+        source=source,
+    )
+    record_audit(
+        case=job.case,
+        actor=job.requested_by,
+        action="report_version.created",
+        object_type="report_version",
+        object_id=str(report.id),
+        details={"version_no": report.version_no, "source": source, "job_id": str(job.id)},
+    )
     job.status = GenerationJob.Status.COMPLETED
     job.model = model
     job.prompt_version = prompt_version
@@ -168,7 +184,7 @@ def save_template_only_without_job(
         .first()
     )
     version_no = 1 if last_no is None else int(last_no) + 1
-    return ReportVersion.objects.create(
+    report = ReportVersion.objects.create(
         case=case,
         version_no=version_no,
         source=ReportVersion.Source.TEMPLATE_ONLY,
@@ -181,3 +197,22 @@ def save_template_only_without_job(
         created_by=user,
         created_at=timezone.now(),
     )
+    from apps.review.services import ensure_session_for_draft
+
+    ensure_session_for_draft(
+        case=case,
+        expert=user,
+        source=ReportVersion.Source.TEMPLATE_ONLY,
+    )
+    record_audit(
+        case=case,
+        actor=user,
+        action="report_version.created",
+        object_type="report_version",
+        object_id=str(report.id),
+        details={
+            "version_no": report.version_no,
+            "source": ReportVersion.Source.TEMPLATE_ONLY,
+        },
+    )
+    return report

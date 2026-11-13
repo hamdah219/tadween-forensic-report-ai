@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fingerprint Examination Report · {{ case.case_number }}</title>
+  <style>
+    @page { size: A4; margin: 2cm; }
+    body { font-family: "Liberation Sans", Arial, sans-serif; font-size: 11pt; color: #111; }
+    h1 { font-size: 16pt; margin-bottom: 0.2cm; }
+    h2 { font-size: 12pt; margin-top: 0.8cm; border-bottom: 1px solid #333; }
+    .meta { margin: 0.4cm 0 1cm; }
+    .meta dt { font-weight: bold; }
+    .section { margin-bottom: 0.6cm; }
+    .refs { font-size: 9pt; color: #444; }
+    .review { margin-top: 1.2cm; padding-top: 0.4cm; border-top: 1px solid #333; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fingerprint Examination Report</h1>
+    <p>Tadween · fictional laboratory prototype</p>
+  </header>
+  <dl class="meta">
+    <dt>Case / reference number</dt>
+    <dd>{{ case.case_number }}</dd>
+    <dt>Laboratory section</dt>
+    <dd>{{ case.section.name }}</dd>
+    <dt>Report version</dt>
+    <dd>{{ report.version_no }} ({{ report.source }})</dd>
+    <dt>Author</dt>
+    <dd>{{ report.created_by.username }}</dd>
+    <dt>Date of draft</dt>
+    <dd>{{ report.created_at|date:"Y-m-d" }}</dd>
+  </dl>
+
+  {% for section in sections %}
+    <section class="section">
+      <h2>{{ section.heading }}</h2>
+      <p>{{ section.text }}</p>
+      {% if section.source_references %}
+        <p class="refs">Source references: {{ section.source_references|join:", " }}</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  <section class="review">
+    <h2>Review and authorisation</h2>
+    {% if approval %}
+      <p>Decision: {{ approval.decision }}</p>
+      <p>Approver: {{ approval.approver.username }}</p>
+      <p>Decided at: {{ approval.decided_at|date:"Y-m-d H:i" }}</p>
+      {% if approval.comment %}
+        <p>Comment: {{ approval.comment }}</p>
+      {% endif %}
+    {% else %}
+      <p>No approval recorded.</p>
+    {% endif %}
+    <p>Drafting assistance disclosure: This report may include AI-assisted wording. The examiner selected conclusions and verified all content.</p>
+  </section>
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Review · {{ case.case_number }} · Tadween{% endblock %}
+{% block content %}
+  <h1>Review — {{ case.case_number }}</h1>
+  <p>
+    <a href="{% url 'case_detail' case.id %}">Back to case</a> ·
+    <a href="{% url 'findings_edit' case.id %}">Findings</a>
+  </p>
+
+  {% if messages %}
+    <ul>
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if not report %}
+    <p>No draft yet. Generate a draft from the findings page.</p>
+  {% else %}
+    <p>
+      Version {{ report.version_no }} · source {{ report.source }} · state {{ report.state }}
+    </p>
+
+    <div style="display:flex; gap:2rem; align-items:flex-start;">
+      <section style="flex:1;">
+        <h2>Findings (source)</h2>
+        <pre style="white-space:pre-wrap; font-size:0.9rem;">{{ findings }}</pre>
+      </section>
+
+      <section style="flex:1;">
+        <h2>Draft</h2>
+        {% if can_edit %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save">
+            <input type="hidden" name="section-TOTAL_FORMS" value="{{ report.sections|length }}">
+            {% for section in report.sections %}
+              <fieldset>
+                <legend>{{ section.heading }}</legend>
+                <input type="hidden" name="section-{{ forloop.counter0 }}-heading" value="{{ section.heading }}">
+                <p>
+                  <label>Text
+                    <textarea name="section-{{ forloop.counter0 }}-text" rows="5" style="width:100%">{{ section.text }}</textarea>
+                  </label>
+                </p>
+                <p>
+                  <label>Source references (comma-separated)
+                    <input name="section-{{ forloop.counter0 }}-source_references" value="{{ section.source_references|join:', ' }}" style="width:100%">
+                  </label>
+                </p>
+              </fieldset>
+            {% endfor %}
+            <button type="submit">Save edit (new version)</button>
+          </form>
+        {% else %}
+          {% for section in report.sections %}
+            <article>
+              <h3>{{ section.heading }}</h3>
+              <p>{{ section.text }}</p>
+              <p><small>Source references: {{ section.source_references|join:", " }}</small></p>
+            </article>
+          {% endfor %}
+        {% endif %}
+
+        {% if can_submit %}
+          <form method="post" style="margin-top:1rem;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="submit">
+            <button type="submit">Submit for approval</button>
+          </form>
+        {% endif %}
+
+        {% if supervisor_can_approve %}
+          <p>This version is submitted.</p>
+          <form method="post" action="{% url 'approve_action' report.id %}" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="version_number" value="{{ report.version_no }}">
+            <input type="hidden" name="decision" value="approved">
+            <button type="submit">Approve</button>
+          </form>
+          <form method="post" action="{% url 'approve_action' report.id %}" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="version_number" value="{{ report.version_no }}">
+            <input type="hidden" name="decision" value="changes_requested">
+            <input type="text" name="comment" placeholder="Comment" required>
+            <button type="submit">Request changes</button>
+          </form>
+        {% endif %}
+
+        {% if report.state == "approved" or report.state == "exported" %}
+          <p><a href="{% url 'api_report_version_pdf' report.id %}">Download PDF</a></p>
+        {% endif %}
+      </section>
+    </div>
+  {% endif %}
+{% endblock %}

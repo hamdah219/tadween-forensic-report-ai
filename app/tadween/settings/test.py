@@ -20,6 +20,7 @@ os.environ.setdefault("QUEUE_LIMIT", "10")
 os.environ.setdefault("INPUT_CHAR_LIMIT", "14413")
 os.environ.setdefault("AI_DRAFTING_ENABLED", "false")
 os.environ.setdefault("ALLOWED_HOSTS", "testserver,localhost,127.0.0.1")
+os.environ.setdefault("PDF_EXPORTS_DIR", "/tmp/tadween_pdf_exports_test")
 
 from .base import *  # noqa: E402,F403
 
@@ -27,3 +28,4 @@ ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
 # Cookies stay Secure in production settings. Pytest uses HTTP.
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
+PDF_EXPORTS_DIR = "/tmp/tadween_pdf_exports_test"
