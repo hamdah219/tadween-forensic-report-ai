@@ -1,0 +1,1 @@
+seconds_until_alert_resolves=31.1

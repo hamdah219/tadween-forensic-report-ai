@@ -1,0 +1,2 @@
+web	up	
+worker	up	

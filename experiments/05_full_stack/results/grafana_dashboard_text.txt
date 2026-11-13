@@ -1,0 +1,23 @@
+Skip to main content
+Dashboards
+Tadween
+Tadween overview
+Search...
+⌘+k
+Last 1 hour
+Refresh
+Share
+Edit
+Request rate
+request rate
+P95 latency
+P95 latency
+Queue length
+queued jobs
+Generation duration
+P90 generation duration
+Job results by status and error code
+No data
+ollama_up
+up
+Main menu

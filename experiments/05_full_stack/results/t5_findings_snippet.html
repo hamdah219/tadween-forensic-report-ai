@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Findings · FP-TEST-2026-001 · Tadween</title>
+</head>
+<body>
+  <header>
+    <p><strong>Tadween</strong></p>
+    
+      <p>
+        expert1 · <a href="/cases/">Cases</a> ·
+        <form method="post" action="/logout/" style="display:inline">
+          <input type="hidden" name="csrfmiddlewaretoken" value="NcVQR7aoWt1047Mvqc1DJL57O1H99BMs9VUqJCR0654c7I3fWd6YXDk0ngNACmQI">
+          <button type="submit">Log out</button>
+        </form>
+      </p>
+    
+  </header>
+  <main>
+    
+  <h1>Findings — FP-TEST-2026-001</h1>
+  <p><a href="/cases/a9457917-d060-4784-806d-f0b2e9907baa/">Back to case</a></p>
+
+  
+    <p role="status">
+      The drafting model is unavailable (ollama_status=down).
+      You can write the report manually or create a template-only draft.
+    </p>
+  
+
+  
+
+  
+    <p>Latest revision: 4 (Nov. 13, 2026, 7:25 a.m.)</p>
+  
+  
+
+  
+    <p>
+      Latest job: 7c10b0a7-8804-4cf1-9423-256101a2c22c — status completed
+      
+    </p>
+    
+  
+
+  
+    <form method="post">
+      <input type="hidden" name="csrfmiddlewaretoken" value="NcVQR7aoWt1047Mvqc1DJL57O1H99BMs9VUqJCR0654c7I3fWd6YXDk0ngNACmQI">
+      <input type="hidden" name="action" value="generate_draft">
+      <button type="submit">Generate draft</button>
+    </form>
+  
+
+  
+
+  <form method="post">
+    <input type="hidden" name="csrfmiddlewaretoken" value="NcVQR7aoWt1047Mvqc1DJL57O1H99BMs9VUqJCR0654c7I3fWd6YXDk0ngNACmQI">
+    <input type="hidden" name="action" value="save">
+    <input type="hidden" name="evidence-TOTAL_FORMS" value="1">
+
+    
+      <fieldset >
+        <legend>Evidence item 1</legend>
+        <p>
+          <label>Item ID
+            <input name="evidence-0-item_id" value="E01" >
+          </label>
+        </p>
+        <p>
+          <label>Description
+            <input name="evidence-0-description" value="Glass tumbler from kitchen counter Loc A" >
+          </label>
+        </p>
+        <p>
+          <label>Condition / seal
+            <input name="evidence-0-condition" value="Sealed bag" >
+          </label>
+        </p>
+        <input type="hidden" name="evidence-0-latent-TOTAL_FORMS" value="2">
+        
+          <fieldset>
+            <legend>Latent 1</legend>
+            <p>
+              <label>Latent ID
+                <input name="evidence-0-latent-0-latent_id" value="L1" >
+              </label>
+            </p>
+            <p>
+              <label>Location
+                <input name="evidence-0-latent-0-location" value="rim" >
+              </label>
+            </p>
+            <p>
+              <label>Suitability
+                <select name="evidence-0-latent-0-suitability" >
+                  <option value="">—</option>
+                  
+                    <option value="of_value" >of value for comparison</option>
+                  
+                    <option value="of_no_value" selected>of no value for comparison</option>
+                  
+                </select>
+              </label>
+            </p>
+            <p>
+              <label>Conclusion category (only when of value)
+                <select name="evidence-0-latent-0-conclusion_category" >
+                  <option value="">—</option>
+                  
+                    <option value="source_identification" >Source identification</option>
+                  
+                    <option value="source_exclusion" >Source exclusion</option>
+                  
+                    <option value="inconclusive" >Inconclusive</option>
+                  
+                </select>
+              </label>
+            </p>
+            <p>
+              <label>Reference ID (when of value)
+                <input name="evidence-0-latent-0-reference_id" value="" >
+              </label>
+            </p>
+            <p>
+              <label>Finger position (when of value)
+                <input name="evidence-0-latent-0-finger_position" value="" >
+              </label>
+            </p>
+            <p>
+              <label>Inconclusive reason
+                <select name="evidence-0-latent-0-inconclusive_reason" >
+                  <option value="">—</option>
+                  
+                    <option value="Insufficient quality or clarity." >Insufficient quality or clarity.</option>
+                  
+                    <option value="Distortion." >Distortion.</option>
+                  
+                    <option value="Other (free text)." >Other (free text).</option>
+                  
+                </select>
+              </label>
+            </p>
+          </fieldset>
+        
+          <fieldset>
+            <legend>Latent 2</legend>
+            <p>
+              <label>Latent ID
+                <input name="evidence-0-latent-1-latent_id" value="L2" >
+              </label>
+            </p>
+            <p>
+              <label>Location
+                <input name="evidence-0-latent-1-location" value="lower body" >
+              </label>
+            </p>
+            <p>
+              <lab

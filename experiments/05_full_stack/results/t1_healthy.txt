@@ -1,0 +1,11 @@
+time_to_healthy_s=34
+postgres: Up 34 seconds (healthy)
+redis: Up 34 seconds (healthy)
+web: Up 21 seconds (healthy)
+worker: Up 21 seconds (healthy)
+proxy: Up 10 seconds (healthy)
+mlflow: Up 22 seconds (healthy)
+prometheus: Up 34 seconds (healthy)
+grafana: Up 23 seconds (healthy)
+
+note: measured as oldest service age when all eight reported healthy after docker compose up -d

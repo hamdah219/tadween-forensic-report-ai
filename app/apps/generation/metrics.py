@@ -9,7 +9,7 @@ import time
 import redis
 import requests
 from django.conf import settings
-from prometheus_client import Counter, Gauge, Histogram, start_http_server
+from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, start_http_server
 
 logger = logging.getLogger(__name__)
 
@@ -18,32 +18,40 @@ OLLAMA_CHECK_INTERVAL_S = 30
 OLLAMA_STATUS_KEY = "ollama_status"
 OLLAMA_STATUS_TTL_S = 60
 
+# Dedicated registry so worker gauges do not appear on web /metrics.
+WORKER_REGISTRY = CollectorRegistry()
+
 generation_duration_seconds = Histogram(
     "generation_duration_seconds",
     "Wall time for one generation.run_job.v1 run.",
     buckets=(1, 2, 5, 10, 30, 60, 120, 180, 200),
+    registry=WORKER_REGISTRY,
 )
 
 generation_job_results_total = Counter(
     "generation_job_results_total",
     "Generation job terminal results by status and error code.",
     ["status", "error_code"],
+    registry=WORKER_REGISTRY,
 )
 
 ollama_retry_total = Counter(
     "ollama_retry_total",
     "Number of Ollama connection retries (one retry after 5 s).",
+    registry=WORKER_REGISTRY,
 )
 
 ollama_up = Gauge(
     "ollama_up",
     "1 when the last Ollama /api/version check succeeded, else 0.",
+    registry=WORKER_REGISTRY,
 )
 
 prompt_eval_count = Histogram(
     "prompt_eval_count",
     "prompt_eval_count reported by Ollama for each successful call.",
     buckets=(100, 500, 1000, 2000, 3000, 4000, 6000, 8192),
+    registry=WORKER_REGISTRY,
 )
 
 _metrics_started = False
@@ -120,7 +128,7 @@ def start_worker_metrics() -> None:
     """Start the /metrics HTTP server and the Ollama checker thread."""
     global _metrics_started, _checker_started
     if not _metrics_started:
-        start_http_server(WORKER_METRICS_PORT)
+        start_http_server(WORKER_METRICS_PORT, registry=WORKER_REGISTRY)
         _metrics_started = True
         logger.info("Worker metrics listening on %s", WORKER_METRICS_PORT)
     if not _checker_started:

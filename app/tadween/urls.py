@@ -1,7 +1,9 @@
 """URL routes for web."""
 
 from django.contrib import admin
+from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
+from django_prometheus import exports
 
 from apps.accounts.views import TadweenLoginView, TadweenLogoutView
 from apps.approval.views import approve_action
@@ -13,6 +15,11 @@ from tadween.health import health
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health", health, name="health"),
+    path(
+        "metrics",
+        login_not_required(exports.ExportToDjangoView),
+        name="prometheus-django-metrics",
+    ),
     path("login/", TadweenLoginView.as_view(), name="login"),
     path("logout/", TadweenLogoutView.as_view(), name="logout"),
     path("cases/", case_list, name="case_list"),

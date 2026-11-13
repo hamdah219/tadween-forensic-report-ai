@@ -1,0 +1,2 @@
+seconds_until_alert_firing=70.7
+state=firing

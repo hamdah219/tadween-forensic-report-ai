@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"ollama_up","instance":"worker:9808","job":"worker"},"value":[1794556309.768,"1"]},{"metric":{"__name__":"ollama_up","instance":"web:8000","job":"web"},"value":[1794556309.768,"0"]}]}}

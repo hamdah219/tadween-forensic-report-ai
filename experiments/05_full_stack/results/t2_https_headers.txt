@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+Server: nginx/1.30.5
+Date: Fri, 13 Nov 2026 07:51:47 GMT
+Content-Type: application/json
+Content-Length: 49
+Connection: keep-alive
+X-Frame-Options: DENY
+Vary: Cookie
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+

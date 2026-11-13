@@ -22,27 +22,32 @@ All data in this repository is fictional.
 
 `experiments/02_end_to_end_job` holds the minimal generation-job stack and its measured results.
 
+`experiments/05_full_stack` holds the full Compose stack run (proxy, MLflow, Prometheus, Grafana) and its measured results.
+
 `evaluator` holds the host CLI lock for requests and the MLflow client. It is not in the casework path.
 
 ## Main document
 
 The document to read is `docs/architecture/Architecture_Deliverable.md`. The PDF is submitted separately.
 
-## Start the development stack
+## Start the full stack
 
-Prerequisites: Docker Desktop, Terraform 1.17.1, and a filled `.env` (copy from `.env.example`).
+Prerequisites: Docker Desktop, Terraform 1.17.1, a filled `.env` (copy from `.env.example`), and self-signed TLS certs for `proxy`.
 
-Terraform creates the Docker networks and volumes. Compose starts the application services.
+Terraform creates the Docker networks and volumes. Compose starts `postgres`, `redis`, `web`, `worker`, `proxy`, `mlflow`, `prometheus`, and `grafana`. Ollama stays native on the Mac.
 
 ```bash
 cp .env.example .env
 chmod 600 .env
+./scripts/generate_dev_certs.sh
 terraform -chdir=infra/terraform init && terraform -chdir=infra/terraform apply
 docker compose up -d
-docker compose exec -T web curl -fsS http://127.0.0.1:8000/health
+curl -sk https://localhost/health
 ```
 
 On Linux, set `TF_VAR_docker_host=unix:///var/run/docker.sock` before `terraform apply`. The prototype default is the Docker Desktop socket on macOS.
+
+Open Grafana at `http://127.0.0.1:3000` (user `admin`, password from `GRAFANA_ADMIN_PASSWORD` in `.env`). Open MLflow at `http://127.0.0.1:5000`. The app is only on HTTPS through `proxy` (`https://localhost/`).
 
 Run the model tests against PostgreSQL in Docker (the `test` service uses profile `test`):
 
@@ -108,3 +113,14 @@ docker compose exec -T web python manage.py create_test_user
 ```
 
 Then run tests T1–T5 as described in `experiments/02_end_to_end_job/README.md`. Results are compared with `experiments/02_end_to_end_job/results/`.
+
+## Rerun Experiment 05
+
+Prerequisites: the full stack (above), native Ollama, and the evaluator uv lock.
+
+```bash
+# from repository root, with the stack already up
+# follow T1–T6 in experiments/05_full_stack/README.md
+```
+
+Measured outputs and screenshots are in `experiments/05_full_stack/results/`.

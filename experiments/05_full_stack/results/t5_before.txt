@@ -1,0 +1,2 @@
+ollama_up=1.0
+alert=('inactive', 'ok')

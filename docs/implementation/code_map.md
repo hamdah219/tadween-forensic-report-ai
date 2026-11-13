@@ -12,7 +12,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `Dockerfile` builds one image for `web`, `worker`, and `migrate`. It installs Pango, HarfBuzz, and the Liberation fonts, then checks that WeasyPrint can import. A build arg `INSTALL_DEV=true` adds pytest for the Compose `test` service.
 
-`docker-compose.yml` starts the development stack: `postgres`, `redis`, `migrate`, `web`, and `worker`. The `test` service is under Compose profile `test`, so `docker compose up` does not start it; run `docker compose run --rm test` instead. Networks and volumes are `external: true` and come from Terraform. `web` is not published on the host. `worker` is the only service on `host_access`.
+`docker-compose.yml` starts the full Section F stack: `postgres`, `redis`, `migrate`, `web`, `worker`, `proxy`, `mlflow`, `prometheus`, and `grafana`. The `test` service is under Compose profile `test`. Networks and volumes are `external: true` and come from Terraform. `web` is not published on the host. `proxy` publishes 80 and 443. `mlflow` and `grafana` bind to 127.0.0.1 only. `worker`, `mlflow`, and `grafana` use `host_access`.
 
 `.env.example` lists the settings with placeholder values. Copy it to `.env`. The real `.env` is not committed.
 
@@ -138,7 +138,9 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `app/apps/generation/result_writer.py` applies the I7 save rule: write a ReportVersion only while the job is processing and its revision is still latest; otherwise mark superseded.
 
-`app/apps/generation/metrics.py` serves worker Prometheus metrics on port 9808 and writes the redis `ollama_status` key every 30 s.
+`app/apps/generation/metrics.py` serves worker Prometheus metrics on port 9808 (dedicated registry) and writes the redis `ollama_status` key every 30 s.
+
+`app/apps/generation/web_metrics.py` registers the `generation_queue_length` gauge on the web Prometheus registry.
 
 `app/apps/generation/limitations.py` assembles Limitations in software: template standard statements plus the examiner's case-specific limitation once (model paraphrases and duplicates are discarded).
 
@@ -195,3 +197,17 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `app/apps/generation/template_only.py` builds a full draft from structured fields with no AI call, for fallback and baseline.
 
 `app/tests/test_placeholders.py`, `test_prompt_builder.py`, `test_ollama_client.py`, `test_conclusions.py`, `test_output_validator.py`, and `test_template_only.py` cover each module.
+
+## Deploy and Experiment 05
+
+`deploy/nginx/nginx.conf` terminates TLS, redirects HTTP to HTTPS, blocks `/metrics`, and rate-limits `/login/` to 5 requests per minute per IP.
+
+`deploy/prometheus/prometheus.yml` scrapes `web:8000` and `worker:9808` every 15 s with a 10 s timeout.
+
+`deploy/grafana/` provisions the Prometheus data source, the Tadween overview dashboard, and Section H alert rules (including `ollama_up` for 1 minute).
+
+`scripts/generate_dev_certs.sh` writes a self-signed certificate into `deploy/certs/` (not committed).
+
+`scripts/init_mlflow_db.sh` creates the `mlflow` database and user on `postgres`.
+
+`experiments/05_full_stack/` holds the full-stack experiment README and measured results, including Grafana alert and MLflow screenshots.

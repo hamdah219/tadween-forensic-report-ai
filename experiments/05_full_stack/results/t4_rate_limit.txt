@@ -1,0 +1,8 @@
+attempt_1=403
+attempt_2=403
+attempt_3=403
+attempt_4=403
+attempt_5=403
+attempt_6=429
+attempt_7=429
+attempt_8=429

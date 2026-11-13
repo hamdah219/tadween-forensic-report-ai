@@ -1,0 +1,10 @@
+{
+  "seconds_until_ollama_up_0": 0.2,
+  "seconds_until_alert_firing": 70.7,
+  "seconds_until_alert_resolves_after_restart": 31.1,
+  "banner": {
+    "unavailable_banner": true,
+    "template_only_visible": true,
+    "has_login": true
+  }
+}

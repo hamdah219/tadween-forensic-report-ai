@@ -1,0 +1,56 @@
+{
+  "run": {
+    "info": {
+      "run_uuid": "8422f155499e46e99ad0fc813dd4e442",
+      "experiment_id": "1",
+      "run_name": "exp05_smoke",
+      "user_id": "h",
+      "status": "FINISHED",
+      "start_time": 1794556737574,
+      "end_time": 1794556737608,
+      "artifact_uri": "/mlflow/artifacts/1/8422f155499e46e99ad0fc813dd4e442/artifacts",
+      "lifecycle_stage": "active",
+      "run_id": "8422f155499e46e99ad0fc813dd4e442"
+    },
+    "data": {
+      "metrics": [
+        {
+          "key": "smoke_value",
+          "value": 1.0,
+          "timestamp": 1794556737601,
+          "step": 0
+        }
+      ],
+      "params": [
+        {
+          "key": "source",
+          "value": "host"
+        },
+        {
+          "key": "experiment",
+          "value": "05"
+        }
+      ],
+      "tags": [
+        {
+          "key": "mlflow.user",
+          "value": "h"
+        },
+        {
+          "key": "mlflow.source.name",
+          "value": "-"
+        },
+        {
+          "key": "mlflow.source.type",
+          "value": "LOCAL"
+        },
+        {
+          "key": "mlflow.runName",
+          "value": "exp05_smoke"
+        }
+      ]
+    },
+    "inputs": {},
+    "outputs": {}
+  }
+}

@@ -1,5 +1,8 @@
 .env
 .venv/
+deploy/certs/*.pem
+deploy/certs/*.key
+deploy/certs/*.crt
 __pycache__/
 .DS_Store
 *.pyc

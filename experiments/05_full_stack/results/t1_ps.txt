@@ -1,0 +1,9 @@
+SERVICE      STATUS
+grafana      Up 32 seconds (healthy)
+mlflow       Up 31 seconds (healthy)
+postgres     Up 43 seconds (healthy)
+prometheus   Up 43 seconds (healthy)
+proxy        Up 19 seconds (healthy)
+redis        Up 43 seconds (healthy)
+web          Up 30 seconds (healthy)
+worker       Up 30 seconds (healthy)
