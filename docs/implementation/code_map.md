@@ -214,7 +214,7 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 ## Evaluation dataset v1
 
-`data/eval_cases/fingerprint/v1/` holds 4 development and 10 held-out fictional fingerprint cases (including 2 prompt-injection cases), plus `schema.json` and a README. Git tag `dataset-v1`.
+`data/eval_cases/fingerprint/v1/` holds 4 development and 10 held-out fictional fingerprint cases (including 2 prompt-injection cases), plus `schema.json` and a README. Current tag `dataset-v1.1` (`dataset-v1` kept).
 
 `scripts/validate_eval_cases.py` checks every case against the schema and content rules (exact conclusion phrases, limitations, checklists).
 

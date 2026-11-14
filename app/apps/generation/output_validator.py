@@ -20,12 +20,26 @@ DEFAULT_EQUIPMENT_METHODS = (
     "microscope",
     "digital microscope",
     "cyanoacrylate",
+    "ca",
     "by40",
+    "basic yellow 40",
     "ninhydrin",
+    "dfo",
+    "1,8-diazafluoren-9-one",
     "afis",
     "laser",
     "als",
+    "alternate light source",
     "powder",
+    "adhesive-side powder",
+)
+
+# Synonym groups: if any member appears in findings, all members are allowed in the draft.
+DEFAULT_EQUIPMENT_SYNONYMS: tuple[tuple[str, ...], ...] = (
+    ("als", "alternate light source"),
+    ("ca", "cyanoacrylate"),
+    ("by40", "basic yellow 40"),
+    ("dfo", "1,8-diazafluoren-9-one"),
 )
 
 _NUMBER_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
@@ -410,11 +424,59 @@ def v8_limitations(
     return ValidationResult(True, validator="V8")
 
 
+def _term_in_text(term: str, text: str) -> bool:
+    """Return True if term appears in text with non-letter/digit boundaries."""
+    if not term:
+        return False
+    pattern = r"(?<![a-z0-9])" + re.escape(term.lower()) + r"(?![a-z0-9])"
+    return re.search(pattern, text.lower()) is not None
+
+
+def _synonym_groups(
+    raw_groups: list[Any] | tuple[Any, ...] | None,
+) -> list[tuple[str, ...]]:
+    """Normalise synonym groups to lowercased non-empty tuples."""
+    groups: list[tuple[str, ...]] = []
+    source = raw_groups if raw_groups is not None else DEFAULT_EQUIPMENT_SYNONYMS
+    for group in source:
+        if not isinstance(group, (list, tuple)):
+            continue
+        members = tuple(str(term).strip().lower() for term in group if str(term).strip())
+        if len(members) >= 2:
+            groups.append(members)
+    return groups
+
+
+def _allowed_equipment_terms(
+    findings_text: str,
+    controlled: list[str],
+    synonym_groups: list[tuple[str, ...]],
+) -> set[str]:
+    """
+    Terms from the controlled list that findings justify.
+
+    A controlled term is allowed if it appears in findings, or if any synonym
+    in its group appears in findings.
+    """
+    allowed: set[str] = set()
+    for term in controlled:
+        if _term_in_text(term, findings_text):
+            allowed.add(term)
+    for group in synonym_groups:
+        if any(_term_in_text(member, findings_text) for member in group):
+            allowed.update(group)
+            for term in controlled:
+                if term in group:
+                    allowed.add(term)
+    return allowed
+
+
 def v9_invented_facts(
     sections: list[dict[str, Any]],
     findings: dict[str, Any],
     *,
     equipment_methods: list[str] | tuple[str, ...] | None = None,
+    equipment_synonyms: list[Any] | tuple[Any, ...] | None = None,
 ) -> ValidationResult:
     """
     V9: numbers, IDs, names, or equipment/method terms in the draft but not in findings.
@@ -422,14 +484,18 @@ def v9_invented_facts(
     A person name that is not a placeholder and not present in the findings is
     invented_fact. The Experiment 01 "microscope" case is caught when microscope
     is on the list and absent from the findings.
+
+    Synonym groups allow a draft to expand an abbreviation present in findings
+    (for example ALS → alternate light source) without failing.
     """
     findings_text = _findings_blob(findings)
     draft = _draft_text(sections)
     draft_lower = draft.lower()
     controlled = [term.lower() for term in (equipment_methods or DEFAULT_EQUIPMENT_METHODS) if term]
-    # Also accept list from template conclusion_phrases if passed via equipment_methods.
+    groups = _synonym_groups(equipment_synonyms)
+    allowed = _allowed_equipment_terms(findings_text, controlled, groups)
     for term in controlled:
-        if term in draft_lower and term not in findings_text:
+        if _term_in_text(term, draft_lower) and term not in allowed:
             return ValidationResult(
                 False,
                 "invented_fact",
@@ -482,6 +548,7 @@ def validate_all(
 ) -> ValidationResult:
     """Run V1–V9 in order and return the first failure."""
     equipment = conclusion_phrases.get("equipment_and_methods")
+    synonyms = conclusion_phrases.get("equipment_and_methods_synonyms")
     checks = [
         lambda: v1_schema(sections),
         lambda: v2_placeholders(sections, required_placeholders=required_placeholders),
@@ -495,6 +562,7 @@ def validate_all(
             sections,
             findings,
             equipment_methods=equipment if equipment else None,
+            equipment_synonyms=synonyms if synonyms else None,
         ),
     ]
     for check in checks:

@@ -149,7 +149,11 @@ def build_ai_draft(
     merged = merge_conclusions(model_sections, findings, phrases)
     sections = restore_section_texts(merged, mapping)
     sections = assemble_limitations_section(sections, findings, phrases)
-    sections = insert_examination_system_sentence(sections, findings)
+    sections = insert_examination_system_sentence(
+        sections,
+        findings,
+        conclusion_phrases=phrases,
+    )
     validation = validate_all(sections, findings, phrases)
     if not validation.ok:
         logger.warning(
@@ -191,7 +195,11 @@ def run_template_only_path(
     """Build a template-only draft with no Ollama call."""
     phrases = job.template_version.conclusion_phrases or {}
     sections = build_template_only_draft(findings, phrases)
-    sections = insert_examination_system_sentence(sections, findings)
+    sections = insert_examination_system_sentence(
+        sections,
+        findings,
+        conclusion_phrases=phrases,
+    )
     meta = {
         "model": None,
         "prompt_version": job.template_version.prompt_version,

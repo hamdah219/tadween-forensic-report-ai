@@ -7,7 +7,7 @@ from apps.generation.system_fields import (
     findings_for_model,
     insert_examination_system_sentence,
 )
-from tests.pipeline_fixtures import sample_findings
+from tests.pipeline_fixtures import SAMPLE_PHRASES, sample_findings
 
 
 def test_system_fields_not_sent_to_model() -> None:
@@ -38,9 +38,13 @@ def test_software_inserts_examination_system_sentence() -> None:
             "source_references": ["E01"],
         }
     ]
-    out = insert_examination_system_sentence(sections, findings)
+    out = insert_examination_system_sentence(
+        sections,
+        findings,
+        conclusion_phrases=SAMPLE_PHRASES,
+    )
     text = out[0]["text"]
     assert text.startswith(
-        "Examined by Ali Hassan on 2026-03-15; verified by Sara Ahmed."
+        "Examined by Ali Hassan on 2026-03-15. Verified by Sara Ahmed."
     )
     assert "cyanoacrylate" in text

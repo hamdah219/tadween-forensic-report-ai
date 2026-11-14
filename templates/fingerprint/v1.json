@@ -368,16 +368,29 @@
       "positive identification",
       "scientific certainty"
     ],
+    "examination_sentence": "Examined by {examiner} on {date}. Verified by {verifier}.",
     "equipment_and_methods": [
       "microscope",
       "digital microscope",
       "cyanoacrylate",
+      "CA",
       "BY40",
+      "basic yellow 40",
       "ninhydrin",
+      "DFO",
+      "1,8-diazafluoren-9-one",
       "AFIS",
       "laser",
       "ALS",
-      "powder"
+      "alternate light source",
+      "powder",
+      "adhesive-side powder"
+    ],
+    "equipment_and_methods_synonyms": [
+      ["ALS", "alternate light source"],
+      ["CA", "cyanoacrylate"],
+      ["BY40", "basic yellow 40"],
+      ["DFO", "1,8-diazafluoren-9-one"]
     ]
   }
 }

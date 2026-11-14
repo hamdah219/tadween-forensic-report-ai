@@ -14,3 +14,4 @@ The architecture documents stay the design. This file records where the code dif
 | 2026-11-13 | `ALLOWED_HOSTS` includes `web`. | Prometheus scrapes `http://web:8000/metrics` with Host `web:8000`; without it Django returns 400. |
 | 2026-11-13 | nginx login `limit_req` uses `burst=4` with `rate=5r/m`. | `burst=0` is invalid in nginx; `burst=4` allows five requests then 429, matching the Section H intent. |
 | 2026-11-13 | nginx resolves `web` through Docker DNS (`resolver 127.0.0.11`) instead of a static upstream block. | A fixed upstream IP goes stale when Compose recreates `web`, which caused 502s. |
+| 2026-11-14 | Examination system sentence is `Examined by {examiner} on {date}. Verified by {verifier}.` (period, capital Verified), defined in `templates/fingerprint/v1.json`. | One wording for software and evaluation references. Older docs used a semicolon and lowercase “verified”. |

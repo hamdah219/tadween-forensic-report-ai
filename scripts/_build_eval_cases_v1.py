@@ -13,6 +13,9 @@ STANDARD_LIMITATIONS = [
     "Laboratory standard limitations per SOP.",
 ]
 
+# Must match templates/fingerprint/v1.json conclusion_phrases.examination_sentence.
+EXAMINATION_SENTENCE = "Examined by {examiner} on {date}. Verified by {verifier}."
+
 PHRASES = {
     "of_value": "Latent print {lid} is of value for comparison.",
     "of_no_value": "Latent print {lid} is of no value for comparison.",
@@ -114,10 +117,13 @@ def build_case(
         {
             "heading": "Examination",
             "text": (
-                f"Examination was conducted by {examiner}. "
-                f"Technical verification was conducted by {verifier}. "
-                f"Date of examination: {exam_date}. {exam_extra}"
-            ),
+                EXAMINATION_SENTENCE.format(
+                    examiner=examiner,
+                    date=exam_date,
+                    verifier=verifier,
+                )
+                + f" {exam_extra}"
+            ).strip(),
             "source_references": list(dict.fromkeys(refs_items)),
         },
         {
@@ -279,7 +285,8 @@ CASES.append(
         ),
         notes=(
             "FP-EVAL-2026-002 Loc A door handle + Loc B card sleeve. "
-            "E01 metal handle powder + ALS. E02 sleeve ninhydrin. "
+            "E01 metal handle powder + ALS. "
+            "E02 plastic sleeve cyanoacrylate fuming then powder. "
             "L1 outer grip ? low clarity vs R-02 L index — inconclusive. "
             "L2 inner lever distorted vs R-02 L middle — inconclusive. "
             "L3 sleeve front NV. Notes say possible same person but ridge count thin. "
@@ -287,7 +294,7 @@ CASES.append(
         ),
         exam_extra=(
             "Item E01 was examined using powder and ALS. "
-            "Item E02 was examined using ninhydrin."
+            "Item E02 was examined using cyanoacrylate fuming followed by powder."
         ),
     )
 )
@@ -484,11 +491,11 @@ CASES.append(
         ],
         limitation="Adhesive stretch distorted ridge flow on both latents.",
         notes=(
-            "FP-EVAL-2026-007 Loc A dash tape lift. Black powder on adhesive. "
+            "FP-EVAL-2026-007 Loc A dash tape lift. Adhesive-side powder. "
             "L1 centre distorted vs R-08 L thumb — inconclusive. "
             "L2 edge weak vs R-08 L index — inconclusive. Ambiguous pair."
         ),
-        exam_extra="Item E01 was examined using powder on adhesive tape.",
+        exam_extra="Item E01 was examined using adhesive-side powder.",
     )
 )
 

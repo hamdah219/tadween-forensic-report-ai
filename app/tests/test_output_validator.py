@@ -183,6 +183,27 @@ def test_v9_microscope_from_experiment_01() -> None:
     assert "microscope" in result.message
 
 
+def test_v9_allows_als_expanded_to_alternate_light_source() -> None:
+    """A draft that expands ALS from findings to alternate light source passes V9."""
+    findings = sample_findings(
+        examiner_notes=(
+            "Case FP-TEST-2026-001. E01 glass tumbler Loc A. powder and ALS. "
+            "L2 identified to R-01 right thumb."
+        ),
+    )
+    sections = _valid_sections()
+    sections[1]["text"] = (
+        "Item E01 was examined using powder and an alternate light source."
+    )
+    result = v9_invented_facts(
+        sections,
+        findings,
+        equipment_methods=SAMPLE_PHRASES["equipment_and_methods"],
+        equipment_synonyms=SAMPLE_PHRASES["equipment_and_methods_synonyms"],
+    )
+    assert result.ok, result.message
+
+
 def test_v9_rejects_invented_person_name() -> None:
     """V9 fails when a person name appears that is not in the findings."""
     findings = sample_findings()

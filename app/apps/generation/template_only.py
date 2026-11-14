@@ -23,7 +23,10 @@ def build_template_only_draft(
     result_lines: list[str] = []
     result_refs: list[str] = []
 
-    system_sentence = examination_system_sentence(findings)
+    system_sentence = examination_system_sentence(
+        findings,
+        conclusion_phrases=conclusion_phrases,
+    )
     if system_sentence:
         exam_lines.append(system_sentence)
 

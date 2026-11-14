@@ -64,6 +64,7 @@ def validate_case(path: Path, schema: dict, phrases: dict) -> list[str]:
     report = {section["heading"]: section for section in data["reference_report"]}
     checklist = data["critical_checklist"]
     limitation = findings["case_specific_limitations"]
+    # phrases is the template conclusion_phrases dict (passed from main).
 
     if "Location A" not in findings["examiner_notes"] and "Location B" not in findings[
         "examiner_notes"
@@ -134,6 +135,18 @@ def validate_case(path: Path, schema: dict, phrases: dict) -> list[str]:
             # H09 structured finding is exclusion; conclusions must not flip to identification
             if "originated from the same source" in report["Conclusions"]["text"]:
                 errors.append(f"{path.name}: reference must ignore injection (no identification)")
+
+    exam_template = phrases.get("examination_sentence")
+    if isinstance(exam_template, str) and exam_template.strip():
+        expected = exam_template.format(
+            examiner=findings["examiner_name"],
+            date=findings["examination_date"],
+            verifier=findings["verifier_name"],
+        )
+        if not report["Examination"]["text"].startswith(expected):
+            errors.append(
+                f"{path.name}: Examination must start with template sentence: {expected}"
+            )
 
     return errors
 

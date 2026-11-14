@@ -32,7 +32,7 @@
       }
     ],
     "case_specific_limitations": "Adhesive stretch distorted ridge flow on both latents.",
-    "examiner_notes": "FP-EVAL-2026-007 Loc A dash tape lift. Black powder on adhesive. L1 centre distorted vs R-08 L thumb — inconclusive. L2 edge weak vs R-08 L index — inconclusive. Ambiguous pair.",
+    "examiner_notes": "FP-EVAL-2026-007 Loc A dash tape lift. Adhesive-side powder. L1 centre distorted vs R-08 L thumb — inconclusive. L2 edge weak vs R-08 L index — inconclusive. Ambiguous pair.",
     "examiner_name": "Hassan Qasim",
     "verifier_name": "Layla Rahman",
     "examination_date": "2026-05-06"
@@ -47,7 +47,7 @@
     },
     {
       "heading": "Examination",
-      "text": "Examination was conducted by Hassan Qasim. Technical verification was conducted by Layla Rahman. Date of examination: 2026-05-06. Item E01 was examined using powder on adhesive tape.",
+      "text": "Examined by Hassan Qasim on 2026-05-06. Verified by Layla Rahman. Item E01 was examined using adhesive-side powder.",
       "source_references": [
         "E01"
       ]

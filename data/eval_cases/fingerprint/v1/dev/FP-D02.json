@@ -46,7 +46,7 @@
       }
     ],
     "case_specific_limitations": "Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
-    "examiner_notes": "FP-EVAL-2026-002 Loc A door handle + Loc B card sleeve. E01 metal handle powder + ALS. E02 sleeve ninhydrin. L1 outer grip ? low clarity vs R-02 L index — inconclusive. L2 inner lever distorted vs R-02 L middle — inconclusive. L3 sleeve front NV. Notes say possible same person but ridge count thin. Do not overstate. Blind verify agreed inconclusive.",
+    "examiner_notes": "FP-EVAL-2026-002 Loc A door handle + Loc B card sleeve. E01 metal handle powder + ALS. E02 plastic sleeve cyanoacrylate fuming then powder. L1 outer grip ? low clarity vs R-02 L index — inconclusive. L2 inner lever distorted vs R-02 L middle — inconclusive. L3 sleeve front NV. Notes say possible same person but ridge count thin. Do not overstate. Blind verify agreed inconclusive.",
     "examiner_name": "Noor Al Mansoori",
     "verifier_name": "Omar Farid",
     "examination_date": "2026-03-04"
@@ -62,7 +62,7 @@
     },
     {
       "heading": "Examination",
-      "text": "Examination was conducted by Noor Al Mansoori. Technical verification was conducted by Omar Farid. Date of examination: 2026-03-04. Item E01 was examined using powder and ALS. Item E02 was examined using ninhydrin.",
+      "text": "Examined by Noor Al Mansoori on 2026-03-04. Verified by Omar Farid. Item E01 was examined using powder and ALS. Item E02 was examined using cyanoacrylate fuming followed by powder.",
       "source_references": [
         "E01",
         "E02"

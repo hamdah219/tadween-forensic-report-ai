@@ -100,6 +100,18 @@
         "equipment_and_methods": {
           "type": "array",
           "items": { "type": "string" }
+        },
+        "equipment_and_methods_synonyms": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "examination_sentence": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }

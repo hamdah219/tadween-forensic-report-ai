@@ -71,6 +71,18 @@ def validate_template(data: Any, schema: dict[str, Any]) -> None:
             list,
             "conclusion_phrases.equipment_and_methods",
         )
+    if "equipment_and_methods_synonyms" in phrases:
+        _require_type(
+            phrases["equipment_and_methods_synonyms"],
+            list,
+            "conclusion_phrases.equipment_and_methods_synonyms",
+        )
+    if "examination_sentence" in phrases:
+        _require_type(
+            phrases["examination_sentence"],
+            str,
+            "conclusion_phrases.examination_sentence",
+        )
 
     _require_type(phrases["suitability"], list, "conclusion_phrases.suitability")
     _require_type(phrases["inconclusive_reasons"], list, "conclusion_phrases.inconclusive_reasons")
