@@ -241,3 +241,5 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `evaluator/run_eval.py` is the host CLI: development cases only, two models, seeds 1–3, template-only baseline, MLflow experiment `tadween-dev-comparison`, champion rule, and expert scoring CSV.
 
 `evaluator/out/` holds comparison outputs (`summary_dev.csv`, `expert_scoring_dev.csv`, `champion.md`). Draft JSON under `out/drafts/` is gitignored.
+
+`evaluator/out/expert_check_sample.csv` is the sentence-level expert review sheet. Columns starting with `expert_` stay empty until a human reviewer fills them.

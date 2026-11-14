@@ -47,6 +47,7 @@ web (Django), worker (Celery), redis, postgres, ollama, mlflow, prometheus, graf
 The architecture documents are the design source of truth: `docs/architecture/Architecture_Deliverable.md` and `docs/architecture/decisions_locked.md`.
 Read them before any implementation task.
 Any deviation must be recorded in `docs/implementation/deviations.md` with the reason.
+Never write values in columns or files meant for human review (expert_label, expert_note, expert_readability_pass, expert_supported_claims, expert_unsupported_claims, or any column starting with expert_). Only the human reviewer fills them. If a task needs those values, stop and ask.
 
 Code rules:
 - Use clear names. Keep functions small.
