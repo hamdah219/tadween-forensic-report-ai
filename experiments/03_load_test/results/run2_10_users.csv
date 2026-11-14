@@ -1,0 +1,11 @@
+username,post_http,post_s,retry_after,error_code,job_id,final_status,queue_wait_s,total_s,failure
+expert_lt_01,202,0.0395,,,c12ca559-cf05-4ff3-b9ac-c447a28499e6,completed,0.1335,4.2749,
+expert_lt_02,202,0.0566,,,c284b4fe-a589-4070-92ba-f1411d3dc74c,completed,4.2316,7.3949,
+expert_lt_06,202,0.071,,,19eeab2c-af65-44a8-b6ff-bc854f9c140e,completed,7.311,10.4808,
+expert_lt_05,202,0.0861,,,d44b6219-dd04-4838-aed1-41d5c3c12f62,completed,10.4109,13.5908,
+expert_lt_10,202,0.0978,,,51207c76-3e64-4a88-9f42-c6336fb2e411,completed,13.5071,16.694,
+expert_lt_07,202,0.1121,,,892dbb50-d247-4364-beda-190a9c3630a2,completed,16.5972,20.8436,
+expert_lt_03,202,0.1249,,,1c80c606-a50a-4fe2-905e-f74f50dfcece,completed,20.7312,23.9565,
+expert_lt_09,202,0.1357,,,820bf1ca-1fee-48f4-9984-1966fe97a607,completed,23.8316,27.056,
+expert_lt_08,202,0.1487,,,78f1e851-c4c9-4516-93f4-acad5e965b23,completed,26.922,30.1773,
+expert_lt_04,202,0.1636,,,f1fdd70f-e940-48cc-882c-d3708d2e595e,completed,30.0281,34.3226,

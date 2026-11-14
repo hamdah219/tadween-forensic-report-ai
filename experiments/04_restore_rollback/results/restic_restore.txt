@@ -1,0 +1,2 @@
+restoring snapshot bf3e27ea of [/Users/h/projects/forensic-report-ai/backup_staging/pg_dumps /Users/h/projects/forensic-report-ai/backup_staging/volumes] at 2026-11-14 12:48:30.8151 +0400 +04 by h@Mac to /Users/h/projects/forensic-report-ai/experiments/04_restore_rollback/results/restore_staging
+Summary: Restored 171 files/dirs (1.062 MiB) in 0:00

@@ -1,0 +1,72 @@
+[
+  {
+    "username": "expert_lt_01",
+    "case_id": "f64c411c-795f-402c-9036-ac828be6ff51",
+    "case_number": "FP-LOAD-2026-001",
+    "input_revision_id": "6",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_02",
+    "case_id": "711dee36-d6d3-4ef5-8649-9b02d497d1a8",
+    "case_number": "FP-LOAD-2026-002",
+    "input_revision_id": "7",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_03",
+    "case_id": "74cb2dd8-a05e-471c-92a1-10ae772d5c3e",
+    "case_number": "FP-LOAD-2026-003",
+    "input_revision_id": "8",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_04",
+    "case_id": "fbfef0d4-d2ea-4bfd-9a79-3e5afbd1f6ce",
+    "case_number": "FP-LOAD-2026-004",
+    "input_revision_id": "9",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_05",
+    "case_id": "86f484c3-0e71-4126-8af4-6ca09ea8f809",
+    "case_number": "FP-LOAD-2026-005",
+    "input_revision_id": "10",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_06",
+    "case_id": "9a5dba13-e4c2-4179-bfa1-a9d66dadfb06",
+    "case_number": "FP-LOAD-2026-006",
+    "input_revision_id": "11",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_07",
+    "case_id": "33b9c91c-c523-4a82-987a-25f9441c0c1c",
+    "case_number": "FP-LOAD-2026-007",
+    "input_revision_id": "12",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_08",
+    "case_id": "dee56b9f-c467-44b0-911c-437e5415dbbc",
+    "case_number": "FP-LOAD-2026-008",
+    "input_revision_id": "13",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_09",
+    "case_id": "7bae90b9-7a3c-4410-8c5b-5f9444f506ea",
+    "case_number": "FP-LOAD-2026-009",
+    "input_revision_id": "14",
+    "template_version_id": 2
+  },
+  {
+    "username": "expert_lt_10",
+    "case_id": "d223d51b-294b-44a0-bbf8-6ee5a11b3927",
+    "case_number": "FP-LOAD-2026-010",
+    "input_revision_id": "15",
+    "template_version_id": 2
+  }
+]

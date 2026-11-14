@@ -1,0 +1,44 @@
+{
+  "run1_5_users": {
+    "n": 5,
+    "post_http": [
+      "202"
+    ],
+    "final_status_counts": {
+      "completed": 5
+    },
+    "post_s_mean": 0.071,
+    "post_s_p95": 0.089,
+    "total_s_mean": 10.653,
+    "total_s_max": 17.678,
+    "total_s_min": 4.237,
+    "completed": 5,
+    "failed": 0
+  },
+  "run2_10_users": {
+    "n": 10,
+    "post_http": [
+      "202"
+    ],
+    "final_status_counts": {
+      "completed": 10
+    },
+    "post_s_mean": 0.104,
+    "post_s_p95": 0.149,
+    "total_s_mean": 18.879,
+    "total_s_max": 34.323,
+    "total_s_min": 4.275,
+    "completed": 10,
+    "failed": 0
+  },
+  "run3_queue_full": {
+    "accepted_http_codes": [
+      202
+    ],
+    "accepted_count": 10,
+    "eleventh_http": 503,
+    "eleventh_error_code": "queue_full",
+    "eleventh_retry_after": "30",
+    "eleventh_post_s": 0.0144
+  }
+}

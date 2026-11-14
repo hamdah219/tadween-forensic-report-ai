@@ -273,9 +273,11 @@ Source: `experiments/01_ollama_smoke_test/results/summary.csv`. Both stayed unde
 
 Source: `experiments/README.md` / Experiment 02 results.
 
-### 5.4 Experiment 03 — Load test (partial)
+### 5.4 Experiment 03 — Load test
 
-Scripts exist under `experiments/03_load_test/`. Measured five-user run (`results/run1_5_users.csv`):
+Measured through the HTTPS proxy (`experiments/03_load_test/`). Source CSVs: `results/run1_5_users.csv`, `results/run2_10_users.csv`, `results/run3_eleventh.json`.
+
+**Run 1 — 5 concurrent users**
 
 | User | POST HTTP | POST s | Queue wait s | Total s | Final |
 |---|---:|---:|---:|---:|---|
@@ -285,11 +287,44 @@ Scripts exist under `experiments/03_load_test/`. Measured five-user run (`result
 | expert_lt_02 | 202 | 0.089 | 10.384 | 13.544 | completed |
 | expert_lt_03 | 202 | 0.101 | 13.457 | 17.678 | completed |
 
-All five POSTs returned 202. Failures: none in this CSV. The ten-user run and the 11th-job `queue_full` 503 run are not finished in `results/`.
+Mean POST 0.071 s; mean total 10.653 s; max total 17.678 s; failures 0.
+
+**Run 2 — 10 concurrent users**
+
+| User | POST HTTP | POST s | Queue wait s | Total s | Final |
+|---|---:|---:|---:|---:|---|
+| expert_lt_01 | 202 | 0.040 | 0.134 | 4.275 | completed |
+| expert_lt_02 | 202 | 0.057 | 4.232 | 7.395 | completed |
+| expert_lt_06 | 202 | 0.071 | 7.311 | 10.481 | completed |
+| expert_lt_05 | 202 | 0.086 | 10.411 | 13.591 | completed |
+| expert_lt_10 | 202 | 0.098 | 13.507 | 16.694 | completed |
+| expert_lt_07 | 202 | 0.112 | 16.597 | 20.844 | completed |
+| expert_lt_03 | 202 | 0.125 | 20.731 | 23.957 | completed |
+| expert_lt_09 | 202 | 0.136 | 23.832 | 27.056 | completed |
+| expert_lt_08 | 202 | 0.149 | 26.922 | 30.177 | completed |
+| expert_lt_04 | 202 | 0.164 | 30.028 | 34.323 | completed |
+
+Mean POST 0.104 s; mean total 18.879 s; max total 34.323 s; failures 0. All ten POSTs returned 202 and completed.
+
+**Run 3 — queue full**
+
+Worker stopped. Ten jobs accepted with HTTP 202. Eleventh POST: HTTP **503**, error code **`queue_full`**, **`Retry-After: 30`**, POST 0.014 s.
 
 ### 5.5 Experiment 04 — Restore and rollback
 
-Scripts exist under `experiments/04_restore_rollback/` and `scripts/backup.sh`. Measured RTO/RPO numbers from a completed restore/rollback run are not present in `results/` at the time of this report. Architecture still listed RPO/RTO as Estimated until that restore test is finished and documented.
+Measured on the Mac prototype (`experiments/04_restore_rollback/`).
+
+| Check | Result |
+|---|---|
+| Backup (`scripts/backup.sh`) | Snapshot saved; wall ≈ 3.07 s |
+| Post-backup marker | Created (`FP-EXP04-RESTORE-MARKER`) |
+| Restore RTO (stop web/worker → pg_restore + restic volumes → `/health` 200) | **6.981 s** |
+| Marker after restore | Gone (`False`) |
+| Design RPO (nightly backup) | **24 hours** |
+| Rollback to previous image (`f7f1aae`) | **4.715 s** to `/health` 200; one job completed |
+| Roll forward to current image (`446fb6e`) | **4.118 s** to `/health` 200; one job completed |
+
+Sources: `results/rto_seconds.txt`, `results/rollback_seconds.txt`, `results/forward_seconds.txt`, marker and health files under `results/`.
 
 ### 5.6 Experiment 05 — Full stack
 
@@ -415,7 +450,7 @@ Prometheus scrapes `web` `/metrics` and worker `:9808`. Grafana is provisioned f
 
 ### 6.3 Backup
 
-`scripts/backup.sh` runs `pg_dump -Fc` for databases `app` and `mlflow`, copies `pdf_exports` and `mlflow_artifacts`, and writes an encrypted restic snapshot to `backup_repo/`. Architecture target RPO is the nightly backup interval (24 hours). A completed measured restore RTO is not yet filed under Experiment 04 results, so RTO remains Estimated in the locked architecture text until that measurement is committed.
+`scripts/backup.sh` runs `pg_dump -Fc` for databases `app` and `mlflow`, copies `pdf_exports` and `mlflow_artifacts`, and writes an encrypted restic snapshot to `backup_repo/`. Measured on the prototype (Experiment 04): **RPO 24 hours** (nightly schedule) and **RTO 6.981 s** for stop → restore DB/volumes → `/health` 200. Image rollback took 4.715 s and roll-forward 4.118 s to healthy, each with one completed generation job.
 
 ### 6.4 Evaluation deployment
 
@@ -453,10 +488,10 @@ Honest limitations from the repository:
 6. **Held-out champion quality.** 20% case-level / 36.7% generation-level is below the quality gates.
 7. **Arabic not supported.** English only; bilingual drafting is out of scope.
 8. **Production target not built.** Ubuntu + NVIDIA remains a description.
-9. **Experiment 03/04 incomplete in results.** Five-user load data exists; full 10-user, queue_full, and measured restore/rollback RTO are not finished in the experiment result folders.
+9. **Prototype-only restore timing.** Experiment 04 RTO/rollback times are one Mac prototype run; the production Ubuntu + NVIDIA path is not measured.
 10. **Scorer gaps.** Automatic scorer does not apply V7 prohibited phrases; “match” can be labelled supported.
 
-**Future work (no freeze violation):** improve checklist matching and V5 note-copying; strengthen injection detection; extend scorer with V7; finish Experiment 03/04 measurements; run the expert baseline comparison; then revisit `AI_DRAFTING_ENABLED` under ADR-11.
+**Future work (no freeze violation):** improve checklist matching and V5 note-copying; strengthen injection detection; extend scorer with V7; run the expert baseline comparison; then revisit `AI_DRAFTING_ENABLED` under ADR-11.
 
 **Operating conclusion.** Until those fixes and the baseline comparison are done, **template-only should be the default** (feature flag off for normal use). That follows ADR-11: if AI does not show benefit without lower quality, the system runs template-only. Held-out evidence currently shows template-only at 100% case/generation pass versus 20%/36.7% for the frozen champion, with one uncaught injection on H10.
 
@@ -483,7 +518,7 @@ What “default template-only” means in practice:
 
 No team split applies. Responsibility for design choices, implementation, measured results, and honest limitations rests with the individual author.
 
-Concrete individual work packages reflected in the repository include: writing and locking the architecture; implementing the modular monolith and worker pipeline; authoring fingerprint templates and prompts; building the fictional evaluation dataset; running Experiments 01, 02, and 05 to completion; running development and held-out evaluator comparisons; recording deviations; producing the evidence file; and writing the implementation documentation set (code map, matrix, AI declaration, test summary, and this report). Experiment 03 and 04 scripts are present; their full measured result packs were not complete at the time of writing and are stated as such rather than invented.
+Concrete individual work packages reflected in the repository include: writing and locking the architecture; implementing the modular monolith and worker pipeline; authoring fingerprint templates and prompts; building the fictional evaluation dataset; running Experiments 01–06 to completion (including measured load, queue_full, restore RTO, and rollback); running development and held-out evaluator comparisons; recording deviations; producing the evidence file; and writing the implementation documentation set (code map, matrix, AI declaration, test summary, and this report).
 
 ---
 

@@ -1,0 +1,64 @@
+ Container forensic-report-ai-worker-1 Stopping 
+ Container forensic-report-ai-worker-1 Stopped 
+/srv/.venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Registered generation_queue_length collector
+17 objects imported automatically (use -v 2 for details).
+
+cleared 0
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-db_init-1 Starting 
+ Container forensic-report-ai-db_init-1 Started 
+ Container forensic-report-ai-db_init-1 Waiting 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-db_init-1 Exited 
+ Container forensic-report-ai-migrate-1 Starting 
+ Container forensic-report-ai-migrate-1 Started 
+ Container forensic-report-ai-redis-1 Waiting 
+ Container forensic-report-ai-migrate-1 Waiting 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-redis-1 Healthy 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-migrate-1 Exited 
+ Container forensic-report-ai-worker-1 Starting 
+ Container forensic-report-ai-worker-1 Started 
+stop worker
+clear queued
+login 11 users (spaced for rate limit)
+  logged in expert_lt_01 (1/11)
+  logged in expert_lt_02 (2/11)
+  logged in expert_lt_03 (3/11)
+  logged in expert_lt_04 (4/11)
+  waiting 65s for login rate-limit window
+  logged in expert_lt_05 (5/11)
+  logged in expert_lt_06 (6/11)
+  logged in expert_lt_07 (7/11)
+  logged in expert_lt_08 (8/11)
+  waiting 65s for login rate-limit window
+  logged in expert_lt_09 (9/11)
+  logged in expert_lt_10 (10/11)
+  logged in expert_lt_01 (11/11)
+  accepted expert_lt_01 http=202
+  accepted expert_lt_02 http=202
+  accepted expert_lt_03 http=202
+  accepted expert_lt_04 http=202
+  accepted expert_lt_05 http=202
+  accepted expert_lt_06 http=202
+  accepted expert_lt_07 http=202
+  accepted expert_lt_08 http=202
+  accepted expert_lt_09 http=202
+  accepted expert_lt_10 http=202
+eleventh {"username": "expert_lt_01", "post_http": 503, "post_s": 0.0144, "error_code": "queue_full", "retry_after": "30", "message": "queue full, retry later"}
+{
+  "accepted_http_codes": [
+    202
+  ],
+  "accepted_count": 10,
+  "eleventh_http": 503,
+  "eleventh_error_code": "queue_full",
+  "eleventh_retry_after": "30",
+  "eleventh_post_s": 0.0144
+}
+start worker

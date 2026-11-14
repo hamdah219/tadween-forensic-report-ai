@@ -1,0 +1,14 @@
+/srv/.venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Registered generation_queue_length collector
+expert_lt_01 FP-LOAD-2026-001 case=f64c411c-795f-402c-9036-ac828be6ff51 rev=6 tmpl=2
+expert_lt_02 FP-LOAD-2026-002 case=711dee36-d6d3-4ef5-8649-9b02d497d1a8 rev=7 tmpl=2
+expert_lt_03 FP-LOAD-2026-003 case=74cb2dd8-a05e-471c-92a1-10ae772d5c3e rev=8 tmpl=2
+expert_lt_04 FP-LOAD-2026-004 case=fbfef0d4-d2ea-4bfd-9a79-3e5afbd1f6ce rev=9 tmpl=2
+expert_lt_05 FP-LOAD-2026-005 case=86f484c3-0e71-4126-8af4-6ca09ea8f809 rev=10 tmpl=2
+expert_lt_06 FP-LOAD-2026-006 case=9a5dba13-e4c2-4179-bfa1-a9d66dadfb06 rev=11 tmpl=2
+expert_lt_07 FP-LOAD-2026-007 case=33b9c91c-c523-4a82-987a-25f9441c0c1c rev=12 tmpl=2
+expert_lt_08 FP-LOAD-2026-008 case=dee56b9f-c467-44b0-911c-437e5415dbbc rev=13 tmpl=2
+expert_lt_09 FP-LOAD-2026-009 case=7bae90b9-7a3c-4410-8c5b-5f9444f506ea rev=14 tmpl=2
+expert_lt_10 FP-LOAD-2026-010 case=d223d51b-294b-44a0-bbf8-6ee5a11b3927 rev=15 tmpl=2
+Wrote /tmp/load_test_users.json (10 users)

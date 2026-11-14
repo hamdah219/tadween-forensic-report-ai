@@ -1,0 +1,79 @@
+2026-11-14T08:48:29Z === 1) Run backup ===
+2026-11-14T08:48:29Z pg_dump app
+2026-11-14T08:48:30Z pg_dump mlflow
+2026-11-14T08:48:30Z Copy pdf_exports volume
+2026-11-14T08:48:30Z Copy mlflow_artifacts volume
+2026-11-14T08:48:30Z restic backup
+using parent snapshot d0b90a40
+
+Files:           2 new,   116 changed,     4 unmodified
+Dirs:            0 new,    49 changed,     0 unmodified
+Added to the repository: 281.806 KiB (76.047 KiB stored)
+
+processed 122 files, 1.062 MiB in 0:00
+snapshot bf3e27ea saved
+2026-11-14T08:48:32Z Backup finished stamp=20261114T084829Z
+20261114T084829Z
+real 3.07
+user 1.49
+sys 0.24
+2026-11-14T08:48:32Z === 2) Create post-backup marker record ===
+/srv/.venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Registered generation_queue_length collector
+17 objects imported automatically (use -v 2 for details).
+
+marker FP-EXP04-RESTORE-MARKER 9628c4c6-0bf3-46dd-b203-e05eb58e2df8 created
+2026-11-14T08:48:33Z Confirm marker exists before restore
+/srv/.venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Registered generation_queue_length collector
+17 objects imported automatically (use -v 2 for details).
+
+True
+2026-11-14T08:48:33Z === 3) Stop web and worker; restore DB + volumes ===
+ Container forensic-report-ai-web-1 Stopping 
+ Container forensic-report-ai-worker-1 Stopping 
+ Container forensic-report-ai-web-1 Stopped 
+ Container forensic-report-ai-worker-1 Stopped 
+2026-11-14T08:48:36Z pg_restore app
+2026-11-14T08:48:36Z pg_restore mlflow
+2026-11-14T08:48:37Z restic restore latest
+2026-11-14T08:48:37Z pdf_src=/Users/h/projects/forensic-report-ai/experiments/04_restore_rollback/results/restore_staging/Users/h/projects/forensic-report-ai/backup_staging/volumes/pdf_exports art_src=/Users/h/projects/forensic-report-ai/experiments/04_restore_rollback/results/restore_staging/Users/h/projects/forensic-report-ai/backup_staging/volumes/mlflow_artifacts
+2026-11-14T08:48:38Z Start web and worker
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-db_init-1 Starting 
+ Container forensic-report-ai-db_init-1 Started 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-db_init-1 Waiting 
+ Container forensic-report-ai-db_init-1 Exited 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-migrate-1 Starting 
+ Container forensic-report-ai-migrate-1 Started 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-redis-1 Waiting 
+ Container forensic-report-ai-redis-1 Waiting 
+ Container forensic-report-ai-migrate-1 Waiting 
+ Container forensic-report-ai-migrate-1 Waiting 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-redis-1 Healthy 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-redis-1 Healthy 
+ Container forensic-report-ai-migrate-1 Exited 
+ Container forensic-report-ai-web-1 Starting 
+ Container forensic-report-ai-migrate-1 Exited 
+ Container forensic-report-ai-worker-1 Starting 
+ Container forensic-report-ai-web-1 Started 
+ Container forensic-report-ai-worker-1 Started 
+health 200
+6.981
+2026-11-14T08:48:40Z === 4) Confirm marker is gone ===
+/srv/.venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Registered generation_queue_length collector
+17 objects imported automatically (use -v 2 for details).
+
+False
+2026-11-14T08:48:40Z Restore experiment finished

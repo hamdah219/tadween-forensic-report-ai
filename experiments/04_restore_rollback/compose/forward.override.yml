@@ -1,0 +1,7 @@
+services:
+  web:
+    image: forensic-report-ai-web:exp04-current
+    pull_policy: never
+  worker:
+    image: forensic-report-ai-worker:exp04-current
+    pull_policy: never

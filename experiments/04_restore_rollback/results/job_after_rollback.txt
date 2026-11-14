@@ -1,0 +1,11 @@
+{
+  "label": "rollback",
+  "post_http": 202,
+  "post_s": 0.0719,
+  "job_id": "75a1a6c0-d3f7-4e1e-bf29-bb181f0f70f0",
+  "error": null,
+  "final_status": "completed",
+  "error_code": null,
+  "queue_wait_s": 1.0465,
+  "total_s": 6.2916
+}

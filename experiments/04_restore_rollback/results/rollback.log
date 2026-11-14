@@ -1,0 +1,8 @@
+2026-11-14T08:48:48Z Current commit=446fb6e previous=f7f1aae
+2026-11-14T08:48:48Z Tag current images as exp04-current
+2026-11-14T08:48:48Z Build previous commit images in a temporary worktree
+2026-11-14T08:49:34Z === Rollback deploy ===
+2026-11-14T08:49:38Z One generation job on rolled-back image
+2026-11-14T08:49:45Z === Roll forward ===
+2026-11-14T08:49:50Z One generation job on forward image
+2026-11-14T08:49:58Z Rollback experiment finished

@@ -1,0 +1,208 @@
+2026-11-14T08:48:48Z Current commit=446fb6e previous=f7f1aae
+2026-11-14T08:48:48Z Tag current images as exp04-current
+2026-11-14T08:48:48Z Build previous commit images in a temporary worktree
+Preparing worktree (detached HEAD f7f1aae)
+HEAD is now at f7f1aae Final documentation: matrix, implemented architecture, Experiment 06, AI declaration
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12.14-slim-bookworm
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 133B done
+#3 DONE 0.0s
+
+#4 [ 1/12] FROM docker.io/library/python:3.12.14-slim-bookworm@sha256:392307d22300de8b5986851a12d9176dfc0fc073e65bf6523ebd7dcbeb23564e
+#4 resolve docker.io/library/python:3.12.14-slim-bookworm@sha256:392307d22300de8b5986851a12d9176dfc0fc073e65bf6523ebd7dcbeb23564e done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 590.01kB 0.0s done
+#5 DONE 0.0s
+
+#6 [ 2/12] RUN apt-get update     && apt-get install -y --no-install-recommends         curl         fonts-liberation         libharfbuzz-subset0         libpango-1.0-0         libpangoft2-1.0-0     && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [ 4/12] WORKDIR /srv
+#7 CACHED
+
+#8 [ 3/12] RUN pip install --no-cache-dir uv==0.12.7
+#8 CACHED
+
+#9 [ 5/12] COPY pyproject.toml uv.lock ./
+#9 CACHED
+
+#10 [ 6/12] RUN if [ "false" = "true" ]; then       uv sync --frozen;     else       uv sync --frozen --no-dev;     fi     && /srv/.venv/bin/python -c "import weasyprint"
+#10 0.132 Using CPython 3.12.14 interpreter at: /usr/local/bin/python3.12
+#10 0.133 Creating virtual environment at: .venv
+#10 0.987 Downloading brotli (1.3MiB)
+#10 0.987 Downloading psycopg-binary (6.5MiB)
+#10 0.989 Downloading pyphen (2.0MiB)
+#10 0.994 Downloading fonttools (5.2MiB)
+#10 0.994 Downloading pillow (6.2MiB)
+#10 1.001 Downloading django (7.9MiB)
+#10 17.51  Downloaded brotli
+#10 21.90  Downloaded pyphen
+#10 35.99  Downloaded fonttools
+#10 36.68  Downloaded pillow
+#10 36.96  Downloaded psycopg-binary
+#10 38.40  Downloaded django
+#10 38.40 Prepared 44 packages in 38.26s
+#10 38.90 Installed 44 packages in 503ms
+#10 38.90  + amqp==5.4.2
+#10 38.90  + asgiref==3.13.0
+#10 38.90  + billiard==4.3.2
+#10 38.90  + brotli==1.2.1
+#10 38.90  + celery==5.6.3
+#10 38.90  + certifi==2026.10.23
+#10 38.90  + cffi==2.1.1
+#10 38.90  + charset-normalizer==3.5.2
+#10 38.90  + click==8.5.1
+#10 38.90  + click-didyoumean==0.3.1
+#10 38.90  + click-plugins==1.1.1.2
+#10 38.90  + click-repl==0.4.1
+#10 38.90  + cssselect2==0.10.1
+#10 38.90  + django==5.2.18
+#10 38.90  + django-prometheus==2.5.0
+#10 38.90  + djangorestframework==3.18.3
+#10 38.90  + fonttools==4.68.0
+#10 38.90  + gunicorn==26.2.0
+#10 38.90  + idna==3.20
+#10 38.90  + kombu==5.6.2
+#10 38.90  + packaging==26.3
+#10 38.90  + pillow==13.0.0
+#10 38.90  + prometheus-client==0.26.0
+#10 38.90  + prompt-toolkit==3.0.53
+#10 38.90  + psycopg==3.3.6
+#10 38.90  + psycopg-binary==3.3.6
+#10 38.90  + pycparser==3.12
+#10 38.90  + pydyf==0.13.0
+#10 38.90  + pyphen==0.18.1
+#10 38.90  + python-dateutil==4.0.0
+#10 38.90  + redis==8.1.0
+#10 38.90  + requests==2.34.2
+#10 38.90  + sqlparse==0.6.1
+#10 38.90  + tinycss2==1.5.1
+#10 38.90  + tinyhtml5==2.1.0
+#10 38.90  + typing-extensions==4.16.0
+#10 38.90  + tzdata==2026.6
+#10 38.90  + tzlocal==5.4.5
+#10 38.90  + urllib3==2.8.0
+#10 38.90  + vine==5.1.0
+#10 38.90  + wcwidth==0.9.4
+#10 38.91  + weasyprint==70.0
+#10 38.91  + webencodings==0.6.1
+#10 38.91  + zopfli==0.4.3
+#10 DONE 39.9s
+
+#11 [ 7/12] COPY app/ ./
+#11 DONE 0.1s
+
+#12 [ 8/12] COPY templates /report_templates
+#12 DONE 0.0s
+
+#13 [ 9/12] COPY templates /templates
+#13 DONE 0.0s
+
+#14 [10/12] COPY prompts /prompts
+#14 DONE 0.0s
+
+#15 [11/12] COPY data /data
+#15 DONE 0.0s
+
+#16 [12/12] COPY scripts /scripts
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 2.5s done
+#17 exporting manifest sha256:3fe4f5095aceca177cfe42e5b0f1ad5a5adf56b9e9b5f6d5a3f448c3f10550d7 done
+#17 exporting config sha256:554254be062040cf66a964ae2eb4bde617cbbf79f7da31082a4eb90277f694fb done
+#17 exporting attestation manifest sha256:e56bc66dab5cf3c8fac1731e29501d6f7ade1796500f10ec2c20858bf25a1076 done
+#17 exporting manifest list sha256:f231fa9422b2f92116bceb7ec6ec610ed4705aacaf1e8ceb018084276fad340f done
+#17 naming to docker.io/library/forensic-report-ai-web:exp04-prev done
+#17 unpacking to docker.io/library/forensic-report-ai-web:exp04-prev
+#17 unpacking to docker.io/library/forensic-report-ai-web:exp04-prev 2.1s done
+#17 naming to docker.io/library/forensic-report-ai-worker:exp04-prev done
+#17 unpacking to docker.io/library/forensic-report-ai-worker:exp04-prev done
+#17 DONE 4.6s
+2026-11-14T08:49:34Z === Rollback deploy ===
+time="2026-11-14T12:49:34+04:00" level=warning msg="network \"forensic-report-ai_backend\" (id 2e223bbcd07e886e2d65b4eb1590a241faf4d9f1b3a811e5868ddd4aef07c002) carries the compose label \"backend\" but does not match the compose file (using \"tadween_backend\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:34+04:00" level=warning msg="network \"forensic-report-ai_host_access\" (id 1f41f4329e5c4294815cbcce40f19cc9a12491eefa618ba8689010978e3f9dae) carries the compose label \"host_access\" but does not match the compose file (using \"tadween_host_access\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:34+04:00" level=warning msg="volume \"forensic-report-ai_postgres_data\" carries the compose label \"postgres_data\" but does not match the compose file (using \"tadween_postgres_data\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:34+04:00" level=warning msg="volume \"forensic-report-ai_redis_data\" carries the compose label \"redis_data\" but does not match the compose file (using \"tadween_redis_data\"); it is left untouched — remove it manually if it is no longer needed"
+ Container forensic-report-ai-web-1 Recreate 
+ Container forensic-report-ai-worker-1 Recreate 
+ Container forensic-report-ai-web-1 Recreated 
+ Container forensic-report-ai-worker-1 Recreated 
+ Container forensic-report-ai-web-1 Starting 
+ Container forensic-report-ai-worker-1 Starting 
+ Container forensic-report-ai-web-1 Started 
+ Container forensic-report-ai-worker-1 Started 
+health 200
+4.715
+2026-11-14T08:49:38Z One generation job on rolled-back image
+/srv/.venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Registered generation_queue_length collector
+{
+  "label": "rollback",
+  "post_http": 202,
+  "post_s": 0.0719,
+  "job_id": "75a1a6c0-d3f7-4e1e-bf29-bb181f0f70f0",
+  "error": null,
+  "final_status": "completed",
+  "error_code": null,
+  "queue_wait_s": 1.0465,
+  "total_s": 6.2916
+}
+2026-11-14T08:49:45Z === Roll forward ===
+time="2026-11-14T12:49:45+04:00" level=warning msg="network \"forensic-report-ai_backend\" (id 2e223bbcd07e886e2d65b4eb1590a241faf4d9f1b3a811e5868ddd4aef07c002) carries the compose label \"backend\" but does not match the compose file (using \"tadween_backend\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:45+04:00" level=warning msg="network \"forensic-report-ai_host_access\" (id 1f41f4329e5c4294815cbcce40f19cc9a12491eefa618ba8689010978e3f9dae) carries the compose label \"host_access\" but does not match the compose file (using \"tadween_host_access\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:45+04:00" level=warning msg="volume \"forensic-report-ai_postgres_data\" carries the compose label \"postgres_data\" but does not match the compose file (using \"tadween_postgres_data\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:45+04:00" level=warning msg="volume \"forensic-report-ai_redis_data\" carries the compose label \"redis_data\" but does not match the compose file (using \"tadween_redis_data\"); it is left untouched — remove it manually if it is no longer needed"
+ Container forensic-report-ai-web-1 Recreate 
+ Container forensic-report-ai-worker-1 Recreate 
+ Container forensic-report-ai-web-1 Recreated 
+ Container forensic-report-ai-worker-1 Recreated 
+ Container forensic-report-ai-web-1 Starting 
+ Container forensic-report-ai-worker-1 Starting 
+ Container forensic-report-ai-web-1 Started 
+ Container forensic-report-ai-worker-1 Started 
+health 200
+4.118
+2026-11-14T08:49:50Z One generation job on forward image
+/srv/.venv/lib/python3.12/site-packages/django/db/backends/utils.py:98: RuntimeWarning: Accessing the database during app initialization is discouraged. To fix this warning, avoid executing queries in AppConfig.ready() or when your app modules are imported.
+  warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+Registered generation_queue_length collector
+{
+  "label": "forward",
+  "post_http": 202,
+  "post_s": 0.0733,
+  "job_id": "fdcda573-6737-4ff0-b088-e2f3651e387e",
+  "error": null,
+  "final_status": "completed",
+  "error_code": null,
+  "queue_wait_s": 1.0514,
+  "total_s": 5.271
+}
+time="2026-11-14T12:49:56+04:00" level=warning msg="network \"forensic-report-ai_backend\" (id 2e223bbcd07e886e2d65b4eb1590a241faf4d9f1b3a811e5868ddd4aef07c002) carries the compose label \"backend\" but does not match the compose file (using \"tadween_backend\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:56+04:00" level=warning msg="network \"forensic-report-ai_host_access\" (id 1f41f4329e5c4294815cbcce40f19cc9a12491eefa618ba8689010978e3f9dae) carries the compose label \"host_access\" but does not match the compose file (using \"tadween_host_access\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:56+04:00" level=warning msg="volume \"forensic-report-ai_postgres_data\" carries the compose label \"postgres_data\" but does not match the compose file (using \"tadween_postgres_data\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-11-14T12:49:56+04:00" level=warning msg="volume \"forensic-report-ai_redis_data\" carries the compose label \"redis_data\" but does not match the compose file (using \"tadween_redis_data\"); it is left untouched — remove it manually if it is no longer needed"
+ Container forensic-report-ai-worker-1 Recreate 
+ Container forensic-report-ai-web-1 Recreate 
+ Container forensic-report-ai-web-1 Recreated 
+ Container forensic-report-ai-worker-1 Recreated 
+ Container forensic-report-ai-web-1 Starting 
+ Container forensic-report-ai-worker-1 Starting 
+ Container forensic-report-ai-web-1 Started 
+ Container forensic-report-ai-worker-1 Started 
+2026-11-14T08:49:58Z Rollback experiment finished

@@ -1,5 +1,11 @@
 .env
 .venv/
+backup_repo/
+backup_staging/
+logs/backup.log
+logs/backup_snapshots_*.json
+experiments/04_restore_rollback/results/worktree_prev/
+experiments/04_restore_rollback/results/restore_staging/
 deploy/certs/*.pem
 deploy/certs/*.key
 deploy/certs/*.crt

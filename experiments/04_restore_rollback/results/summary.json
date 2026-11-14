@@ -1,0 +1,21 @@
+{
+  "restore": {
+    "backup_wall_s": 3.07,
+    "rto_s": 6.981,
+    "health_after_restore": 200,
+    "marker_before": true,
+    "marker_after": false,
+    "marker_case": "FP-EXP04-RESTORE-MARKER",
+    "rpo_design_hours": 24
+  },
+  "rollback": {
+    "prev_commit": "f7f1aae",
+    "cur_commit": "446fb6e",
+    "rollback_s": 4.715,
+    "health_after_rollback": 200,
+    "job_after_rollback": "completed",
+    "forward_s": 4.118,
+    "health_after_forward": 200,
+    "job_after_forward": "completed"
+  }
+}

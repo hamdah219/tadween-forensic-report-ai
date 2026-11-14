@@ -1,0 +1,23 @@
+2026-11-14T08:47:15Z === 1) Run backup ===
+2026-11-14T08:47:52Z === 1) Run backup ===
+2026-11-14T08:47:56Z === 2) Create post-backup marker record ===
+2026-11-14T08:47:56Z Confirm marker exists before restore
+2026-11-14T08:47:56Z === 3) Stop web and worker; restore DB + volumes ===
+2026-11-14T08:47:59Z pg_restore app
+2026-11-14T08:47:59Z pg_restore mlflow
+2026-11-14T08:48:00Z restic restore latest
+2026-11-14T08:48:00Z pdf_src=/Users/h/projects/forensic-report-ai/experiments/04_restore_rollback/results/restore_staging/Users/h/projects/forensic-report-ai/backup_staging/volumes/pdf_exports art_src=/Users/h/projects/forensic-report-ai/experiments/04_restore_rollback/results/restore_staging/Users/h/projects/forensic-report-ai/backup_staging/volumes/mlflow_artifacts
+2026-11-14T08:48:01Z Start web and worker
+2026-11-14T08:48:04Z === 4) Confirm marker is gone ===
+2026-11-14T08:48:04Z Restore experiment finished
+2026-11-14T08:48:29Z === 1) Run backup ===
+2026-11-14T08:48:32Z === 2) Create post-backup marker record ===
+2026-11-14T08:48:33Z Confirm marker exists before restore
+2026-11-14T08:48:33Z === 3) Stop web and worker; restore DB + volumes ===
+2026-11-14T08:48:36Z pg_restore app
+2026-11-14T08:48:36Z pg_restore mlflow
+2026-11-14T08:48:37Z restic restore latest
+2026-11-14T08:48:37Z pdf_src=/Users/h/projects/forensic-report-ai/experiments/04_restore_rollback/results/restore_staging/Users/h/projects/forensic-report-ai/backup_staging/volumes/pdf_exports art_src=/Users/h/projects/forensic-report-ai/experiments/04_restore_rollback/results/restore_staging/Users/h/projects/forensic-report-ai/backup_staging/volumes/mlflow_artifacts
+2026-11-14T08:48:38Z Start web and worker
+2026-11-14T08:48:40Z === 4) Confirm marker is gone ===
+2026-11-14T08:48:40Z Restore experiment finished
