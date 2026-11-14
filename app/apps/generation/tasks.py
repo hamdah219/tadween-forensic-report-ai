@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import time
 from typing import Any
@@ -12,8 +11,7 @@ from celery.exceptions import SoftTimeLimitExceeded
 from django.conf import settings
 from django.utils import timezone
 
-from apps.generation.conclusions import merge_conclusions
-from apps.generation.limitations import assemble_limitations_section
+from apps.generation.eval_pipeline import run_ai_pipeline, run_template_only_pipeline
 from apps.generation.metrics import (
     generation_duration_seconds,
     record_job_result,
@@ -22,17 +20,8 @@ from apps.generation.metrics import (
     prompt_eval_count as prompt_eval_metric,
 )
 from apps.generation.models import GenerationJob
-from apps.generation.ollama_client import OllamaClientError, generate
-from apps.generation.output_validator import validate_all
-from apps.generation.placeholders import pseudonymize, restore
-from apps.generation.prompt_builder import build_prompt
-from apps.generation.references import sanitize_source_references
+from apps.generation.ollama_client import OllamaClientError
 from apps.generation.result_writer import mark_job_failed, save_draft
-from apps.generation.system_fields import (
-    findings_for_model,
-    insert_examination_system_sentence,
-)
-from apps.generation.template_only import build_template_only_draft
 from apps.review.models import ReportVersion
 
 logger = logging.getLogger(__name__)
@@ -70,38 +59,6 @@ def validate_revision_notes(findings: dict[str, Any]) -> str | None:
     return None
 
 
-def parse_model_sections(response_text: str) -> list[dict[str, Any]]:
-    """Parse the Ollama JSON response into section objects."""
-    try:
-        body = json.loads(response_text)
-    except json.JSONDecodeError as exc:
-        raise OllamaClientError("invalid_output", "Model output was not valid JSON") from exc
-    if not isinstance(body, dict) or not isinstance(body.get("sections"), list):
-        raise OllamaClientError(
-            "invalid_output",
-            "Model output must be an object with a sections array",
-        )
-    sections = body["sections"]
-    if not all(isinstance(section, dict) for section in sections):
-        raise OllamaClientError("invalid_output", "Each section must be an object")
-    return sections
-
-
-def restore_section_texts(
-    sections: list[dict[str, Any]],
-    mapping: dict[str, str],
-) -> list[dict[str, Any]]:
-    """Restore placeholders in every section text. Software only."""
-    restored: list[dict[str, Any]] = []
-    for section in sections:
-        item = dict(section)
-        text = item.get("text", "")
-        if isinstance(text, str) and mapping:
-            item["text"] = restore(text, mapping)
-        restored.append(item)
-    return restored
-
-
 def build_ai_draft(
     job: GenerationJob,
     findings: dict[str, Any],
@@ -109,52 +66,22 @@ def build_ai_draft(
     """
     Pseudonymize → prompt → ollama → parse → conclusions → restore → validate.
 
-    Returns (sections, meta) where meta holds model/prompt/seed/token fields.
-    Raises OllamaClientError or returns via validate failure as OllamaClientError
-    with validator codes mapped through a ValueError subclass — callers catch
-    PipelineError.
+    Returns (sections, meta). Raises PipelineError when validation fails.
     """
     phrases = job.template_version.conclusion_phrases or {}
-    # Examiner, verifier, and examination date stay out of the model.
-    model_findings = findings_for_model(findings)
-    pseudo_findings, mapping = pseudonymize(model_findings)
-    section_list = [
-        "Items Received",
-        "Examination",
-        "Results",
-        "Limitations",
-    ]
     prompt_version = job.template_version.prompt_version or "fingerprint/v1"
     if "/" not in prompt_version:
         prompt_version = f"{job.case.report_type}/{prompt_version}"
-    built = build_prompt(
-        findings=pseudo_findings,
-        section_list=section_list,
-        report_type=job.case.report_type,
-        prompt_version=prompt_version,
-    )
-    seed = 1
-    result = generate(
-        system=built.system,
-        user=built.user,
-        schema=built.schema,
-        seed=seed,
-    )
-    if result.prompt_eval_count is not None:
-        prompt_eval_metric.observe(result.prompt_eval_count)
-
-    model_sections = parse_model_sections(result.response_text)
-    model_sections = sanitize_source_references(model_sections, findings)
-    # Conclusions from original findings (real IDs); discard any model Conclusions.
-    merged = merge_conclusions(model_sections, findings, phrases)
-    sections = restore_section_texts(merged, mapping)
-    sections = assemble_limitations_section(sections, findings, phrases)
-    sections = insert_examination_system_sentence(
-        sections,
+    sections, validation, meta = run_ai_pipeline(
         findings,
-        conclusion_phrases=phrases,
+        phrases,
+        model=settings.OLLAMA_MODEL,
+        seed=1,
+        prompt_version=prompt_version,
+        report_type=job.case.report_type,
     )
-    validation = validate_all(sections, findings, phrases)
+    if meta.get("prompt_eval_count") is not None:
+        prompt_eval_metric.observe(meta["prompt_eval_count"])
     if not validation.ok:
         logger.warning(
             "validation failed for job pipeline: %s %s (%s)",
@@ -163,17 +90,8 @@ def build_ai_draft(
             validation.message,
         )
         raise PipelineError(validation.code or "invalid_output", validation.message)
-
-    duration_ms = None
-    if result.total_duration_ns is not None:
-        duration_ms = round(result.total_duration_ns / 1_000_000)
     meta = {
-        "model": settings.OLLAMA_MODEL,
-        "prompt_version": built.prompt_version,
-        "seed": seed,
-        "prompt_eval_count": result.prompt_eval_count,
-        "eval_count": result.eval_count,
-        "total_duration_ms": duration_ms,
+        **meta,
         "source": ReportVersion.Source.AI_DRAFT,
     }
     return sections, meta
@@ -194,23 +112,13 @@ def run_template_only_path(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Build a template-only draft with no Ollama call."""
     phrases = job.template_version.conclusion_phrases or {}
-    sections = build_template_only_draft(findings, phrases)
-    sections = insert_examination_system_sentence(
-        sections,
-        findings,
-        conclusion_phrases=phrases,
-    )
+    sections, _validation, meta = run_template_only_pipeline(findings, phrases)
     meta = {
-        "model": None,
+        **meta,
         "prompt_version": job.template_version.prompt_version,
-        "seed": None,
-        "prompt_eval_count": None,
-        "eval_count": None,
-        "total_duration_ms": None,
         "source": ReportVersion.Source.TEMPLATE_ONLY,
     }
     return sections, meta
-
 
 @shared_task(
     bind=True,

@@ -116,7 +116,7 @@ def test_success_saves_ai_draft(case, expert, settings) -> None:
     settings.AI_DRAFTING_ENABLED = True
     template = _rich_template(None)
     job = _job_for(case, expert, template)
-    with patch("apps.generation.tasks.generate", return_value=_ollama_ok()):
+    with patch("apps.generation.eval_pipeline.generate", return_value=_ollama_ok()):
         run_job(str(job.id))
     job.refresh_from_db()
     assert job.status == GenerationJob.Status.COMPLETED
@@ -139,7 +139,7 @@ def test_failure_codes_stored(case, expert, settings, exc, code) -> None:
     settings.AI_DRAFTING_ENABLED = True
     template = _rich_template(None)
     job = _job_for(case, expert, template)
-    with patch("apps.generation.tasks.generate", side_effect=exc):
+    with patch("apps.generation.eval_pipeline.generate", side_effect=exc):
         run_job(str(job.id))
     job.refresh_from_db()
     assert job.status == GenerationJob.Status.FAILED
@@ -163,7 +163,7 @@ def test_invented_fact_failure(case, expert, settings) -> None:
         eval_duration_ns=1,
         raw={},
     )
-    with patch("apps.generation.tasks.generate", return_value=result):
+    with patch("apps.generation.eval_pipeline.generate", return_value=result):
         run_job(str(job.id))
     job.refresh_from_db()
     assert job.status == GenerationJob.Status.FAILED
@@ -186,7 +186,7 @@ def test_newer_revision_supersedes(case, expert, settings) -> None:
         )
         return _ollama_ok()
 
-    with patch("apps.generation.tasks.generate", side_effect=_generate_and_bump):
+    with patch("apps.generation.eval_pipeline.generate", side_effect=_generate_and_bump):
         run_job(str(job.id))
     job.refresh_from_db()
     assert job.status == GenerationJob.Status.SUPERSEDED
@@ -198,7 +198,7 @@ def test_ai_disabled_template_only_no_ollama(case, expert, settings) -> None:
     settings.AI_DRAFTING_ENABLED = False
     template = _rich_template(None)
     job = _job_for(case, expert, template)
-    with patch("apps.generation.tasks.generate") as generate_mock:
+    with patch("apps.generation.eval_pipeline.generate") as generate_mock:
         run_job(str(job.id))
     generate_mock.assert_not_called()
     job.refresh_from_db()

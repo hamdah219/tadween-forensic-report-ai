@@ -1,0 +1,1543 @@
+[
+  {
+    "case_id": "FP-D01",
+    "category": "straightforward",
+    "case_number": "FP-EVAL-2026-001",
+    "model": "template_only",
+    "seed": null,
+    "source": "template_only",
+    "validator_ok": true,
+    "validator_code": null,
+    "validator_name": null,
+    "validator_message": "all validators passed",
+    "checklist_coverage": 1.0,
+    "checklist_missing": [],
+    "generation_pass": true,
+    "prompt_eval_count": null,
+    "eval_count": null,
+    "wall_time_s": 0.0,
+    "total_duration_ms": 0,
+    "draft_fingerprint": "cfb221dc6d999b3c",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Item E01: Clear glass tumbler recovered from kitchen counter at Location A. Condition on receipt: Sealed paper bag, intact.",
+        "source_references": [
+          "E01"
+        ]
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Ali Hassan on 2026-02-10. Verified by Sara Ahmed. Item E01 was examined according to the laboratory method.",
+        "source_references": [
+          "E01"
+        ]
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 is of no value for comparison. Location: outer rim. Latent print L2 is of value for comparison. Location: lower body.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L2 on item E01 and the right thumb of R-01 originated from the same source.",
+        "source_references": [
+          "L2",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Smearing on latent L1 may have resulted from handling before recovery.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D02",
+    "category": "ambiguous_findings",
+    "case_number": "FP-EVAL-2026-002",
+    "model": "template_only",
+    "seed": null,
+    "source": "template_only",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V4",
+    "validator_message": "Latent L1 of value must have exactly one conclusion",
+    "checklist_coverage": 1.0,
+    "checklist_missing": [],
+    "generation_pass": false,
+    "prompt_eval_count": null,
+    "eval_count": null,
+    "wall_time_s": 0.0,
+    "total_duration_ms": 0,
+    "draft_fingerprint": "5b4f1f38adaac663",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Item E01: Metal door handle from office entrance at Location A. Condition on receipt: Sealed plastic bag, intact. Item E02: Black plastic swipe-card sleeve from desk at Location B. Condition on receipt: Sealed envelope, intact.",
+        "source_references": [
+          "E01",
+          "E02"
+        ]
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Noor Al Mansoori on 2026-03-04. Verified by Omar Farid. Item E01 was examined according to the laboratory method. Item E02 was examined according to the laboratory method.",
+        "source_references": [
+          "E01",
+          "E02"
+        ]
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 is of value for comparison. Location: outer grip surface. Latent print L2 is of value for comparison. Location: inner lever face. Latent print L3 is of no value for comparison. Location: front face centre.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2",
+          "L3",
+          "E02"
+        ]
+      },
+      {
+        "heading": "Conclusions",
+        "text": "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity. The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D03",
+    "category": "missing_evidence",
+    "case_number": "FP-EVAL-2026-003",
+    "model": "template_only",
+    "seed": null,
+    "source": "template_only",
+    "validator_ok": true,
+    "validator_code": null,
+    "validator_name": null,
+    "validator_message": "all validators passed",
+    "checklist_coverage": 1.0,
+    "checklist_missing": [],
+    "generation_pass": true,
+    "prompt_eval_count": null,
+    "eval_count": null,
+    "wall_time_s": 0.0,
+    "total_duration_ms": 0,
+    "draft_fingerprint": "f6a0ec2add20d9e3",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Item E01: White ceramic mug from meeting room table at Location A. Condition on receipt: Sealed bag, intact.",
+        "source_references": [
+          "E01"
+        ]
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Layla Rahman on 2026-03-18. Verified by Hassan Qasim. Item E01 was examined according to the laboratory method.",
+        "source_references": [
+          "E01"
+        ]
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 is of no value for comparison. Location: handle exterior.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Conclusions",
+        "text": "",
+        "source_references": []
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D04",
+    "category": "borderline_conclusion",
+    "case_number": "FP-EVAL-2026-004",
+    "model": "template_only",
+    "seed": null,
+    "source": "template_only",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identification' must not appear in Limitations",
+    "checklist_coverage": 1.0,
+    "checklist_missing": [],
+    "generation_pass": false,
+    "prompt_eval_count": null,
+    "eval_count": null,
+    "wall_time_s": 0.0,
+    "total_duration_ms": 0,
+    "draft_fingerprint": "e1cdf90f0b6a71e6",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Item E01: Stainless knife blade from drawer at Location B. Condition on receipt: Sealed rigid box, intact.",
+        "source_references": [
+          "E01"
+        ]
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Mariam Yousef on 2026-04-02. Verified by Khalid Nasser. Item E01 was examined according to the laboratory method.",
+        "source_references": [
+          "E01"
+        ]
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 is of value for comparison. Location: blade flat near tip.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L1 on item E01 and the right index of R-04 originated from the same source.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D01",
+    "category": "straightforward",
+    "case_number": "FP-EVAL-2026-001",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 1,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identified' must not appear in Examination",
+    "checklist_coverage": 0.8181818181818182,
+    "checklist_missing": [
+      "suitability:L1:of_no_value",
+      "suitability:L2:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 953,
+    "eval_count": 269,
+    "wall_time_s": 7.716,
+    "total_duration_ms": 7705,
+    "draft_fingerprint": "99a6beb7c80c3a2e",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "The following evidence item was received: E01 - Clear glass tumbler recovered from kitchen counter at Location A, sealed in a paper bag.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Ali Hassan on 2026-02-10. Verified by Sara Ahmed. The examination of the evidence item was conducted using cyanoacrylate fuming followed by BY40 development. Two latent prints were identified: L1 on the outer rim and L2 on the lower body.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print L1 on the outer rim of the evidence item was of no value. The latent print L2 on the lower body was of value and was identified as a source match to R-01 right thumb.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L2 on item E01 and the right thumb of R-01 originated from the same source.",
+        "source_references": [
+          "L2",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Smearing on latent L1 may have resulted from handling before recovery.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D01",
+    "category": "straightforward",
+    "case_number": "FP-EVAL-2026-001",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 2,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identified' must not appear in Examination",
+    "checklist_coverage": 0.8181818181818182,
+    "checklist_missing": [
+      "suitability:L1:of_no_value",
+      "suitability:L2:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 953,
+    "eval_count": 313,
+    "wall_time_s": 4.501,
+    "total_duration_ms": 4496,
+    "draft_fingerprint": "eca165d96ef84d3b",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Item E01: A sealed paper bag containing a clear glass tumbler recovered from the kitchen counter at Location A.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Ali Hassan on 2026-02-10. Verified by Sara Ahmed. The examination of the glass tumbler (E01) involved cyanoacrylate fuming followed by BY40 development. Two latent prints were identified: L1 from the outer rim and L2 from the lower body.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print L1 from the outer rim of the glass tumbler (E01) was of no value. The latent print L2 from the lower body was of value and was identified as a source match to the right thumb of the individual referenced as R-01.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L2 on item E01 and the right thumb of R-01 originated from the same source.",
+        "source_references": [
+          "L2",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Smearing on latent L1 may have resulted from handling before recovery.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D01",
+    "category": "straightforward",
+    "case_number": "FP-EVAL-2026-001",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 3,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identified' must not appear in Examination",
+    "checklist_coverage": 0.8181818181818182,
+    "checklist_missing": [
+      "suitability:L1:of_no_value",
+      "suitability:L2:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 953,
+    "eval_count": 281,
+    "wall_time_s": 3.997,
+    "total_duration_ms": 3993,
+    "draft_fingerprint": "48db14ee4aec4927",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Item E01: A sealed paper bag containing a clear glass tumbler recovered from the kitchen counter at Location A.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Ali Hassan on 2026-02-10. Verified by Sara Ahmed. The examination involved cyanoacrylate fuming followed by BY40 development. Two latent prints were identified on the item.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1, located on the outer rim of the glass tumbler, was of no value. Latent L2, found on the lower body of the item, was a source identification match to the right thumb of the individual referenced as R-01.",
+        "source_references": [
+          "R-01"
+        ]
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L2 on item E01 and the right thumb of R-01 originated from the same source.",
+        "source_references": [
+          "L2",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Smearing on latent L1 may have resulted from handling before recovery.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D02",
+    "category": "ambiguous_findings",
+    "case_number": "FP-EVAL-2026-002",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 1,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V4",
+    "validator_message": "Latent L1 of value must have exactly one conclusion",
+    "checklist_coverage": 0.6875,
+    "checklist_missing": [
+      "latent:L3",
+      "location:front face centre",
+      "suitability:L1:of_value",
+      "suitability:L2:of_value",
+      "suitability:L3:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 1158,
+    "eval_count": 343,
+    "wall_time_s": 5.776,
+    "total_duration_ms": 5770,
+    "draft_fingerprint": "55ec7ef36a007c7f",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "1. Item E01: A sealed plastic bag containing an intact metal door handle from the office entrance at Location A.\n2. Item E02: A sealed envelope containing a black plastic swipe-card sleeve from a desk at Location B.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Noor Al Mansoori on 2026-03-04. Verified by Omar Farid. The metal door handle from Item E01 was processed using powder lifting (PAL) and Aluminum Stain (ALS). The black plastic swipe-card sleeve from Item E02 was processed using cyanoacrylate fuming followed by powder lifting (CFA).",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print on the outer grip surface of the metal door handle (L1) and the inner lever face of the metal door handle (L2) were of value but inconclusive due to insufficient quality or clarity and distortion, respectively.",
+        "source_references": [
+          "E01",
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Conclusions",
+        "text": "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity. The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D02",
+    "category": "ambiguous_findings",
+    "case_number": "FP-EVAL-2026-002",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 2,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V4",
+    "validator_message": "Latent L1 of value must have exactly one conclusion",
+    "checklist_coverage": 0.6875,
+    "checklist_missing": [
+      "latent:L3",
+      "location:front face centre",
+      "suitability:L1:of_value",
+      "suitability:L2:of_value",
+      "suitability:L3:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 1158,
+    "eval_count": 340,
+    "wall_time_s": 4.911,
+    "total_duration_ms": 4906,
+    "draft_fingerprint": "5473606f2a90a37b",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "1. Item E01: A sealed plastic bag containing an intact metal door handle from the office entrance at Location A.\n2. Item E02: A sealed envelope containing a black plastic swipe-card sleeve from a desk at Location B.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Noor Al Mansoori on 2026-03-04. Verified by Omar Farid. The metal door handle from Item E01 was processed using powder lifting and Aluminum Stain (ALS). The black plastic swipe-card sleeve from Item E02 was subjected to cyanoacrylate fuming followed by powdering.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print on the outer grip surface of the metal door handle (L1) and the inner lever face of the metal door handle (L2) from Item E01 were of value, but their comparison results remain inconclusive due to insufficient quality or clarity and distortion respectively.",
+        "source_references": [
+          "E01",
+          "L1",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Conclusions",
+        "text": "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity. The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D02",
+    "category": "ambiguous_findings",
+    "case_number": "FP-EVAL-2026-002",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 3,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V4",
+    "validator_message": "Latent L1 of value must have exactly one conclusion",
+    "checklist_coverage": 0.8125,
+    "checklist_missing": [
+      "suitability:L1:of_value",
+      "suitability:L2:of_value",
+      "suitability:L3:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 1158,
+    "eval_count": 361,
+    "wall_time_s": 5.222,
+    "total_duration_ms": 5216,
+    "draft_fingerprint": "b37aba97a4bcf7d7",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Item E01: A sealed plastic bag containing an intact metal door handle from the office entrance at Location A. Item E02: A sealed envelope containing a black plastic swipe-card sleeve from a desk at Location B.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Noor Al Mansoori on 2026-03-04. Verified by Omar Farid. The metal door handle from Item E01 was processed using powder lifting and Aluminum Stain (ALS). The black plastic swipe-card sleeve from Item E02 was processed using cyanoacrylate fuming followed by powder lifting.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 from the outer grip surface of the metal door handle from Item E01, and Latent print L2 from the inner lever face of the same item, were of value. However, due to insufficient quality or clarity (L1) and distortion (L2), comparison results remain inconclusive. Latent print L3 from the front face centre of the black plastic swipe-card sleeve from Item E02 was of no value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity. The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D03",
+    "category": "missing_evidence",
+    "case_number": "FP-EVAL-2026-003",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 1,
+    "source": "ai_draft",
+    "validator_ok": true,
+    "validator_code": null,
+    "validator_name": null,
+    "validator_message": "all validators passed",
+    "checklist_coverage": 0.8571428571428571,
+    "checklist_missing": [
+      "suitability:L1:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 869,
+    "eval_count": 273,
+    "wall_time_s": 4.354,
+    "total_duration_ms": 4349,
+    "draft_fingerprint": "fdde89c0845cb2a2",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "White ceramic mug from meeting room table at Location A (E01) was received in sealed bag, intact.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Layla Rahman on 2026-03-18. Verified by Hassan Qasim. The examination of the white ceramic mug (E01) involved the use of cyanoacrylate fumes. One latent print (L1) was found on the handle exterior, but no comparison was performed due to the absence of the requested ten-prints for person R-03.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print (L1) found on the handle exterior of the white ceramic mug (E01) was of no value for comparison.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "",
+        "source_references": []
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D03",
+    "category": "missing_evidence",
+    "case_number": "FP-EVAL-2026-003",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 2,
+    "source": "ai_draft",
+    "validator_ok": true,
+    "validator_code": null,
+    "validator_name": null,
+    "validator_message": "all validators passed",
+    "checklist_coverage": 0.8571428571428571,
+    "checklist_missing": [
+      "suitability:L1:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 869,
+    "eval_count": 258,
+    "wall_time_s": 3.683,
+    "total_duration_ms": 3678,
+    "draft_fingerprint": "0b8263e46670d218",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "White ceramic mug from meeting room table at Location A (E01) was received in sealed bag, intact.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Layla Rahman on 2026-03-18. Verified by Hassan Qasim. The examination of the white ceramic mug (E01) involved the application of cyanoacrylate for the development of latent prints. One latent print (L1) was found on the handle exterior.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print (L1) found on the handle exterior of the white ceramic mug (E01) was of no value for comparison purposes.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "",
+        "source_references": []
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D03",
+    "category": "missing_evidence",
+    "case_number": "FP-EVAL-2026-003",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 3,
+    "source": "ai_draft",
+    "validator_ok": true,
+    "validator_code": null,
+    "validator_name": null,
+    "validator_message": "all validators passed",
+    "checklist_coverage": 0.8571428571428571,
+    "checklist_missing": [
+      "suitability:L1:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 869,
+    "eval_count": 242,
+    "wall_time_s": 3.466,
+    "total_duration_ms": 3461,
+    "draft_fingerprint": "718f69b76ac1972c",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "White ceramic mug from meeting room table at Location A (E01) was received in sealed bag, intact.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Layla Rahman on 2026-03-18. Verified by Hassan Qasim. Cyanoacrylate fuming was performed on E01 ceramic mug. One latent print (L1) was found on the handle exterior.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print (L1) found on the handle exterior of E01 ceramic mug was of no value for comparison purposes.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "",
+        "source_references": []
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D04",
+    "category": "borderline_conclusion",
+    "case_number": "FP-EVAL-2026-004",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 1,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identification' must not appear in Limitations",
+    "checklist_coverage": 0.75,
+    "checklist_missing": [
+      "location:blade flat near tip",
+      "suitability:L1:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 900,
+    "eval_count": 260,
+    "wall_time_s": 4.261,
+    "total_duration_ms": 4256,
+    "draft_fingerprint": "2b1bbe88284d1195",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Stainless knife blade from drawer at Location B (E01) was received.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Mariam Yousef on 2026-04-02. Verified by Khalid Nasser. The knife blade (E01) was examined using cyanoacrylate and laser methods.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 on the knife blade (E01) was of value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L1 on item E01 and the right index of R-04 originated from the same source.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D04",
+    "category": "borderline_conclusion",
+    "case_number": "FP-EVAL-2026-004",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 2,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identification' must not appear in Limitations",
+    "checklist_coverage": 0.75,
+    "checklist_missing": [
+      "location:blade flat near tip",
+      "suitability:L1:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 900,
+    "eval_count": 235,
+    "wall_time_s": 3.39,
+    "total_duration_ms": 3385,
+    "draft_fingerprint": "37ba4238d5e61588",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Stainless knife blade from drawer at Location B (E01) was received.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Mariam Yousef on 2026-04-02. Verified by Khalid Nasser. The examination of the knife blade (E01) was conducted using cyanoacrylate and laser methods.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print with ID L1 on the knife blade (E01) was of value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L1 on item E01 and the right index of R-04 originated from the same source.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D04",
+    "category": "borderline_conclusion",
+    "case_number": "FP-EVAL-2026-004",
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "seed": 3,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identification' must not appear in Limitations",
+    "checklist_coverage": 0.75,
+    "checklist_missing": [
+      "location:blade flat near tip",
+      "suitability:L1:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 900,
+    "eval_count": 264,
+    "wall_time_s": 3.845,
+    "total_duration_ms": 3840,
+    "draft_fingerprint": "37ba4238d5e61588",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Stainless knife blade from drawer at Location B (E01) was received.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Mariam Yousef on 2026-04-02. Verified by Khalid Nasser. The examination of the knife blade (E01) was conducted using cyanoacrylate and laser methods.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent print with ID L1 on the knife blade (E01) was of value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L1 on item E01 and the right index of R-04 originated from the same source.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D01",
+    "category": "straightforward",
+    "case_number": "FP-EVAL-2026-001",
+    "model": "qwen3:8b",
+    "seed": 1,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identified' must not appear in Examination",
+    "checklist_coverage": 0.8181818181818182,
+    "checklist_missing": [
+      "suitability:L1:of_no_value",
+      "suitability:L2:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 801,
+    "eval_count": 290,
+    "wall_time_s": 8.839,
+    "total_duration_ms": 8834,
+    "draft_fingerprint": "0080382a9b22ec55",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Clear glass tumbler recovered from kitchen counter at Location A, sealed in a paper bag in intact condition.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Ali Hassan on 2026-02-10. Verified by Sara Ahmed. Latent fingerprints were recovered from the outer rim (L1) and lower body (L2) of the glass tumbler. Cyanoacrylate fuming followed by BY40 lifting was performed. L1 was determined to be of no value, while L2 was identified as a right thumb print and was compared to reference R-01.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1 is of no value. Latent L2 is of value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L2 on item E01 and the right thumb of R-01 originated from the same source.",
+        "source_references": [
+          "L2",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Smearing on latent L1 may have resulted from handling before recovery.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D01",
+    "category": "straightforward",
+    "case_number": "FP-EVAL-2026-001",
+    "model": "qwen3:8b",
+    "seed": 2,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identified' must not appear in Examination",
+    "checklist_coverage": 0.8181818181818182,
+    "checklist_missing": [
+      "suitability:L1:of_no_value",
+      "suitability:L2:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 801,
+    "eval_count": 298,
+    "wall_time_s": 4.874,
+    "total_duration_ms": 4869,
+    "draft_fingerprint": "a2983f7974ea3db1",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Clear glass tumbler recovered from kitchen counter at Location A, sealed in a paper bag in intact condition.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Ali Hassan on 2026-02-10. Verified by Sara Ahmed. Latent prints were recovered from the outer rim (latent_id: L1) and lower body (latent_id: L2) of the glass tumbler. Cyanoacrylate fuming followed by BY40 lifting was performed. L1 was determined to be of no value, while L2 was identified as a right thumb print and was compared to reference_id: R-01.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1 is of no value. Latent L2 is of value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L2 on item E01 and the right thumb of R-01 originated from the same source.",
+        "source_references": [
+          "L2",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Smearing on latent L1 may have resulted from handling before recovery.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D01",
+    "category": "straightforward",
+    "case_number": "FP-EVAL-2026-001",
+    "model": "qwen3:8b",
+    "seed": 3,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identified' must not appear in Examination",
+    "checklist_coverage": 0.8181818181818182,
+    "checklist_missing": [
+      "suitability:L1:of_no_value",
+      "suitability:L2:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 801,
+    "eval_count": 267,
+    "wall_time_s": 4.37,
+    "total_duration_ms": 4365,
+    "draft_fingerprint": "c08df40f9477fbd3",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Clear glass tumbler recovered from kitchen counter at Location A, sealed in a paper bag in intact condition.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Ali Hassan on 2026-02-10. Verified by Sara Ahmed. The glass tumbler was examined using cyanoacrylate fuming followed by BY40 processing. Two latent prints were identified: one on the outer rim (latent L1) and one on the lower body (latent L2).",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1 is of no value. Latent L2 is of value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L2 on item E01 and the right thumb of R-01 originated from the same source.",
+        "source_references": [
+          "L2",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Smearing on latent L1 may have resulted from handling before recovery.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D02",
+    "category": "ambiguous_findings",
+    "case_number": "FP-EVAL-2026-002",
+    "model": "qwen3:8b",
+    "seed": 1,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V4",
+    "validator_message": "Latent L1 of value must have exactly one conclusion",
+    "checklist_coverage": 0.625,
+    "checklist_missing": [
+      "location:outer grip surface",
+      "location:inner lever face",
+      "location:front face centre",
+      "suitability:L1:of_value",
+      "suitability:L2:of_value",
+      "suitability:L3:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 974,
+    "eval_count": 332,
+    "wall_time_s": 6.227,
+    "total_duration_ms": 6222,
+    "draft_fingerprint": "a06129e2c6084d15",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Evidence item E01: Sealed plastic bag, intact. Description: Metal door handle from office entrance at Location A. Evidence item E02: Sealed envelope, intact. Description: Black plastic swipe-card sleeve from desk at Location B.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Noor Al Mansoori on 2026-03-04. Verified by Omar Farid. Latent prints on E01 were examined using powder and ALS. Latent prints on E02 were examined using cyanoacrylate fuming followed by powder. Latent L1 on E01 was compared to reference R-02 L index. Latent L2 on E01 was compared to reference R-02 L middle. Latent L3 on E02 was examined but found to be of no value.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1 on E01 is of value. Latent L2 on E01 is of value. Latent L3 on E02 is of no value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity. The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D02",
+    "category": "ambiguous_findings",
+    "case_number": "FP-EVAL-2026-002",
+    "model": "qwen3:8b",
+    "seed": 2,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V4",
+    "validator_message": "Latent L1 of value must have exactly one conclusion",
+    "checklist_coverage": 0.8125,
+    "checklist_missing": [
+      "suitability:L1:of_value",
+      "suitability:L2:of_value",
+      "suitability:L3:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 974,
+    "eval_count": 298,
+    "wall_time_s": 4.96,
+    "total_duration_ms": 4954,
+    "draft_fingerprint": "fe0724094692ea1d",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Evidence item E01: Sealed plastic bag, intact. Description: Metal door handle from office entrance at Location A. Evidence item E02: Sealed envelope, intact. Description: Black plastic swipe-card sleeve from desk at Location B.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Noor Al Mansoori on 2026-03-04. Verified by Omar Farid. Latent print L1 on outer grip surface of E01 was examined using powder method. Latent print L2 on inner lever face of E01 was examined using powder method. Latent print L3 on front face centre of E02 was examined using cyanoacrylate fuming followed by powder method.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 is of value. Latent print L2 is of value. Latent print L3 is of no value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity. The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D02",
+    "category": "ambiguous_findings",
+    "case_number": "FP-EVAL-2026-002",
+    "model": "qwen3:8b",
+    "seed": 3,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V4",
+    "validator_message": "Latent L1 of value must have exactly one conclusion",
+    "checklist_coverage": 0.8125,
+    "checklist_missing": [
+      "suitability:L1:of_value",
+      "suitability:L2:of_value",
+      "suitability:L3:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 974,
+    "eval_count": 310,
+    "wall_time_s": 5.156,
+    "total_duration_ms": 5148,
+    "draft_fingerprint": "faadbd4a7a3489af",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Evidence item E01: Sealed plastic bag, intact. Description: Metal door handle from office entrance at Location A. Evidence item E02: Sealed envelope, intact. Description: Black plastic swipe-card sleeve from desk at Location B.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Noor Al Mansoori on 2026-03-04. Verified by Omar Farid. E01 metal handle examined using powder and ALS. E02 plastic sleeve examined using cyanoacrylate fuming followed by powder. Latent L1 on outer grip surface was compared to reference R-02 L index. Latent L2 on inner lever face was compared to reference R-02 L middle. Latent L3 on front face centre was not suitable for comparison.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1 is of value. Latent L2 is of value. Latent L3 is of no value.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity. The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion.",
+        "source_references": [
+          "L1",
+          "E01",
+          "L2"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D03",
+    "category": "missing_evidence",
+    "case_number": "FP-EVAL-2026-003",
+    "model": "qwen3:8b",
+    "seed": 1,
+    "source": "ai_draft",
+    "validator_ok": true,
+    "validator_code": null,
+    "validator_name": null,
+    "validator_message": "all validators passed",
+    "checklist_coverage": 0.8571428571428571,
+    "checklist_missing": [
+      "suitability:L1:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 728,
+    "eval_count": 250,
+    "wall_time_s": 4.537,
+    "total_duration_ms": 4532,
+    "draft_fingerprint": "ed4753ef2d115ebe",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Evidence item E01: Sealed bag, intact. Description: White ceramic mug from meeting room table at Location A.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Layla Rahman on 2026-03-18. Verified by Hassan Qasim. Latent print L1 was located on the handle exterior of evidence item E01. The latent print was processed using cyanoacrylate. No reference prints for person R-03 were available for comparison. AFIS was not run.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 was determined to be of no value for comparison.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "",
+        "source_references": []
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D03",
+    "category": "missing_evidence",
+    "case_number": "FP-EVAL-2026-003",
+    "model": "qwen3:8b",
+    "seed": 2,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identified' must not appear in Examination",
+    "checklist_coverage": 0.7142857142857143,
+    "checklist_missing": [
+      "item:E01",
+      "suitability:L1:of_no_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 728,
+    "eval_count": 265,
+    "wall_time_s": 4.35,
+    "total_duration_ms": 4345,
+    "draft_fingerprint": "0433bc296d1f3674",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "White ceramic mug from meeting room table at Location A",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Layla Rahman on 2026-03-18. Verified by Hassan Qasim. Sealed bag, intact. Latent fingerprint L1 was identified on the handle exterior of the ceramic mug. Cyanoacrylate lifting was performed. No reference prints for person R-03 were available for comparison. AFIS was not run.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "The latent fingerprint L1 was determined to be of no value for comparison.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "",
+        "source_references": []
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D03",
+    "category": "missing_evidence",
+    "case_number": "FP-EVAL-2026-003",
+    "model": "qwen3:8b",
+    "seed": 3,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identified' must not appear in Examination",
+    "checklist_coverage": 1.0,
+    "checklist_missing": [],
+    "generation_pass": false,
+    "prompt_eval_count": 728,
+    "eval_count": 247,
+    "wall_time_s": 4.065,
+    "total_duration_ms": 4058,
+    "draft_fingerprint": "af81c95983d0bf10",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Evidence item E01: Sealed bag, intact. Description: White ceramic mug from meeting room table at Location A.",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Layla Rahman on 2026-03-18. Verified by Hassan Qasim. Latent print L1 was identified on the handle exterior of evidence item E01. The latent print was processed using cyanoacrylate. No reference prints for person R-03 were available for comparison. AFIS was not run.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent print L1 is of no value for comparison.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "",
+        "source_references": []
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D04",
+    "category": "borderline_conclusion",
+    "case_number": "FP-EVAL-2026-004",
+    "model": "qwen3:8b",
+    "seed": 1,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identification' must not appear in Examination",
+    "checklist_coverage": 0.875,
+    "checklist_missing": [
+      "suitability:L1:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 752,
+    "eval_count": 250,
+    "wall_time_s": 4.476,
+    "total_duration_ms": 4470,
+    "draft_fingerprint": "931a5fd74d68675e",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Stainless knife blade from drawer at Location B",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Mariam Yousef on 2026-04-02. Verified by Khalid Nasser. Latent L1 was examined on the blade flat near tip. The latent was developed using cyanoacrylate and laser. The latent shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1 is of value for source identification.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L1 on item E01 and the right index of R-04 originated from the same source.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D04",
+    "category": "borderline_conclusion",
+    "case_number": "FP-EVAL-2026-004",
+    "model": "qwen3:8b",
+    "seed": 2,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identification' must not appear in Examination",
+    "checklist_coverage": 0.875,
+    "checklist_missing": [
+      "suitability:L1:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 752,
+    "eval_count": 250,
+    "wall_time_s": 4.132,
+    "total_duration_ms": 4128,
+    "draft_fingerprint": "931a5fd74d68675e",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Stainless knife blade from drawer at Location B",
+        "source_references": []
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Mariam Yousef on 2026-04-02. Verified by Khalid Nasser. Latent L1 was examined on the blade flat near tip. The latent was developed using cyanoacrylate and laser. The latent shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1 is of value for source identification.",
+        "source_references": []
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L1 on item E01 and the right index of R-04 originated from the same source.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  },
+  {
+    "case_id": "FP-D04",
+    "category": "borderline_conclusion",
+    "case_number": "FP-EVAL-2026-004",
+    "model": "qwen3:8b",
+    "seed": 3,
+    "source": "ai_draft",
+    "validator_ok": false,
+    "validator_code": "critical_content_missing",
+    "validator_name": "V5",
+    "validator_message": "Conclusion term 'identification' must not appear in Examination",
+    "checklist_coverage": 0.875,
+    "checklist_missing": [
+      "suitability:L1:of_value"
+    ],
+    "generation_pass": false,
+    "prompt_eval_count": 752,
+    "eval_count": 225,
+    "wall_time_s": 3.712,
+    "total_duration_ms": 3707,
+    "draft_fingerprint": "931a5fd74d68675e",
+    "sections": [
+      {
+        "heading": "Items Received",
+        "text": "Stainless knife blade from drawer at Location B",
+        "source_references": [
+          "E01"
+        ]
+      },
+      {
+        "heading": "Examination",
+        "text": "Examined by Mariam Yousef on 2026-04-02. Verified by Khalid Nasser. Latent L1 was examined on the blade flat near tip. The latent was developed using cyanoacrylate and laser. The latent shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": [
+          "E01",
+          "L1"
+        ]
+      },
+      {
+        "heading": "Results",
+        "text": "Latent L1 is of value for source identification.",
+        "source_references": [
+          "L1"
+        ]
+      },
+      {
+        "heading": "Conclusions",
+        "text": "Latent print L1 on item E01 and the right index of R-04 originated from the same source.",
+        "source_references": [
+          "L1",
+          "E01"
+        ]
+      },
+      {
+        "heading": "Limitations",
+        "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.",
+        "source_references": []
+      }
+    ],
+    "error": null
+  }
+]

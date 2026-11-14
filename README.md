@@ -126,3 +126,16 @@ Prerequisites: the full stack (above), native Ollama, and the evaluator uv lock.
 ```
 
 Measured outputs and screenshots are in `experiments/05_full_stack/results/`.
+
+## Run the evaluator (development comparison)
+
+Prerequisites: native Ollama on `localhost:11434` with both candidate models pulled, and MLflow reachable at `http://127.0.0.1:5000` (Compose `mlflow` service).
+
+```bash
+# from repository root
+cd evaluator
+uv sync
+uv run python run_eval.py
+```
+
+This runs the 4 development cases × 2 models × seeds 1–3 (24 AI drafts) plus one template-only draft per case. It reuses the production pipeline under `app/`. Outputs land in `evaluator/out/` (`summary_dev.csv`, `expert_scoring_dev.csv`, `champion.md`, draft JSON). Results are logged to MLflow experiment `tadween-dev-comparison`. Held-out cases are not run.

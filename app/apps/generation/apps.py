@@ -12,7 +12,14 @@ class GenerationConfig(AppConfig):
     def ready(self) -> None:
         """Register web queue-length metrics outside Celery and migrate."""
         argv = " ".join(sys.argv)
-        if "celery" in argv or "migrate" in argv or "pytest" in argv:
+        settings_module = __import__("os").environ.get("DJANGO_SETTINGS_MODULE", "")
+        if (
+            "celery" in argv
+            or "migrate" in argv
+            or "pytest" in argv
+            or "run_eval" in argv
+            or settings_module.endswith("eval_cli")
+        ):
             return
         from apps.generation.web_metrics import register_web_metrics
 

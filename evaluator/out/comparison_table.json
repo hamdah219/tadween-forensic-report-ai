@@ -1,0 +1,74 @@
+{
+  "models": [
+    {
+      "model": "mistral:7b-instruct-v0.3-q4_K_M",
+      "case_level_pass_rate": 0.0,
+      "case_level_passes": 0,
+      "case_count": 4,
+      "generation_level_pass_rate": 0.0,
+      "generation_passes": 0,
+      "generation_count": 12,
+      "invented_fact_count": 0,
+      "generation_time_p90_s": 5.776,
+      "generation_time_mean_s": 4.5935,
+      "distinct_drafts_per_case": {
+        "FP-D01": 3,
+        "FP-D02": 3,
+        "FP-D03": 3,
+        "FP-D04": 2
+      },
+      "mean_distinct_drafts": 2.75
+    },
+    {
+      "model": "qwen3:8b",
+      "case_level_pass_rate": 0.0,
+      "case_level_passes": 0,
+      "case_count": 4,
+      "generation_level_pass_rate": 0.0,
+      "generation_passes": 0,
+      "generation_count": 12,
+      "invented_fact_count": 0,
+      "generation_time_p90_s": 6.227,
+      "generation_time_mean_s": 4.974833333333334,
+      "distinct_drafts_per_case": {
+        "FP-D01": 3,
+        "FP-D02": 3,
+        "FP-D03": 3,
+        "FP-D04": 1
+      },
+      "mean_distinct_drafts": 2.5
+    }
+  ],
+  "template_only": {
+    "model": "template_only",
+    "case_level_pass_rate": 0.5,
+    "case_level_passes": 2,
+    "case_count": 4,
+    "generation_level_pass_rate": 0.5,
+    "generation_passes": 2,
+    "generation_count": 4,
+    "invented_fact_count": 0,
+    "generation_time_p90_s": 0.0,
+    "mean_distinct_drafts": 1.0
+  },
+  "champion": {
+    "model": "mistral:7b-instruct-v0.3-q4_K_M",
+    "case_level_pass_rate": 0.0,
+    "case_level_passes": 0,
+    "case_count": 4,
+    "generation_level_pass_rate": 0.0,
+    "generation_passes": 0,
+    "generation_count": 12,
+    "invented_fact_count": 0,
+    "generation_time_p90_s": 5.776,
+    "generation_time_mean_s": 4.5935,
+    "distinct_drafts_per_case": {
+      "FP-D01": 3,
+      "FP-D02": 3,
+      "FP-D03": 3,
+      "FP-D04": 2
+    },
+    "mean_distinct_drafts": 2.75
+  },
+  "reason": "highest case-level pass rate (0% on 4 development cases); fewer invented_fact failures (0 vs 0); lower generation-time P90 (5.776s vs 6.227s)"
+}

@@ -10,7 +10,7 @@ This file explains the implementation skeleton. Each entry is one or two plain s
 
 `.python-version` tells uv to use Python 3.12.14.
 
-`Dockerfile` builds one image for `web`, `worker`, and `migrate`. It installs Pango, HarfBuzz, and the Liberation fonts, then checks that WeasyPrint can import. A build arg `INSTALL_DEV=true` adds pytest for the Compose `test` service.
+`Dockerfile` builds one image for `web`, `worker`, and `migrate`. It installs Pango, HarfBuzz, and the Liberation fonts, then checks that WeasyPrint can import. A build arg `INSTALL_DEV=true` adds pytest for the Compose `test` service. It copies `data/`, `scripts/`, and `templates/` so eval-case tests can resolve paths from `/srv`.
 
 `docker-compose.yml` starts the full Section F stack: `postgres`, `redis`, `migrate`, `web`, `worker`, `proxy`, `mlflow`, `prometheus`, and `grafana`. The `test` service is under Compose profile `test`. Networks and volumes are `external: true` and come from Terraform. `web` is not published on the host. `proxy` publishes 80 and 443. `mlflow` and `grafana` bind to 127.0.0.1 only. `worker`, `mlflow`, and `grafana` use `host_access`.
 
@@ -221,3 +221,17 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `scripts/_build_eval_cases_v1.py` can regenerate the case JSON files. Prefer editing individual files after the first release.
 
 `app/tests/test_eval_cases_v1.py` runs the schema and content checks in CI.
+
+## Evaluator (development comparison)
+
+`app/apps/generation/eval_pipeline.py` runs the same AI and template-only draft path as the worker, so the host evaluator and production share one implementation.
+
+`app/apps/generation/checklist_scoring.py` scores critical-checklist coverage for each draft (items, latents, locations, suitabilities, conclusions, limitations).
+
+`app/tadween/settings/eval_cli.py` is a sqlite Django settings module for the host evaluator. It does not use PostgreSQL.
+
+`app/tests/test_eval_pipeline_checklist.py` covers checklist coverage and a mocked AI pipeline pass.
+
+`evaluator/run_eval.py` is the host CLI: development cases only, two models, seeds 1–3, template-only baseline, MLflow experiment `tadween-dev-comparison`, champion rule, and expert scoring CSV.
+
+`evaluator/out/` holds comparison outputs (`summary_dev.csv`, `expert_scoring_dev.csv`, `champion.md`). Draft JSON under `out/drafts/` is gitignored.

@@ -154,7 +154,10 @@ services:
       - --backend-store-uri
       - ${MLFLOW_DATABASE_URL}
       - --default-artifact-root
+      - mlflow-artifacts:/
+      - --artifacts-destination
       - /mlflow/artifacts
+      - --serve-artifacts
       - --allowed-hosts
       - "*"
     env_file: .env

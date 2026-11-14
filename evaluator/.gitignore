@@ -1,3 +1,8 @@
 .venv/
 __pycache__/
 *.pyc
+out/drafts/
+out/*.sqlite3
+out/pdf_tmp/
+out/run_eval.log
+

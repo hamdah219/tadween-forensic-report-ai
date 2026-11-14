@@ -24,7 +24,10 @@ RUN if [ "$INSTALL_DEV" = "true" ]; then \
 
 COPY app/ ./
 COPY templates /report_templates
+COPY templates /templates
 COPY prompts /prompts
+COPY data /data
+COPY scripts /scripts
 ENV PATH="/srv/.venv/bin:$PATH" \
     DJANGO_SETTINGS_MODULE=tadween.settings.dev \
     PYTHONUNBUFFERED=1 \

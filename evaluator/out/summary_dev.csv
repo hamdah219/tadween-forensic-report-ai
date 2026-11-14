@@ -1,0 +1,4 @@
+model,case_level_pass_rate,generation_level_pass_rate,invented_fact_count,generation_time_p90_s,mean_distinct_drafts,case_level_passes,generation_passes,generation_count
+mistral:7b-instruct-v0.3-q4_K_M,0.0000,0.0000,0,5.776,2.75,0,0,12
+qwen3:8b,0.0000,0.0000,0,6.227,2.5,0,0,12
+template_only,0.5000,0.5000,0,0.0,1.0,2,2,4
