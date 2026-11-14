@@ -263,3 +263,5 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `docs/implementation/test_summary.md` records the latest Compose pytest count and coverage.
 
 `experiments/06_validator_accuracy/README.md` summarises validator false negatives/positives, scorer agreement, the “match” gap, and held-out H10 injection from existing evidence.
+
+`docs/implementation/Implementation_Report.md` is the end-of-project implementation report (proposal alignment, architecture, tests, evaluation tables, ADR-11 conclusion, limitations).
