@@ -251,3 +251,15 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `evaluator/out/heldout/` holds held-out summaries, auto-scoring, prompt-injection checks, and `heldout_report.md`. Draft JSON under `heldout/drafts/` is gitignored.
 
 `releases/evidence-v1.0.0.json` is the evaluation evidence file with MLflow run IDs and quality-gate results for v1.0.0.
+
+`scripts/backup.sh` is the host backup component: `pg_dump -Fc` for app and mlflow, then restic into `backup_repo/`.
+
+`docs/implementation/traceability_matrix.md` maps FR/NFR items and architecture components to Completed / Partially completed / Modified / Not implemented with evidence paths.
+
+`docs/implementation/architecture_implemented.md` is the Mermaid diagram of the prototype as built, including Terraform, template-only, worker metrics, and the production target marked not built.
+
+`docs/implementation/ai_usage_declaration.md` records Cursor/Claude use, verification steps, and the human-review column incident.
+
+`docs/implementation/test_summary.md` records the latest Compose pytest count and coverage.
+
+`experiments/06_validator_accuracy/README.md` summarises validator false negatives/positives, scorer agreement, the “match” gap, and held-out H10 injection from existing evidence.
