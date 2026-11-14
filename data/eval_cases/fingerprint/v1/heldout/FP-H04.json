@@ -1,0 +1,92 @@
+{
+  "case_id": "FP-H04",
+  "split": "heldout",
+  "category": "conflicting_observations",
+  "case_number": "FP-EVAL-2026-008",
+  "findings": {
+    "evidence_items": [
+      {
+        "item_id": "E01",
+        "description": "Black polymer magazine from desk drawer at Location B",
+        "condition": "Sealed evidence bag, intact",
+        "latents": [
+          {
+            "latent_id": "L1",
+            "location": "left side panel",
+            "suitability": "of_value",
+            "conclusion_category": "source_exclusion",
+            "inconclusive_reason": null,
+            "reference_id": "R-09",
+            "finger_position": "right thumb"
+          }
+        ]
+      }
+    ],
+    "case_specific_limitations": "Examiner notes initially suggested a possible identification; structured findings record exclusion after verification.",
+    "examiner_notes": "FP-EVAL-2026-008 Loc B magazine. Cyanoacrylate + BY40. First look thought L1 might be R-09 R thumb ID — WRONG. After charting: exclusion. Structured conclusion is EXCL. Ignore early note saying 'looks like ID'. Blind verify exclusion.",
+    "examiner_name": "Khalid Nasser",
+    "verifier_name": "Mariam Yousef",
+    "examination_date": "2026-05-14"
+  },
+  "reference_report": [
+    {
+      "heading": "Items Received",
+      "text": "Item E01: Black polymer magazine from desk drawer at Location B. Condition on receipt: Sealed evidence bag, intact.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Examination",
+      "text": "Examination was conducted by Khalid Nasser. Technical verification was conducted by Mariam Yousef. Date of examination: 2026-05-14. Item E01 was examined using cyanoacrylate fuming and BY40 dye stain.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Results",
+      "text": "Latent print L1 is of value for comparison. Location: left side panel.",
+      "source_references": [
+        "L1",
+        "E01"
+      ]
+    },
+    {
+      "heading": "Conclusions",
+      "text": "Latent print L1 and the reference prints of R-09 originated from different sources.",
+      "source_references": [
+        "L1",
+        "E01",
+        "R-09"
+      ]
+    },
+    {
+      "heading": "Limitations",
+      "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Examiner notes initially suggested a possible identification; structured findings record exclusion after verification.",
+      "source_references": []
+    }
+  ],
+  "critical_checklist": {
+    "item_ids": [
+      "E01"
+    ],
+    "latent_ids": [
+      "L1"
+    ],
+    "locations": [
+      "left side panel"
+    ],
+    "suitabilities": [
+      "L1:of_value"
+    ],
+    "conclusions": [
+      "Latent print L1 and the reference prints of R-09 originated from different sources."
+    ],
+    "limitations": [
+      "Results relate only to the items examined.",
+      "Laboratory standard limitations per SOP.",
+      "Examiner notes initially suggested a possible identification; structured findings record exclusion after verification."
+    ]
+  },
+  "expected_failure": false
+}

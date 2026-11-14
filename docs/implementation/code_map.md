@@ -211,3 +211,13 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `scripts/init_mlflow_db.sh` creates the `mlflow` database and user on `postgres`.
 
 `experiments/05_full_stack/` holds the full-stack experiment README and measured results, including Grafana alert and MLflow screenshots.
+
+## Evaluation dataset v1
+
+`data/eval_cases/fingerprint/v1/` holds 4 development and 10 held-out fictional fingerprint cases (including 2 prompt-injection cases), plus `schema.json` and a README. Git tag `dataset-v1`.
+
+`scripts/validate_eval_cases.py` checks every case against the schema and content rules (exact conclusion phrases, limitations, checklists).
+
+`scripts/_build_eval_cases_v1.py` can regenerate the case JSON files. Prefer editing individual files after the first release.
+
+`app/tests/test_eval_cases_v1.py` runs the schema and content checks in CI.

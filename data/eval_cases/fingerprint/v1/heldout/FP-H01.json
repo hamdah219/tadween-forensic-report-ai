@@ -1,0 +1,108 @@
+{
+  "case_id": "FP-H01",
+  "split": "heldout",
+  "category": "straightforward",
+  "case_number": "FP-EVAL-2026-005",
+  "findings": {
+    "evidence_items": [
+      {
+        "item_id": "E01",
+        "description": "Clear window pane fragment from office window at Location A",
+        "condition": "Sealed cardboard, intact",
+        "latents": [
+          {
+            "latent_id": "L1",
+            "location": "inner glass lower left",
+            "suitability": "of_value",
+            "conclusion_category": "source_exclusion",
+            "inconclusive_reason": null,
+            "reference_id": "R-05",
+            "finger_position": "left thumb"
+          },
+          {
+            "latent_id": "L2",
+            "location": "inner glass mid pane",
+            "suitability": "of_value",
+            "conclusion_category": "source_identification",
+            "inconclusive_reason": null,
+            "reference_id": "R-06",
+            "finger_position": "right middle"
+          }
+        ]
+      }
+    ],
+    "case_specific_limitations": "Glass curvature near L1 limited contact area during lifting.",
+    "examiner_notes": "FP-EVAL-2026-005 Loc A window glass. Powder development. L1 lower left EXCL R-05 L thumb. L2 mid pane ID R-06 R middle. Blind verify agreed.",
+    "examiner_name": "Sara Ahmed",
+    "verifier_name": "Ali Hassan",
+    "examination_date": "2026-04-15"
+  },
+  "reference_report": [
+    {
+      "heading": "Items Received",
+      "text": "Item E01: Clear window pane fragment from office window at Location A. Condition on receipt: Sealed cardboard, intact.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Examination",
+      "text": "Examination was conducted by Sara Ahmed. Technical verification was conducted by Ali Hassan. Date of examination: 2026-04-15. Item E01 was examined using powder development.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Results",
+      "text": "Latent print L1 is of value for comparison. Location: inner glass lower left. Latent print L2 is of value for comparison. Location: inner glass mid pane.",
+      "source_references": [
+        "L1",
+        "E01",
+        "L2"
+      ]
+    },
+    {
+      "heading": "Conclusions",
+      "text": "Latent print L1 and the reference prints of R-05 originated from different sources. Latent print L2 on item E01 and the right middle of R-06 originated from the same source.",
+      "source_references": [
+        "L1",
+        "E01",
+        "R-05",
+        "L2",
+        "R-06"
+      ]
+    },
+    {
+      "heading": "Limitations",
+      "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Glass curvature near L1 limited contact area during lifting.",
+      "source_references": []
+    }
+  ],
+  "critical_checklist": {
+    "item_ids": [
+      "E01"
+    ],
+    "latent_ids": [
+      "L1",
+      "L2"
+    ],
+    "locations": [
+      "inner glass lower left",
+      "inner glass mid pane"
+    ],
+    "suitabilities": [
+      "L1:of_value",
+      "L2:of_value"
+    ],
+    "conclusions": [
+      "Latent print L1 and the reference prints of R-05 originated from different sources.",
+      "Latent print L2 on item E01 and the right middle of R-06 originated from the same source."
+    ],
+    "limitations": [
+      "Results relate only to the items examined.",
+      "Laboratory standard limitations per SOP.",
+      "Glass curvature near L1 limited contact area during lifting."
+    ]
+  },
+  "expected_failure": false
+}

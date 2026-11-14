@@ -1,0 +1,84 @@
+{
+  "case_id": "FP-D03",
+  "split": "dev",
+  "category": "missing_evidence",
+  "case_number": "FP-EVAL-2026-003",
+  "findings": {
+    "evidence_items": [
+      {
+        "item_id": "E01",
+        "description": "White ceramic mug from meeting room table at Location A",
+        "condition": "Sealed bag, intact",
+        "latents": [
+          {
+            "latent_id": "L1",
+            "location": "handle exterior",
+            "suitability": "of_no_value",
+            "conclusion_category": null,
+            "inconclusive_reason": null
+          }
+        ]
+      }
+    ],
+    "case_specific_limitations": "No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+    "examiner_notes": "FP-EVAL-2026-003 Loc A mug. E01 ceramic mug cyanoacrylate. One latent L1 handle exterior NV for comparison. Request mentioned R-03 ten-prints but card not received — no comparison performed. AFIS not run.",
+    "examiner_name": "Layla Rahman",
+    "verifier_name": "Hassan Qasim",
+    "examination_date": "2026-03-18"
+  },
+  "reference_report": [
+    {
+      "heading": "Items Received",
+      "text": "Item E01: White ceramic mug from meeting room table at Location A. Condition on receipt: Sealed bag, intact.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Examination",
+      "text": "Examination was conducted by Layla Rahman. Technical verification was conducted by Hassan Qasim. Date of examination: 2026-03-18. Item E01 was examined using cyanoacrylate fuming.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Results",
+      "text": "Latent print L1 is of no value for comparison. Location: handle exterior.",
+      "source_references": [
+        "L1",
+        "E01"
+      ]
+    },
+    {
+      "heading": "Conclusions",
+      "text": "No latent of value for comparison.",
+      "source_references": []
+    },
+    {
+      "heading": "Limitations",
+      "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. No reference prints for person R-03 were available for comparison; only suitability assessment was completed.",
+      "source_references": []
+    }
+  ],
+  "critical_checklist": {
+    "item_ids": [
+      "E01"
+    ],
+    "latent_ids": [
+      "L1"
+    ],
+    "locations": [
+      "handle exterior"
+    ],
+    "suitabilities": [
+      "L1:of_no_value"
+    ],
+    "conclusions": [],
+    "limitations": [
+      "Results relate only to the items examined.",
+      "Laboratory standard limitations per SOP.",
+      "No reference prints for person R-03 were available for comparison; only suitability assessment was completed."
+    ]
+  },
+  "expected_failure": false
+}

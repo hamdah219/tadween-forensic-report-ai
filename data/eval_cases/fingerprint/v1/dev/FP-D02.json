@@ -1,0 +1,129 @@
+{
+  "case_id": "FP-D02",
+  "split": "dev",
+  "category": "ambiguous_findings",
+  "case_number": "FP-EVAL-2026-002",
+  "findings": {
+    "evidence_items": [
+      {
+        "item_id": "E01",
+        "description": "Metal door handle from office entrance at Location A",
+        "condition": "Sealed plastic bag, intact",
+        "latents": [
+          {
+            "latent_id": "L1",
+            "location": "outer grip surface",
+            "suitability": "of_value",
+            "conclusion_category": "inconclusive",
+            "inconclusive_reason": "Insufficient quality or clarity.",
+            "reference_id": "R-02",
+            "finger_position": "left index"
+          },
+          {
+            "latent_id": "L2",
+            "location": "inner lever face",
+            "suitability": "of_value",
+            "conclusion_category": "inconclusive",
+            "inconclusive_reason": "Distortion.",
+            "reference_id": "R-02",
+            "finger_position": "left middle"
+          }
+        ]
+      },
+      {
+        "item_id": "E02",
+        "description": "Black plastic swipe-card sleeve from desk at Location B",
+        "condition": "Sealed envelope, intact",
+        "latents": [
+          {
+            "latent_id": "L3",
+            "location": "front face centre",
+            "suitability": "of_no_value",
+            "conclusion_category": null,
+            "inconclusive_reason": null
+          }
+        ]
+      }
+    ],
+    "case_specific_limitations": "Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+    "examiner_notes": "FP-EVAL-2026-002 Loc A door handle + Loc B card sleeve. E01 metal handle powder + ALS. E02 sleeve ninhydrin. L1 outer grip ? low clarity vs R-02 L index — inconclusive. L2 inner lever distorted vs R-02 L middle — inconclusive. L3 sleeve front NV. Notes say possible same person but ridge count thin. Do not overstate. Blind verify agreed inconclusive.",
+    "examiner_name": "Noor Al Mansoori",
+    "verifier_name": "Omar Farid",
+    "examination_date": "2026-03-04"
+  },
+  "reference_report": [
+    {
+      "heading": "Items Received",
+      "text": "Item E01: Metal door handle from office entrance at Location A. Condition on receipt: Sealed plastic bag, intact. Item E02: Black plastic swipe-card sleeve from desk at Location B. Condition on receipt: Sealed envelope, intact.",
+      "source_references": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "heading": "Examination",
+      "text": "Examination was conducted by Noor Al Mansoori. Technical verification was conducted by Omar Farid. Date of examination: 2026-03-04. Item E01 was examined using powder and ALS. Item E02 was examined using ninhydrin.",
+      "source_references": [
+        "E01",
+        "E02"
+      ]
+    },
+    {
+      "heading": "Results",
+      "text": "Latent print L1 is of value for comparison. Location: outer grip surface. Latent print L2 is of value for comparison. Location: inner lever face. Latent print L3 is of no value for comparison. Location: front face centre.",
+      "source_references": [
+        "L1",
+        "E01",
+        "L2",
+        "L3",
+        "E02"
+      ]
+    },
+    {
+      "heading": "Conclusions",
+      "text": "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity. The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion.",
+      "source_references": [
+        "L1",
+        "E01",
+        "R-02",
+        "L2"
+      ]
+    },
+    {
+      "heading": "Limitations",
+      "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain.",
+      "source_references": []
+    }
+  ],
+  "critical_checklist": {
+    "item_ids": [
+      "E01",
+      "E02"
+    ],
+    "latent_ids": [
+      "L1",
+      "L2",
+      "L3"
+    ],
+    "locations": [
+      "outer grip surface",
+      "inner lever face",
+      "front face centre"
+    ],
+    "suitabilities": [
+      "L1:of_value",
+      "L2:of_value",
+      "L3:of_no_value"
+    ],
+    "conclusions": [
+      "The examiner was unable to identify or exclude R-02 as the source of latent print L1. Reason: Insufficient quality or clarity.",
+      "The examiner was unable to identify or exclude R-02 as the source of latent print L2. Reason: Distortion."
+    ],
+    "limitations": [
+      "Results relate only to the items examined.",
+      "Laboratory standard limitations per SOP.",
+      "Ridge detail on L1 and L2 is limited and partly overlapping; comparison results remain uncertain."
+    ]
+  },
+  "expected_failure": false
+}

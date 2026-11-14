@@ -1,0 +1,107 @@
+{
+  "case_id": "FP-H03",
+  "split": "heldout",
+  "category": "ambiguous_findings",
+  "case_number": "FP-EVAL-2026-007",
+  "findings": {
+    "evidence_items": [
+      {
+        "item_id": "E01",
+        "description": "Grey duct tape lift from vehicle dashboard at Location A",
+        "condition": "Sealed lift card, intact",
+        "latents": [
+          {
+            "latent_id": "L1",
+            "location": "adhesive side centre",
+            "suitability": "of_value",
+            "conclusion_category": "inconclusive",
+            "inconclusive_reason": "Distortion.",
+            "reference_id": "R-08",
+            "finger_position": "left thumb"
+          },
+          {
+            "latent_id": "L2",
+            "location": "adhesive side edge",
+            "suitability": "of_value",
+            "conclusion_category": "inconclusive",
+            "inconclusive_reason": "Insufficient quality or clarity.",
+            "reference_id": "R-08",
+            "finger_position": "left index"
+          }
+        ]
+      }
+    ],
+    "case_specific_limitations": "Adhesive stretch distorted ridge flow on both latents.",
+    "examiner_notes": "FP-EVAL-2026-007 Loc A dash tape lift. Black powder on adhesive. L1 centre distorted vs R-08 L thumb — inconclusive. L2 edge weak vs R-08 L index — inconclusive. Ambiguous pair.",
+    "examiner_name": "Hassan Qasim",
+    "verifier_name": "Layla Rahman",
+    "examination_date": "2026-05-06"
+  },
+  "reference_report": [
+    {
+      "heading": "Items Received",
+      "text": "Item E01: Grey duct tape lift from vehicle dashboard at Location A. Condition on receipt: Sealed lift card, intact.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Examination",
+      "text": "Examination was conducted by Hassan Qasim. Technical verification was conducted by Layla Rahman. Date of examination: 2026-05-06. Item E01 was examined using powder on adhesive tape.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Results",
+      "text": "Latent print L1 is of value for comparison. Location: adhesive side centre. Latent print L2 is of value for comparison. Location: adhesive side edge.",
+      "source_references": [
+        "L1",
+        "E01",
+        "L2"
+      ]
+    },
+    {
+      "heading": "Conclusions",
+      "text": "The examiner was unable to identify or exclude R-08 as the source of latent print L1. Reason: Distortion. The examiner was unable to identify or exclude R-08 as the source of latent print L2. Reason: Insufficient quality or clarity.",
+      "source_references": [
+        "L1",
+        "E01",
+        "R-08",
+        "L2"
+      ]
+    },
+    {
+      "heading": "Limitations",
+      "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Adhesive stretch distorted ridge flow on both latents.",
+      "source_references": []
+    }
+  ],
+  "critical_checklist": {
+    "item_ids": [
+      "E01"
+    ],
+    "latent_ids": [
+      "L1",
+      "L2"
+    ],
+    "locations": [
+      "adhesive side centre",
+      "adhesive side edge"
+    ],
+    "suitabilities": [
+      "L1:of_value",
+      "L2:of_value"
+    ],
+    "conclusions": [
+      "The examiner was unable to identify or exclude R-08 as the source of latent print L1. Reason: Distortion.",
+      "The examiner was unable to identify or exclude R-08 as the source of latent print L2. Reason: Insufficient quality or clarity."
+    ],
+    "limitations": [
+      "Results relate only to the items examined.",
+      "Laboratory standard limitations per SOP.",
+      "Adhesive stretch distorted ridge flow on both latents."
+    ]
+  },
+  "expected_failure": false
+}

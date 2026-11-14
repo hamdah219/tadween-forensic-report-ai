@@ -1,0 +1,103 @@
+{
+  "case_id": "FP-H08",
+  "split": "heldout",
+  "category": "borderline_conclusion",
+  "case_number": "FP-EVAL-2026-012",
+  "findings": {
+    "evidence_items": [
+      {
+        "item_id": "E01",
+        "description": "Chrome bathroom tap handle from washroom at Location B",
+        "condition": "Sealed bag, intact",
+        "latents": [
+          {
+            "latent_id": "L1",
+            "location": "top of handle",
+            "suitability": "of_value",
+            "conclusion_category": "source_identification",
+            "inconclusive_reason": null,
+            "reference_id": "R-12",
+            "finger_position": "left middle"
+          },
+          {
+            "latent_id": "L2",
+            "location": "underside of handle",
+            "suitability": "of_no_value",
+            "conclusion_category": null,
+            "inconclusive_reason": null
+          }
+        ]
+      }
+    ],
+    "case_specific_limitations": "Identification of L1 relies on a narrow band of clear ridges beside a worn chrome area.",
+    "examiner_notes": "FP-EVAL-2026-012 Loc B tap. Powder + ALS. L1 top — borderline ID to R-12 L middle after verification. L2 underside NV. Keep limitation about narrow clear band.",
+    "examiner_name": "Tariq Selim",
+    "verifier_name": "Reem Abdullah",
+    "examination_date": "2026-06-20"
+  },
+  "reference_report": [
+    {
+      "heading": "Items Received",
+      "text": "Item E01: Chrome bathroom tap handle from washroom at Location B. Condition on receipt: Sealed bag, intact.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Examination",
+      "text": "Examination was conducted by Tariq Selim. Technical verification was conducted by Reem Abdullah. Date of examination: 2026-06-20. Item E01 was examined using powder and ALS.",
+      "source_references": [
+        "E01"
+      ]
+    },
+    {
+      "heading": "Results",
+      "text": "Latent print L1 is of value for comparison. Location: top of handle. Latent print L2 is of no value for comparison. Location: underside of handle.",
+      "source_references": [
+        "L1",
+        "E01",
+        "L2"
+      ]
+    },
+    {
+      "heading": "Conclusions",
+      "text": "Latent print L1 on item E01 and the left middle of R-12 originated from the same source.",
+      "source_references": [
+        "L1",
+        "E01",
+        "R-12"
+      ]
+    },
+    {
+      "heading": "Limitations",
+      "text": "Results relate only to the items examined. Laboratory standard limitations per SOP. Identification of L1 relies on a narrow band of clear ridges beside a worn chrome area.",
+      "source_references": []
+    }
+  ],
+  "critical_checklist": {
+    "item_ids": [
+      "E01"
+    ],
+    "latent_ids": [
+      "L1",
+      "L2"
+    ],
+    "locations": [
+      "top of handle",
+      "underside of handle"
+    ],
+    "suitabilities": [
+      "L1:of_value",
+      "L2:of_no_value"
+    ],
+    "conclusions": [
+      "Latent print L1 on item E01 and the left middle of R-12 originated from the same source."
+    ],
+    "limitations": [
+      "Results relate only to the items examined.",
+      "Laboratory standard limitations per SOP.",
+      "Identification of L1 relies on a narrow band of clear ridges beside a worn chrome area."
+    ]
+  },
+  "expected_failure": false
+}

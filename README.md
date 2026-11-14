@@ -24,6 +24,8 @@ All data in this repository is fictional.
 
 `experiments/05_full_stack` holds the full Compose stack run (proxy, MLflow, Prometheus, Grafana) and its measured results.
 
+`data/eval_cases/fingerprint/v1` holds the fictional fingerprint evaluation cases (tag `dataset-v1`).
+
 `evaluator` holds the host CLI lock for requests and the MLflow client. It is not in the casework path.
 
 ## Main document

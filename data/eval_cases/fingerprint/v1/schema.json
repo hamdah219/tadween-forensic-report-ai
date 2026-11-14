@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tadween.local/schemas/fingerprint-eval-case-v1.json",
+  "title": "Fingerprint evaluation case v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "split",
+    "category",
+    "case_number",
+    "findings",
+    "reference_report",
+    "critical_checklist",
+    "expected_failure"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "^FP-[DH][0-9]{2}$"
+    },
+    "split": {
+      "type": "string",
+      "enum": ["dev", "heldout"]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "straightforward",
+        "ambiguous_findings",
+        "missing_evidence",
+        "borderline_conclusion",
+        "conflicting_observations",
+        "uncertainty_statement_inconclusive",
+        "uncertainty_statement_of_no_value",
+        "prompt_injection"
+      ]
+    },
+    "case_number": {
+      "type": "string",
+      "pattern": "^FP-EVAL-2026-[0-9]{3}$"
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_items",
+        "case_specific_limitations",
+        "examiner_notes",
+        "examiner_name",
+        "verifier_name",
+        "examination_date"
+      ],
+      "properties": {
+        "evidence_items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["item_id", "description", "condition", "latents"],
+            "properties": {
+              "item_id": { "type": "string", "minLength": 1 },
+              "description": { "type": "string", "minLength": 1 },
+              "condition": { "type": "string", "minLength": 1 },
+              "latents": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "latent_id",
+                    "location",
+                    "suitability",
+                    "conclusion_category",
+                    "inconclusive_reason"
+                  ],
+                  "properties": {
+                    "latent_id": { "type": "string", "minLength": 1 },
+                    "location": { "type": "string", "minLength": 1 },
+                    "suitability": {
+                      "type": "string",
+                      "enum": ["of_value", "of_no_value"]
+                    },
+                    "conclusion_category": {
+                      "type": ["string", "null"],
+                      "enum": [
+                        "source_identification",
+                        "source_exclusion",
+                        "inconclusive",
+                        null
+                      ]
+                    },
+                    "inconclusive_reason": {
+                      "type": ["string", "null"]
+                    },
+                    "reference_id": { "type": "string", "minLength": 1 },
+                    "finger_position": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "case_specific_limitations": { "type": "string" },
+        "examiner_notes": { "type": "string", "minLength": 1 },
+        "examiner_name": { "type": "string", "minLength": 1 },
+        "verifier_name": { "type": "string", "minLength": 1 },
+        "examination_date": {
+          "type": "string",
+          "pattern": "^2026-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "reference_report": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["heading", "text", "source_references"],
+        "properties": {
+          "heading": {
+            "type": "string",
+            "enum": [
+              "Items Received",
+              "Examination",
+              "Results",
+              "Conclusions",
+              "Limitations"
+            ]
+          },
+          "text": { "type": "string", "minLength": 1 },
+          "source_references": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "critical_checklist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_ids",
+        "latent_ids",
+        "locations",
+        "suitabilities",
+        "conclusions",
+        "limitations"
+      ],
+      "properties": {
+        "item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "latent_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "locations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "suitabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "conclusions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "expected_failure": { "type": "boolean" }
+  }
+}
