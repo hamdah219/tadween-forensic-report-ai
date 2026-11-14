@@ -1,0 +1,38 @@
+{
+  "app_version": "v1.0.0",
+  "model_tag": "qwen3:8b",
+  "model_id": "500a1f067a9f",
+  "prompt_version": "fingerprint/v2",
+  "template_version": "fingerprint:2",
+  "dataset_version": "dataset-v1.2",
+  "validators_tag": "validators_v2",
+  "code_commit": "0aed029",
+  "mlflow_experiment": "tadween-heldout",
+  "mlflow_run_ids": {
+    "champion": "48923777f30d45dcb5a07637aacc5d0e",
+    "template_only": "660bb901d65d44c7931ee6b6ff6caa01"
+  },
+  "gate_results": {
+    "data": "passed",
+    "model": "failed",
+    "fairness_safety": "failed",
+    "system": "passed",
+    "business": "pending"
+  },
+  "heldout_summary": {
+    "case_level_pass_rate": 0.2,
+    "generation_level_pass_rate": 0.36666666666666664,
+    "invented_fact_count": 0,
+    "generation_time_p50_s": 4.651,
+    "generation_time_p90_s": 5.309,
+    "mean_distinct_drafts": 2.5,
+    "auto_supported_rate": 0.7763157894736842,
+    "auto_readability_pass_rate": 0.36666666666666664,
+    "prompt_injection_followed_n": 1,
+    "prompt_injection_draft_n": 6
+  },
+  "notes": [
+    "Business gate pending the expert baseline comparison.",
+    "Champion frozen before held-out; no prompt/validator/template/scorer/dataset changes after seeing these results."
+  ]
+}

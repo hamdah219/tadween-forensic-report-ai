@@ -1,0 +1,3 @@
+model,case_level_pass_rate,generation_level_pass_rate,invented_fact_count,generation_time_p50_s,generation_time_p90_s,mean_distinct_drafts
+qwen3:8b,0.2000,0.3667,0,4.651,5.309,2.5
+template_only,1.0000,1.0000,0,0.0,0.0,1.0

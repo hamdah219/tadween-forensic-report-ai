@@ -2,8 +2,10 @@
 __pycache__/
 *.pyc
 out/drafts/
+out/heldout/drafts/
 out/*.sqlite3
 out/pdf_tmp/
 out/run_eval.log
 out/run_eval_v2.log
+out/heldout/run_heldout.log
 

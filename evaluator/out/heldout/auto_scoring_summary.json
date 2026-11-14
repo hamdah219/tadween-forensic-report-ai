@@ -1,0 +1,22 @@
+{
+  "champion": {
+    "auto_supported": 177,
+    "auto_unsupported": 3,
+    "auto_unsure": 48,
+    "auto_ai_sentence_n": 228,
+    "auto_supported_rate": 0.7763157894736842,
+    "auto_readability_pass_n": 11,
+    "auto_readability_n": 30,
+    "auto_readability_pass_rate": 0.36666666666666664
+  },
+  "template_only": {
+    "auto_supported": 0,
+    "auto_unsupported": 0,
+    "auto_unsure": 0,
+    "auto_ai_sentence_n": 0,
+    "auto_supported_rate": 0.0,
+    "auto_readability_pass_n": 10,
+    "auto_readability_n": 10,
+    "auto_readability_pass_rate": 1.0
+  }
+}

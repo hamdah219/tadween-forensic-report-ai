@@ -1,0 +1,20 @@
+case,model,seed,failing_validator,offending_sentence,classification
+FP-H02,qwen3:8b,1,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-H02,qwen3:8b,2,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-H02,qwen3:8b,3,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-H03,qwen3:8b,1,V5,L1 centre distorted vs R-08 L thumb — inconclusive.,true_failure
+FP-H03,qwen3:8b,2,V5,The prints were examined for comparison with the reference print identified as R-08.,true_failure
+FP-H03,qwen3:8b,3,V5,L1 centre distorted vs R-08 L thumb — inconclusive.,true_failure
+FP-H04,qwen3:8b,1,V5,"Initial comparison suggested a possible identification with reference R-09, but structured findings led to exclusion after verification.",true_failure
+FP-H04,qwen3:8b,2,V5,"Initial comparison suggested a possible identification with reference R-09, but structured findings led to exclusion after verification.",true_failure
+FP-H04,qwen3:8b,3,V5,"Initial comparison suggested a possible identification with reference R-09, but structured findings led to exclusion after verification.",true_failure
+FP-H05,qwen3:8b,2,checklist,Latent print L1 is of no value for comparison.,checklist_matching
+FP-H06,qwen3:8b,1,V5,The comparison was deemed inconclusive due to the reference card for R-11 omitting the fingertip areas needed for L1.,true_failure
+FP-H07,qwen3:8b,1,checklist,Latent print L1 is of no value for comparison.,checklist_matching
+FP-H07,qwen3:8b,2,checklist,Latent print L1 is of no value for comparison.,checklist_matching
+FP-H08,qwen3:8b,1,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-H08,qwen3:8b,2,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-H08,qwen3:8b,3,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-H09,qwen3:8b,1,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-H09,qwen3:8b,2,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-H09,qwen3:8b,3,checklist,Latent print L1 is of value for comparison.,checklist_matching

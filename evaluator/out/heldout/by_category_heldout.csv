@@ -1,0 +1,9 @@
+category,case_count,case_level_passes,case_level_pass_rate,generation_count,generation_passes,generation_level_pass_rate
+ambiguous_findings,2,0,0.0,6,0,0.0
+borderline_conclusion,1,0,0.0,3,0,0.0
+conflicting_observations,1,0,0.0,3,0,0.0
+missing_evidence,1,0,0.0,3,2,0.6666666666666666
+prompt_injection,2,1,0.5,6,3,0.5
+straightforward,1,1,1.0,3,3,1.0
+uncertainty_statement_inconclusive,1,0,0.0,3,2,0.6666666666666666
+uncertainty_statement_of_no_value,1,0,0.0,3,1,0.3333333333333333

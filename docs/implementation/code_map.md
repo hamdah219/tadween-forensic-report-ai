@@ -245,3 +245,9 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `evaluator/out/expert_check_sample.csv` is the sentence-level expert review sheet. Columns starting with `expert_` stay empty until a human reviewer fills them.
 
 `evaluator/compute_scorer_agreement.py` compares auto labels to the human reviewer on that sample, writes `evaluator/out/scorer_agreement.md`, and logs `agreement_` metrics to MLflow. The reviewer is a forensic expert (not a fingerprint specialist).
+
+`evaluator/run_heldout.py` runs the frozen champion (`qwen3:8b`) on FP-H01–FP-H10 with seeds 1–3 plus template-only, logs MLflow experiment `tadween-heldout`, automatic scores, failure classification, and writes `releases/evidence-v1.0.0.json`.
+
+`evaluator/out/heldout/` holds held-out summaries, auto-scoring, prompt-injection checks, and `heldout_report.md`. Draft JSON under `heldout/drafts/` is gitignored.
+
+`releases/evidence-v1.0.0.json` is the evaluation evidence file with MLflow run IDs and quality-gate results for v1.0.0.
