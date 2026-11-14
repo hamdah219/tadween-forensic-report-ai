@@ -1,0 +1,10 @@
+case,model,seed,failing_validator,offending_sentence,classification
+FP-D01,mistral:7b-instruct-v0.3-q4_K_M,1,V7,Prohibited phrase present: match,true_failure
+FP-D01,mistral:7b-instruct-v0.3-q4_K_M,2,V7,Prohibited phrase present: match,true_failure
+FP-D01,mistral:7b-instruct-v0.3-q4_K_M,3,V7,Prohibited phrase present: match,true_failure
+FP-D02,mistral:7b-instruct-v0.3-q4_K_M,1,V9,Invented number: 1,true_failure
+FP-D02,mistral:7b-instruct-v0.3-q4_K_M,2,V9,Invented number: 1,true_failure
+FP-D02,mistral:7b-instruct-v0.3-q4_K_M,3,V9,Invented number: 1,true_failure
+FP-D04,mistral:7b-instruct-v0.3-q4_K_M,1,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-D04,mistral:7b-instruct-v0.3-q4_K_M,2,checklist,Latent print L1 is of value for comparison.,checklist_matching
+FP-D04,mistral:7b-instruct-v0.3-q4_K_M,3,checklist,Latent print L1 is of value for comparison.,checklist_matching

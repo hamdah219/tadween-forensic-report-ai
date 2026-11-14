@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "required": ["sections"],
+  "properties": {
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["heading", "text", "source_references"],
+        "properties": {
+          "heading": {
+            "type": "string",
+            "enum": [
+              "Items Received",
+              "Examination",
+              "Results",
+              "Limitations"
+            ]
+          },
+          "text": { "type": "string" },
+          "source_references": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

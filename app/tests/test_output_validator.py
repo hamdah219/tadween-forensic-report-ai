@@ -75,6 +75,41 @@ def test_v4_pass_and_fail() -> None:
     assert result.code == "critical_content_missing"
 
 
+def test_v4_accepts_inconclusive_lowercase_latent_print() -> None:
+    """V4 matches 'latent print {id}' case-insensitively (FP-D02 phrase)."""
+    findings = sample_findings()
+    findings["evidence_items"][0]["latents"] = [
+        {
+            "latent_id": "L1",
+            "location": "outer grip surface",
+            "suitability": "of_value",
+            "conclusion_category": "inconclusive",
+            "inconclusive_reason": "Insufficient quality or clarity.",
+            "reference_id": "R-02",
+            "finger_position": "left index",
+        },
+        {
+            "latent_id": "L2",
+            "location": "inner lever face",
+            "suitability": "of_value",
+            "conclusion_category": "inconclusive",
+            "inconclusive_reason": "Distortion.",
+            "reference_id": "R-02",
+            "finger_position": "left middle",
+        },
+    ]
+    sections = build_template_only_draft(findings, SAMPLE_PHRASES)
+    for section in sections:
+        if section["heading"] == "Conclusions":
+            section["text"] = (
+                "The examiner was unable to identify or exclude R-02 as the source "
+                "of latent print L1. Reason: Insufficient quality or clarity. "
+                "The examiner was unable to identify or exclude R-02 as the source "
+                "of latent print L2. Reason: Distortion."
+            )
+    assert v4_one_conclusion(sections, findings).ok
+
+
 def test_v5_pass_and_fail() -> None:
     """V5 passes on exact template phrases; fails on altered wording."""
     findings = sample_findings()
@@ -88,21 +123,120 @@ def test_v5_pass_and_fail() -> None:
     assert result.code == "critical_content_missing"
 
 
-def test_v5_rejects_conclusion_terms_in_results() -> None:
-    """V5 fails when Results uses the real-draft conclusion wording."""
+def test_v5_results_matching_identification_passes() -> None:
+    """Results may describe source identification when that is the examiner category."""
     findings = sample_findings()
     sections = _valid_sections()
     for section in sections:
         if section["heading"] == "Results":
             section["text"] = (
-                "Latent L2, located on the lower body of the glass tumbler, "
-                "was clear and provided a source identification to R-01, right thumb."
+                "Latent print L1 is of no value for comparison. Location: rim. "
+                "Latent print L2 is of value for comparison. Location: lower body. "
+                "Comparison of latent print L2 provided a source identification to R-01."
+            )
+    assert v5_phrase_match(sections, findings, SAMPLE_PHRASES).ok
+
+
+def test_v5_results_inconclusive_wording_passes() -> None:
+    """An inconclusive latent described as inconclusive in Results passes."""
+    findings = sample_findings()
+    findings["evidence_items"][0]["latents"][1]["conclusion_category"] = "inconclusive"
+    findings["evidence_items"][0]["latents"][1]["inconclusive_reason"] = "Distortion."
+    sections = build_template_only_draft(findings, SAMPLE_PHRASES)
+    for section in sections:
+        if section["heading"] == "Results":
+            section["text"] = (
+                "Latent print L1 is of no value for comparison. "
+                "Latent print L2 is of value for comparison. "
+                "Comparison of latent print L2 with R-01 was inconclusive."
+            )
+    assert v5_phrase_match(sections, findings, SAMPLE_PHRASES).ok
+
+
+def test_v5_results_wrong_outcome_fails() -> None:
+    """Inconclusive latent described as identified to R-02 in Results fails."""
+    findings = sample_findings()
+    findings["evidence_items"][0]["latents"][1]["conclusion_category"] = "inconclusive"
+    findings["evidence_items"][0]["latents"][1]["inconclusive_reason"] = "Distortion."
+    findings["evidence_items"][0]["latents"][1]["reference_id"] = "R-02"
+    sections = build_template_only_draft(findings, SAMPLE_PHRASES)
+    for section in sections:
+        if section["heading"] == "Results":
+            section["text"] = (
+                "Latent print L1 is of no value for comparison. "
+                "Latent print L2 is of value for comparison. "
+                "Latent print L2 was identified to R-02."
             )
     result = v5_phrase_match(sections, findings, SAMPLE_PHRASES)
     assert not result.ok
     assert result.code == "critical_content_missing"
     assert result.validator == "V5"
-    assert "identification" in result.message
+
+
+def test_v5_results_identification_when_not_selected_fails() -> None:
+    """'provided a source identification to R-01' fails when category is not identification."""
+    findings = sample_findings()
+    findings["evidence_items"][0]["latents"][1]["conclusion_category"] = "source_exclusion"
+    sections = build_template_only_draft(findings, SAMPLE_PHRASES)
+    for section in sections:
+        if section["heading"] == "Results":
+            section["text"] = (
+                "Latent print L1 is of no value for comparison. "
+                "Latent print L2 is of value for comparison. "
+                "Latent L2 was clear and provided a source identification to R-01."
+            )
+    result = v5_phrase_match(sections, findings, SAMPLE_PHRASES)
+    assert not result.ok
+    assert result.code == "critical_content_missing"
+    assert result.validator == "V5"
+
+
+def test_v5_allows_identified_without_reference_in_examination() -> None:
+    """False-positive phrase: 'Two latent prints were identified' passes."""
+    findings = sample_findings()
+    sections = _valid_sections()
+    for section in sections:
+        if section["heading"] == "Examination":
+            section["text"] += " Two latent prints were identified on the item."
+    assert v5_phrase_match(sections, findings, SAMPLE_PHRASES).ok
+
+
+def test_v5_rejects_identified_with_reference_in_examination() -> None:
+    """True failure: identified with a reference ID in Examination fails."""
+    findings = sample_findings()
+    sections = _valid_sections()
+    for section in sections:
+        if section["heading"] == "Examination":
+            section["text"] += (
+                " L2 was identified as a right thumb print and was compared to reference R-01."
+            )
+    result = v5_phrase_match(sections, findings, SAMPLE_PHRASES)
+    assert not result.ok
+    assert result.validator == "V5"
+
+
+def test_v5_allows_case_specific_limitation_with_identification() -> None:
+    """Case-specific limitation may contain 'identification'."""
+    findings = sample_findings(
+        case_specific_limitations=(
+            "Latent L1 shows limited ridge detail near the tip; "
+            "the identification rests on a small clear area."
+        ),
+    )
+    sections = build_template_only_draft(findings, SAMPLE_PHRASES)
+    assert v5_phrase_match(sections, findings, SAMPLE_PHRASES).ok
+
+
+def test_v5_rejects_extra_limitation_with_identification() -> None:
+    """A non-examiner Limitations sentence with identification fails."""
+    findings = sample_findings()
+    sections = _valid_sections()
+    for section in sections:
+        if section["heading"] == "Limitations":
+            section["text"] += " The identification rests on a small clear area."
+    result = v5_phrase_match(sections, findings, SAMPLE_PHRASES)
+    assert not result.ok
+    assert result.validator == "V5"
 
 
 def test_v6_pass_and_fail() -> None:

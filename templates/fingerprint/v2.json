@@ -1,0 +1,404 @@
+{
+  "report_type": "fingerprint",
+  "version_no": 2,
+  "prompt_version": "fingerprint/v2",
+  "section_list": [
+    "Report header",
+    "Request and purpose",
+    "Items received",
+    "Examination method",
+    "Results",
+    "Conclusions (expert opinion)",
+    "Limitations and qualifications",
+    "Review and authorisation",
+    "Appendices (out of scope for the prototype)"
+  ],
+  "form_schema": {
+    "fields": [
+      {
+        "section": "1. Header",
+        "field": "Report title (\"Fingerprint Examination Report\")",
+        "type": "fixed text",
+        "required": "Yes",
+        "filled_by": "Template",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "1. Header",
+        "field": "Report number (unique)",
+        "type": "ID",
+        "required": "Yes",
+        "filled_by": "System",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "1. Header",
+        "field": "Case / reference number",
+        "type": "text",
+        "required": "Yes",
+        "filled_by": "Examiner (manual entry in the prototype)",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "1. Header",
+        "field": "Laboratory name and section",
+        "type": "fixed text",
+        "required": "Yes",
+        "filled_by": "Template",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "1. Header",
+        "field": "Accreditation statement",
+        "type": "fixed text",
+        "required": "Yes",
+        "filled_by": "Template",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "1. Header",
+        "field": "Date of issue",
+        "type": "date",
+        "required": "Yes",
+        "filled_by": "System on approval",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "1. Header",
+        "field": "Page \"x of y\" and end-of-report marker",
+        "type": "auto",
+        "required": "Yes",
+        "filled_by": "System",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "2. Request",
+        "field": "Requesting agency / unit",
+        "type": "text",
+        "required": "Yes",
+        "filled_by": "Examiner (manual entry in the prototype)",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "2. Request",
+        "field": "Request date and reference",
+        "type": "date / text",
+        "required": "Yes",
+        "filled_by": "Examiner (manual entry in the prototype)",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "2. Request",
+        "field": "Examination requested",
+        "type": "text",
+        "required": "Yes",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "2. Request",
+        "field": "Background information supplied, with its source",
+        "type": "text",
+        "required": "If any",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "3. Items",
+        "field": "Item ID",
+        "type": "ID",
+        "required": "Yes",
+        "filled_by": "Examiner",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "3. Items",
+        "field": "Description (lifted latent, photograph, ten-print card)",
+        "type": "text",
+        "required": "Yes",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "3. Items",
+        "field": "Condition / seal on receipt",
+        "type": "text",
+        "required": "Yes",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "3. Items",
+        "field": "Date received; chain-of-custody reference",
+        "type": "date / ref",
+        "required": "Yes",
+        "filled_by": "Examiner (manual entry in the prototype)",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "3. Items",
+        "field": "Reference prints: person ID, finger/palm positions",
+        "type": "text",
+        "required": "If comparison",
+        "filled_by": "Examiner",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "4. Method",
+        "field": "Method / SOP reference (ACE-V)",
+        "type": "dropdown",
+        "required": "Yes",
+        "filled_by": "Examiner",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "4. Method",
+        "field": "Development or enhancement techniques used",
+        "type": "multi-select",
+        "required": "If applied",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "4. Method",
+        "field": "Equipment / imaging system",
+        "type": "text",
+        "required": "Optional",
+        "filled_by": "Examiner",
+        "ai_may_draft": "No (only equipment entered here may appear in the report)"
+      },
+      {
+        "section": "4. Method",
+        "field": "Database search (AFIS) and outcome",
+        "type": "dropdown + text",
+        "required": "If applied",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "4. Method",
+        "field": "Examiner name; verifier name",
+        "type": "text",
+        "required": "Yes",
+        "filled_by": "System",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "4. Method",
+        "field": "Verification outcome",
+        "type": "dropdown: agreed / disagreed",
+        "required": "Yes",
+        "filled_by": "Verifier",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "4. Method",
+        "field": "Blind verification",
+        "type": "dropdown: yes / no",
+        "required": "Yes",
+        "filled_by": "Verifier",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "4. Method",
+        "field": "Disagreement resolution",
+        "type": "text",
+        "required": "If disagreed",
+        "filled_by": "Supervisor",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "4. Method",
+        "field": "Dates of examination",
+        "type": "date range",
+        "required": "Yes",
+        "filled_by": "Examiner",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "4. Method",
+        "field": "Deviations from method",
+        "type": "text",
+        "required": "If any",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "5. Results",
+        "field": "Per latent: latent ID and location on item",
+        "type": "text",
+        "required": "Yes",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "5. Results",
+        "field": "Suitability: of value / of no value for comparison",
+        "type": "dropdown",
+        "required": "Yes",
+        "filled_by": "Examiner",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "5. Results",
+        "field": "Compared against (which reference, which positions)",
+        "type": "text",
+        "required": "If of value",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "5. Results",
+        "field": "Comparison outcome description (AI wording, must match the examiner's category)",
+        "type": "text",
+        "required": "If of value",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only"
+      },
+      {
+        "section": "6. Conclusions",
+        "field": "Per latent of value: conclusion category",
+        "type": "controlled list (Part C)",
+        "required": "Yes",
+        "filled_by": "Examiner only",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "6. Conclusions",
+        "field": "Conclusion statement",
+        "type": "controlled phrase + IDs",
+        "required": "Yes",
+        "filled_by": "Template",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "6. Conclusions",
+        "field": "Reason for inconclusive",
+        "type": "dropdown + text",
+        "required": "If inconclusive",
+        "filled_by": "Examiner",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "7. Limitations",
+        "field": "Standard limitation statements",
+        "type": "fixed text",
+        "required": "Yes",
+        "filled_by": "Template",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "7. Limitations",
+        "field": "Case-specific limitations",
+        "type": "text",
+        "required": "If any",
+        "filled_by": "Examiner",
+        "ai_may_draft": "Wording only (must be kept)"
+      },
+      {
+        "section": "8. Review",
+        "field": "Technical reviewer; date",
+        "type": "text / date",
+        "required": "Yes",
+        "filled_by": "System",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "8. Review",
+        "field": "Administrative reviewer; date",
+        "type": "text / date",
+        "required": "Yes",
+        "filled_by": "System",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "8. Review",
+        "field": "Authorised by (signatory)",
+        "type": "text",
+        "required": "Yes",
+        "filled_by": "Supervisor",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "8. Review",
+        "field": "Amendment history (supersedes report no., reason)",
+        "type": "text",
+        "required": "If reissued",
+        "filled_by": "System",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "8. Review",
+        "field": "Drafting assistance disclosure",
+        "type": "fixed text",
+        "required": "Per laboratory policy",
+        "filled_by": "Template",
+        "ai_may_draft": "No"
+      },
+      {
+        "section": "9. Appendices",
+        "field": "Images, charted comparisons, item photos",
+        "type": "attachments",
+        "required": "Out of scope for the prototype",
+        "filled_by": "—",
+        "ai_may_draft": "No"
+      }
+    ]
+  },
+  "conclusion_phrases": {
+    "suitability": [
+      "Latent print [L-ID] is of value for comparison.",
+      "Latent print [L-ID] is of no value for comparison."
+    ],
+    "categories": {
+      "source_identification": "Latent print [L-ID] on item [I-ID] and the [finger position] of [reference ID] originated from the same source.",
+      "source_exclusion": "Latent print [L-ID] and the reference prints of [reference ID] originated from different sources.",
+      "inconclusive": "The examiner was unable to identify or exclude [reference ID] as the source of latent print [L-ID]."
+    },
+    "inconclusive_reasons": [
+      "Insufficient quality or clarity.",
+      "Reference prints missing the areas needed (state which, for example palms or fingertips).",
+      "Distortion.",
+      "Other (free text)."
+    ],
+    "standard_limitations": [
+      "Results relate only to the items examined.",
+      "Laboratory standard limitations per SOP."
+    ],
+    "prohibited_phrases": [
+      "individualize",
+      "individualization",
+      "to the exclusion of all other sources",
+      "infallible",
+      "zero error rate",
+      "match",
+      "100% certain",
+      "positive identification",
+      "scientific certainty"
+    ],
+    "examination_sentence": "Examined by {examiner} on {date}. Verified by {verifier}.",
+    "equipment_and_methods": [
+      "microscope",
+      "digital microscope",
+      "cyanoacrylate",
+      "CA",
+      "BY40",
+      "basic yellow 40",
+      "ninhydrin",
+      "DFO",
+      "1,8-diazafluoren-9-one",
+      "AFIS",
+      "laser",
+      "ALS",
+      "alternate light source",
+      "powder",
+      "adhesive-side powder"
+    ],
+    "equipment_and_methods_synonyms": [
+      ["ALS", "alternate light source"],
+      ["CA", "cyanoacrylate"],
+      ["BY40", "basic yellow 40"],
+      ["DFO", "1,8-diazafluoren-9-one"]
+    ]
+  }
+}

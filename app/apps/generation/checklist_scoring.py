@@ -2,12 +2,32 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 
 def draft_text(sections: list[dict[str, Any]]) -> str:
     """Concatenate section texts for checklist matching."""
     return "\n".join(str(section.get("text") or "") for section in sections)
+
+
+def _normalize_location(value: str) -> str:
+    """Lowercase and strip light punctuation for location near-matches."""
+    cleaned = re.sub(r"[^\w\s]", " ", (value or "").lower())
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def location_present(text: str, location: str) -> bool:
+    """
+    Exact location match, or a small variant (case/punctuation/spacing).
+
+    IDs, suitability, conclusions, and limitations stay exact elsewhere.
+    """
+    if location in text:
+        return True
+    needle = _normalize_location(location)
+    haystack = _normalize_location(text)
+    return bool(needle) and needle in haystack
 
 
 def checklist_coverage(
@@ -36,7 +56,7 @@ def checklist_coverage(
     for latent_id in checklist.get("latent_ids") or []:
         _check(f"latent:{latent_id}", str(latent_id) in text)
     for location in checklist.get("locations") or []:
-        _check(f"location:{location}", str(location) in text)
+        _check(f"location:{location}", location_present(text, str(location)))
     for suit in checklist.get("suitabilities") or []:
         if ":" not in str(suit):
             _check(f"suitability:{suit}", str(suit).lower() in text_lower)

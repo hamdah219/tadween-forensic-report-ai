@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from apps.generation.conclusions import build_conclusions_section, suitability_sentence
+from apps.generation.results import comparison_outcome_sentence
 from apps.generation.system_fields import examination_system_sentence
 
 
@@ -46,8 +47,16 @@ def build_template_only_draft(
             latent_id = str(latent.get("latent_id", ""))
             location = str(latent.get("location", ""))
             sentence = suitability_sentence(latent, conclusion_phrases)
+            parts: list[str] = []
             if sentence:
-                result_lines.append(f"{sentence} Location: {location}.")
+                parts.append(sentence)
+            if location:
+                parts.append(f"Location: {location}.")
+            outcome = comparison_outcome_sentence(item_id, latent)
+            if outcome:
+                parts.append(outcome)
+            if parts:
+                result_lines.append(" ".join(parts))
             if latent_id:
                 result_refs.append(latent_id)
             if item_id:

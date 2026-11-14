@@ -138,4 +138,4 @@ uv sync
 uv run python run_eval.py
 ```
 
-This runs the 4 development cases × 2 models × seeds 1–3 (24 AI drafts) plus one template-only draft per case. It reuses the production pipeline under `app/`. Outputs land in `evaluator/out/` (`summary_dev.csv`, `expert_scoring_dev.csv`, `champion.md`, draft JSON). Results are logged to MLflow experiment `tadween-dev-comparison`. Held-out cases are not run.
+This runs the 4 development cases × 2 models × seeds 1–3 (24 AI drafts) plus one template-only draft per case. It reuses the production pipeline under `app/` with prompt `fingerprint/v2`, validators v2, and dataset tag `dataset-v1.2`. Outputs land in `evaluator/out/` (`summary_dev_v2.csv`, `expert_scoring_dev_v2.csv`, `failure_analysis_dev_v2.csv`, `champion.md`). Results are logged to MLflow experiment `tadween-dev-comparison` (v1 runs are kept). Held-out cases are not run.

@@ -9,6 +9,8 @@ from typing import Any
 
 from apps.findings.validation import (
     CONCLUSION_INCONCLUSIVE,
+    CONCLUSION_SOURCE_EXCLUSION,
+    CONCLUSION_SOURCE_ID,
     SUITABILITY_OF_NO_VALUE,
     SUITABILITY_OF_VALUE,
 )
@@ -56,16 +58,43 @@ NARRATIVE_HEADINGS = (
     "Limitations",
 )
 
-# Conclusion language must stay in Conclusions only (extended V5).
+# Conclusion terms used by V5 narrative checks (longest phrases first where needed).
 CONCLUSION_TERMS_IN_NARRATIVE = (
+    "different sources",
+    "same source",
+    "source identification",
+    "source exclusion",
     "identification",
     "identified",
     "exclusion",
     "excluded",
-    "same source",
-    "different sources",
     "inconclusive",
 )
+
+# Results comparison-outcome markers per examiner category (consistency rule).
+_RESULTS_CATEGORY_MARKERS: dict[str, tuple[str, ...]] = {
+    CONCLUSION_SOURCE_ID: (
+        "source identification",
+        "same source",
+        "identified to",
+        "identified as",
+        "identification to",
+        "identification",
+        "identified",
+    ),
+    CONCLUSION_SOURCE_EXCLUSION: (
+        "source exclusion",
+        "different sources",
+        "exclusion",
+        "excluded",
+    ),
+    CONCLUSION_INCONCLUSIVE: (
+        "unable to identify or exclude",
+        "inconclusive",
+    ),
+}
+
+_REF_ID_IN_SENTENCE = re.compile(r"\bR-?\d+\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -239,6 +268,63 @@ def v3_references(
     return ValidationResult(True, validator="V3")
 
 
+def _count_latent_print_mentions(text: str, latent_id: str) -> int:
+    """Count 'latent print {id}' mentions case-insensitively."""
+    pattern = re.compile(
+        rf"\blatent\s+print\s+{re.escape(latent_id)}\b",
+        re.IGNORECASE,
+    )
+    return len(pattern.findall(text or ""))
+
+
+def _split_sentences(text: str) -> list[str]:
+    """Split text into sentences on . ! ? boundaries."""
+    parts = re.split(r"(?<=[.!?])\s+", (text or "").strip())
+    return [part.strip() for part in parts if part.strip()]
+
+
+def _normalize_limitation(text: str) -> str:
+    """Lowercase and collapse whitespace for near-match checks."""
+    return re.sub(r"\s+", " ", (text or "").strip().lower())
+
+
+def _limitation_near_match(sentence: str, case_specific: str) -> bool:
+    """True when sentence is the examiner limitation (exact or near)."""
+    a = _normalize_limitation(sentence)
+    b = _normalize_limitation(case_specific)
+    if not a or not b:
+        return False
+    if a == b or a in b or b in a:
+        return True
+    tokens_a = set(a.split())
+    tokens_b = set(b.split())
+    if not tokens_a:
+        return False
+    return (len(tokens_a & tokens_b) / len(tokens_a)) >= 0.8
+
+
+def _markers_present(text_lower: str, markers: tuple[str, ...]) -> list[str]:
+    """Return markers found in text (longest first to avoid partial double-counts)."""
+    found: list[str] = []
+    remaining = text_lower
+    for marker in sorted(markers, key=len, reverse=True):
+        if marker in remaining:
+            found.append(marker)
+            remaining = remaining.replace(marker, " ")
+    return found
+
+
+def _results_text_for_latent(results_text: str, latent_id: str) -> str:
+    """Concatenate Results sentences that mention this latent ID."""
+    lid = latent_id.lower()
+    matched = [
+        sentence
+        for sentence in _split_sentences(results_text)
+        if lid in sentence.lower()
+    ]
+    return " ".join(matched).lower()
+
+
 def v4_one_conclusion(
     sections: list[dict[str, Any]],
     findings: dict[str, Any],
@@ -253,7 +339,7 @@ def v4_one_conclusion(
             if not isinstance(latent, dict):
                 continue
             latent_id = str(latent.get("latent_id", ""))
-            count = text.count(f"Latent print {latent_id}")
+            count = _count_latent_print_mentions(text, latent_id)
             if latent.get("suitability") == SUITABILITY_OF_VALUE:
                 if count != 1:
                     return ValidationResult(
@@ -273,30 +359,136 @@ def v4_one_conclusion(
     return ValidationResult(True, validator="V4")
 
 
+def _v5_results_consistency(
+    results_text: str,
+    findings: dict[str, Any],
+) -> ValidationResult:
+    """
+    Results may describe comparison outcomes, but each must match the examiner category.
+    """
+    all_markers = tuple(
+        marker
+        for markers in _RESULTS_CATEGORY_MARKERS.values()
+        for marker in markers
+    )
+    for item in findings.get("evidence_items") or []:
+        if not isinstance(item, dict):
+            continue
+        for latent in item.get("latents") or []:
+            if not isinstance(latent, dict):
+                continue
+            latent_id = str(latent.get("latent_id", ""))
+            blob = _results_text_for_latent(results_text, latent_id)
+            if not blob:
+                continue
+            present = _markers_present(blob, all_markers)
+            if not present:
+                continue
+            if latent.get("suitability") == SUITABILITY_OF_NO_VALUE:
+                return ValidationResult(
+                    False,
+                    "critical_content_missing",
+                    f"Results states a comparison outcome for of-no-value latent {latent_id}",
+                    "V5",
+                )
+            category = str(latent.get("conclusion_category") or "")
+            allowed = _RESULTS_CATEGORY_MARKERS.get(category, ())
+            for marker in present:
+                if marker not in allowed:
+                    return ValidationResult(
+                        False,
+                        "critical_content_missing",
+                        (
+                            f"Results outcome for {latent_id} does not match "
+                            f"examiner category {category!r} (found {marker!r})"
+                        ),
+                        "V5",
+                    )
+    return ValidationResult(True, validator="V5")
+
+
+def _v5_items_examination(text: str, heading: str) -> ValidationResult:
+    """
+    Items Received / Examination: conclusion term fails only with R-xx or 'source'.
+    """
+    for sentence in _split_sentences(text):
+        lower = sentence.lower()
+        has_term = any(term in lower for term in CONCLUSION_TERMS_IN_NARRATIVE)
+        if not has_term:
+            continue
+        if _REF_ID_IN_SENTENCE.search(sentence) or re.search(r"\bsource\b", lower):
+            term = next(t for t in CONCLUSION_TERMS_IN_NARRATIVE if t in lower)
+            return ValidationResult(
+                False,
+                "critical_content_missing",
+                f"Conclusion term {term!r} with reference/source in {heading}",
+                "V5",
+            )
+    return ValidationResult(True, validator="V5")
+
+
+def _v5_limitations(
+    text: str,
+    findings: dict[str, Any],
+) -> ValidationResult:
+    """
+    Limitations: conclusion terms only inside the examiner case-specific limitation.
+    """
+    case_specific = str(findings.get("case_specific_limitations") or "").strip()
+    for sentence in _split_sentences(text):
+        lower = sentence.lower()
+        has_term = any(term in lower for term in CONCLUSION_TERMS_IN_NARRATIVE)
+        if not has_term:
+            continue
+        if case_specific and _limitation_near_match(sentence, case_specific):
+            continue
+        term = next(t for t in CONCLUSION_TERMS_IN_NARRATIVE if t in lower)
+        return ValidationResult(
+            False,
+            "critical_content_missing",
+            f"Conclusion term {term!r} outside case-specific limitation in Limitations",
+            "V5",
+        )
+    return ValidationResult(True, validator="V5")
+
+
 def v5_phrase_match(
     sections: list[dict[str, Any]],
     findings: dict[str, Any],
     conclusion_phrases: dict[str, Any],
 ) -> ValidationResult:
     """
-    V5: each conclusion phrase matches its category word for word.
+    V5 consistency rule plus exact Conclusions phrase match.
 
-    Narrative sections must not contain conclusion terms (identification,
-    identified, exclusion, excluded, same source, different sources, inconclusive).
+    Results may describe the comparison outcome when it matches the examiner
+    category. Items Received / Examination ban conclusion terms only when the
+    same sentence also has a reference ID or the word source. Limitations allow
+    conclusion terms only inside the examiner's case-specific limitation text.
     """
-    for section in sections:
-        heading = section.get("heading")
-        if heading not in NARRATIVE_HEADINGS:
+    items = _section_by_heading(sections, "Items Received")
+    exam = _section_by_heading(sections, "Examination")
+    results = _section_by_heading(sections, "Results")
+    limitations = _section_by_heading(sections, "Limitations")
+
+    for heading, section in (
+        ("Items Received", items),
+        ("Examination", exam),
+    ):
+        if section is None:
             continue
-        narrative = str(section.get("text") or "").lower()
-        for term in CONCLUSION_TERMS_IN_NARRATIVE:
-            if term in narrative:
-                return ValidationResult(
-                    False,
-                    "critical_content_missing",
-                    f"Conclusion term {term!r} must not appear in {heading}",
-                    "V5",
-                )
+        check = _v5_items_examination(str(section.get("text") or ""), heading)
+        if not check.ok:
+            return check
+
+    if results is not None:
+        check = _v5_results_consistency(str(results.get("text") or ""), findings)
+        if not check.ok:
+            return check
+
+    if limitations is not None:
+        check = _v5_limitations(str(limitations.get("text") or ""), findings)
+        if not check.ok:
+            return check
 
     conclusions = _section_by_heading(sections, "Conclusions")
     text = (conclusions or {}).get("text", "") or ""

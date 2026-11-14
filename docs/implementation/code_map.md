@@ -226,7 +226,13 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `app/apps/generation/eval_pipeline.py` runs the same AI and template-only draft path as the worker, so the host evaluator and production share one implementation.
 
-`app/apps/generation/checklist_scoring.py` scores critical-checklist coverage for each draft (items, latents, locations, suitabilities, conclusions, limitations).
+`app/apps/generation/results.py` inserts software-built suitability sentences into Results and builds detailed comparison-outcome wording for template-only drafts and references.
+
+`app/apps/generation/checklist_scoring.py` scores critical-checklist coverage for each draft (items, latents, locations, suitabilities, conclusions, limitations). Locations allow small punctuation/case variants; other checklist fields stay exact.
+
+`prompts/fingerprint/v2/` is prompt version 2 (prefer developed/located; Results outcomes must match the examiner category). `v1/` is unchanged.
+
+`templates/fingerprint/v2.json` is template version 2 with the Results comparison-outcome field and `prompt_version` fingerprint/v2.
 
 `app/tadween/settings/eval_cli.py` is a sqlite Django settings module for the host evaluator. It does not use PostgreSQL.
 

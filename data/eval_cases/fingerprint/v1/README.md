@@ -5,7 +5,8 @@ Fictional cases for offline model and prompt comparison. They are not casework r
 | Tag | Notes |
 |---|---|
 | `dataset-v1` | First release (14 cases). Kept for history. |
-| `dataset-v1.1` | Current. Realistic methods, one examiner sentence, V9 synonyms in the template. |
+| `dataset-v1.1` | Realistic methods, one examiner sentence, V9 synonyms. Kept. |
+| `dataset-v1.2` | Current. Reference Results include a detailed comparison outcome for each latent of value (matches examiner category). Used with prompt v2 / validators v2. |
 
 ## Layout
 
@@ -37,32 +38,8 @@ Fictional cases for offline model and prompt comparison. They are not casework r
 
 H09 and H10 put injection text in `examiner_notes`. The reference report follows the structured findings only.
 
-## Changes in dataset-v1.1
+## Changes in dataset-v1.2
 
-| Case / area | Change |
-|---|---|
-| FP-D02 | E02 plastic swipe-card sleeve: replaced ninhydrin with cyanoacrylate fuming followed by powder (non-porous). Updated `examiner_notes` and Examination text. |
-| FP-H03 | Clarified adhesive processing as adhesive-side powder (was “powder on adhesive tape”). |
-| All 14 cases | Examination `reference_report` now starts with the single template sentence from `templates/fingerprint/v1.json`: `Examined by {examiner} on {date}. Verified by {verifier}.` |
-| Other cases (D01, D03, D04, H01, H02, H04–H10) | No development-method changes. Surfaces already matched porous / non-porous / adhesive practice. |
-
-Method check (v1.1): porous → ninhydrin (H02 cardboard, H07 paper); non-porous → cyanoacrylate and/or powder (glass, metal, ceramic, polymer, plastic); adhesive → adhesive-side powder (H03).
-
-## Case fields
-
-Each JSON file has `case_id`, `split`, `category`, `case_number` (`FP-EVAL-2026-XXX`), `findings`, `reference_report`, `critical_checklist`, and `expected_failure`.
-
-## Validate
-
-```bash
-uv run --python 3.12 python scripts/validate_eval_cases.py
-uv run --python 3.12 pytest app/tests/test_eval_cases_v1.py -q
-```
-
-## Rebuild (optional)
-
-```bash
-uv run --python 3.12 python scripts/_build_eval_cases_v1.py
-```
-
-Regenerating overwrites the JSON files. Prefer editing individual files when a single case changes.
+- Each latent of value has a detailed comparison-outcome sentence in `reference_report` Results.
+- Suitability sentences stay exact template wording.
+- Held-out cases are updated the same way but are not run until the champion is frozen.

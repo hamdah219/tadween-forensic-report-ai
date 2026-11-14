@@ -13,6 +13,7 @@ from apps.generation.output_validator import ValidationResult, validate_all
 from apps.generation.placeholders import pseudonymize, restore
 from apps.generation.prompt_builder import build_prompt
 from apps.generation.references import sanitize_source_references
+from apps.generation.results import ensure_suitability_in_results
 from apps.generation.system_fields import (
     findings_for_model,
     insert_examination_system_sentence,
@@ -69,7 +70,7 @@ def run_ai_pipeline(
     *,
     model: str,
     seed: int,
-    prompt_version: str = "fingerprint/v1",
+    prompt_version: str = "fingerprint/v2",
     report_type: str = "fingerprint",
     base_url: str | None = None,
 ) -> tuple[list[dict[str, Any]], ValidationResult, dict[str, Any]]:
@@ -103,6 +104,7 @@ def run_ai_pipeline(
     model_sections = sanitize_source_references(model_sections, findings)
     merged = merge_conclusions(model_sections, findings, phrases)
     sections = restore_section_texts(merged, mapping)
+    sections = ensure_suitability_in_results(sections, findings, phrases)
     sections = assemble_limitations_section(sections, findings, phrases)
     sections = insert_examination_system_sentence(
         sections,

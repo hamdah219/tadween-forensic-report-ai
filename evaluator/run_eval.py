@@ -24,8 +24,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = REPO_ROOT / "app"
 OUT_DIR = Path(__file__).resolve().parent / "out"
 CASE_ROOT = REPO_ROOT / "data" / "eval_cases" / "fingerprint" / "v1"
-TEMPLATE_PATH = REPO_ROOT / "templates" / "fingerprint" / "v1.json"
-DATASET_TAG = "dataset-v1.1"
+TEMPLATE_PATH = REPO_ROOT / "templates" / "fingerprint" / "v2.json"
+DATASET_TAG = "dataset-v1.2"
+PROMPT_VERSION = "fingerprint/v2"
+VALIDATORS_TAG = "validators_v2"
 MLFLOW_URI = os.environ.get("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")
 EXPERIMENT_NAME = "tadween-dev-comparison"
 SEEDS = (1, 2, 3)
@@ -119,7 +121,7 @@ def run_one_ai(
             phrases,
             model=model,
             seed=seed,
-            prompt_version="fingerprint/v1",
+            prompt_version=PROMPT_VERSION,
             report_type="fingerprint",
             base_url="http://127.0.0.1:11434",
         )
@@ -404,8 +406,10 @@ def log_mlflow(
                 {
                     "model_tag": model_info["tag"],
                     "model_id": model_info["id"],
-                    "prompt_version": "fingerprint/v1",
-                    "template_version": "fingerprint:1",
+                    "prompt_version": PROMPT_VERSION,
+                    "prompt_v2": "true",
+                    "validators_tag": VALIDATORS_TAG,
+                    "template_version": "fingerprint:2",
                     "dataset_tag": DATASET_TAG,
                     "code_commit": commit,
                     "temperature": "0.2",
@@ -439,8 +443,10 @@ def log_mlflow(
             {
                 "model_tag": "template_only",
                 "model_id": "none",
-                "prompt_version": "fingerprint/v1",
-                "template_version": "fingerprint:1",
+                "prompt_version": PROMPT_VERSION,
+                "prompt_v2": "true",
+                "validators_tag": VALIDATORS_TAG,
+                "template_version": "fingerprint:2",
                 "dataset_tag": DATASET_TAG,
                 "code_commit": commit,
                 "temperature": "n/a",
@@ -475,6 +481,8 @@ def write_champion_md(path: Path, champ: dict[str, Any], reason: str, commit: st
                 "# Champion (development comparison)",
                 "",
                 f"- Dataset tag: `{DATASET_TAG}`",
+                f"- Prompt version: `{PROMPT_VERSION}`",
+                f"- Validators tag: `{VALIDATORS_TAG}`",
                 f"- Code commit: `{commit}`",
                 f"- Champion model: `{champ['model']}`",
                 f"- Case-level pass rate: {champ['case_level_pass_rate']:.0%} "
@@ -517,6 +525,127 @@ def update_decisions_locked(champ_model: str, reason: str) -> None:
             return
         raise RuntimeError("Could not find Champion row in decisions_locked.md to update")
     path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def _split_sentences(text: str) -> list[str]:
+    """Split text into sentences for failure classification."""
+    import re
+
+    parts = re.split(r"(?<=[.!?])\s+", (text or "").strip())
+    return [part.strip() for part in parts if part.strip()]
+
+
+def classify_ai_failures(all_results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    Classify each AI draft failure for diagnosis CSVs.
+
+    Uses the same three labels as the v1 diagnosis: true_failure,
+    validator_false_positive, checklist_matching.
+    """
+    import re
+
+    rows: list[dict[str, Any]] = []
+    for result in all_results:
+        if result.get("source") != "ai_draft":
+            continue
+        sections = result.get("sections") or []
+        by_heading = {s.get("heading"): s for s in sections if isinstance(s, dict)}
+        if not result.get("validator_ok"):
+            name = result.get("validator_name") or "unknown"
+            message = result.get("validator_message") or ""
+            offending = message
+            classification = "true_failure"
+            if name == "V4":
+                concl = (by_heading.get("Conclusions") or {}).get("text") or ""
+                offending = next(
+                    (
+                        sentence
+                        for sentence in _split_sentences(concl)
+                        if "latent print l1" in sentence.lower()
+                    ),
+                    concl[:240],
+                )
+                classification = "validator_false_positive"
+            elif name == "V5":
+                match = re.search(
+                    r"Conclusion term '([^']+)'.* in (.+)$",
+                    message,
+                )
+                term = match.group(1) if match else ""
+                heading = match.group(2) if match else ""
+                text = (by_heading.get(heading) or {}).get("text") or ""
+                for sentence in _split_sentences(text):
+                    if term and term.lower() in sentence.lower():
+                        offending = sentence
+                        break
+                else:
+                    # Results consistency failures: use Results text snippet.
+                    results = (by_heading.get("Results") or {}).get("text") or ""
+                    offending = next(iter(_split_sentences(results)), message)
+                low = offending.lower()
+                if heading in {"Items Received", "Examination"}:
+                    if (
+                        "were identified" in low
+                        or "was identified on" in low
+                        or "prints were identified" in low
+                    ) and "r-" not in low and "source" not in low:
+                        classification = "validator_false_positive"
+                    elif "identified as" in low or "identified to" in low:
+                        classification = "true_failure"
+                    else:
+                        classification = "true_failure"
+                elif "does not match examiner category" in message:
+                    classification = "true_failure"
+                elif "of-no-value" in message:
+                    classification = "true_failure"
+                elif heading == "Limitations":
+                    classification = "true_failure"
+                else:
+                    classification = "true_failure"
+            rows.append(
+                {
+                    "case": result["case_id"],
+                    "model": result["model"],
+                    "seed": result["seed"],
+                    "failing_validator": name,
+                    "offending_sentence": offending,
+                    "classification": classification,
+                }
+            )
+        elif not result.get("generation_pass"):
+            results = (by_heading.get("Results") or {}).get("text") or ""
+            offending = next(
+                (s for s in _split_sentences(results) if "value" in s.lower()),
+                results[:240],
+            )
+            rows.append(
+                {
+                    "case": result["case_id"],
+                    "model": result["model"],
+                    "seed": result["seed"],
+                    "failing_validator": "checklist",
+                    "offending_sentence": offending,
+                    "classification": "checklist_matching",
+                }
+            )
+    return rows
+
+
+def write_failure_analysis_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    """Write failure classification CSV."""
+    fieldnames = [
+        "case",
+        "model",
+        "seed",
+        "failing_validator",
+        "offending_sentence",
+        "classification",
+    ]
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
 
 
 def build_baseline(all_results: list[dict[str, Any]]) -> dict[str, Any]:
@@ -585,7 +714,7 @@ def main(argv: list[str] | None = None) -> int:
                 for seed in SEEDS:
                     logger.info("AI %s %s seed=%s", model, case["case_id"], seed)
                     all_results.append(run_one_ai(case, phrases, model=model, seed=seed))
-        (OUT_DIR / "all_results.json").write_text(
+        (OUT_DIR / "all_results_v2.json").write_text(
             json.dumps(all_results, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
@@ -593,21 +722,26 @@ def main(argv: list[str] | None = None) -> int:
     summaries = [summarize_model(all_results, m["tag"]) for m in MODELS]
     baseline = build_baseline(all_results)
 
-    summary_csv = OUT_DIR / "summary_dev.csv"
+    summary_csv = OUT_DIR / "summary_dev_v2.csv"
     write_summary_csv(summary_csv, summaries, baseline)
-    write_expert_scoring_csv(OUT_DIR / "expert_scoring_dev.csv", cases, all_results)
+    write_expert_scoring_csv(OUT_DIR / "expert_scoring_dev_v2.csv", cases, all_results)
+    failure_rows = classify_ai_failures(all_results)
+    write_failure_analysis_csv(OUT_DIR / "failure_analysis_dev_v2.csv", failure_rows)
 
     champ, reason = choose_champion(summaries)
     write_champion_md(OUT_DIR / "champion.md", champ, reason, commit)
-    update_decisions_locked(champ["model"], reason)
+    # Keep decisions_locked provisional until scores are meaningful; do not overwrite.
 
-    (OUT_DIR / "comparison_table.json").write_text(
+    (OUT_DIR / "comparison_table_v2.json").write_text(
         json.dumps(
             {
                 "models": summaries,
                 "template_only": baseline,
                 "champion": champ,
                 "reason": reason,
+                "dataset_tag": DATASET_TAG,
+                "prompt_version": PROMPT_VERSION,
+                "validators_tag": VALIDATORS_TAG,
             },
             indent=2,
         )
@@ -620,7 +754,7 @@ def main(argv: list[str] | None = None) -> int:
         summaries=summaries,
         baseline=baseline,
         all_results=all_results,
-        drafts_dir=drafts_dir,
+        drafts_dir=drafts_dir / "v2",
         summary_csv=summary_csv,
     )
 
@@ -635,6 +769,14 @@ def main(argv: list[str] | None = None) -> int:
             summary["generation_time_p90_s"],
             summary["mean_distinct_drafts"] or 0,
         )
+    class_counts: dict[str, dict[str, int]] = {}
+    for row in failure_rows:
+        class_counts.setdefault(row["model"], {})
+        class_counts[row["model"]][row["classification"]] = (
+            class_counts[row["model"]].get(row["classification"], 0) + 1
+        )
+    for model, counts in class_counts.items():
+        logger.info("failures %s %s", model, counts)
     return 0
 
 

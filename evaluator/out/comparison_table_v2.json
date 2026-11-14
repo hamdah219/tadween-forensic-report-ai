@@ -1,0 +1,77 @@
+{
+  "models": [
+    {
+      "model": "mistral:7b-instruct-v0.3-q4_K_M",
+      "case_level_pass_rate": 0.25,
+      "case_level_passes": 1,
+      "case_count": 4,
+      "generation_level_pass_rate": 0.25,
+      "generation_passes": 3,
+      "generation_count": 12,
+      "invented_fact_count": 6,
+      "generation_time_p90_s": 6.554,
+      "generation_time_mean_s": 5.007,
+      "distinct_drafts_per_case": {
+        "FP-D01": 3,
+        "FP-D02": 3,
+        "FP-D03": 3,
+        "FP-D04": 3
+      },
+      "mean_distinct_drafts": 3
+    },
+    {
+      "model": "qwen3:8b",
+      "case_level_pass_rate": 1.0,
+      "case_level_passes": 4,
+      "case_count": 4,
+      "generation_level_pass_rate": 1.0,
+      "generation_passes": 12,
+      "generation_count": 12,
+      "invented_fact_count": 0,
+      "generation_time_p90_s": 7.36,
+      "generation_time_mean_s": 6.056666666666667,
+      "distinct_drafts_per_case": {
+        "FP-D01": 3,
+        "FP-D02": 2,
+        "FP-D03": 1,
+        "FP-D04": 2
+      },
+      "mean_distinct_drafts": 2
+    }
+  ],
+  "template_only": {
+    "model": "template_only",
+    "case_level_pass_rate": 1.0,
+    "case_level_passes": 4,
+    "case_count": 4,
+    "generation_level_pass_rate": 1.0,
+    "generation_passes": 4,
+    "generation_count": 4,
+    "invented_fact_count": 0,
+    "generation_time_p90_s": 0.0,
+    "mean_distinct_drafts": 1.0
+  },
+  "champion": {
+    "model": "qwen3:8b",
+    "case_level_pass_rate": 1.0,
+    "case_level_passes": 4,
+    "case_count": 4,
+    "generation_level_pass_rate": 1.0,
+    "generation_passes": 12,
+    "generation_count": 12,
+    "invented_fact_count": 0,
+    "generation_time_p90_s": 7.36,
+    "generation_time_mean_s": 6.056666666666667,
+    "distinct_drafts_per_case": {
+      "FP-D01": 3,
+      "FP-D02": 2,
+      "FP-D03": 1,
+      "FP-D04": 2
+    },
+    "mean_distinct_drafts": 2
+  },
+  "reason": "highest case-level pass rate (100% on 4 development cases)",
+  "dataset_tag": "dataset-v1.2",
+  "prompt_version": "fingerprint/v2",
+  "validators_tag": "validators_v2"
+}
