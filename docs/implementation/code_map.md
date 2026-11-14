@@ -243,3 +243,5 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `evaluator/out/` holds comparison outputs (`summary_dev.csv`, `expert_scoring_dev.csv`, `champion.md`). Draft JSON under `out/drafts/` is gitignored.
 
 `evaluator/out/expert_check_sample.csv` is the sentence-level expert review sheet. Columns starting with `expert_` stay empty until a human reviewer fills them.
+
+`evaluator/compute_scorer_agreement.py` compares auto labels to the human reviewer on that sample, writes `evaluator/out/scorer_agreement.md`, and logs `agreement_` metrics to MLflow. The reviewer is a forensic expert (not a fingerprint specialist).
