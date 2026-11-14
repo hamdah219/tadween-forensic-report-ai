@@ -1,6 +1,15 @@
 {
   "seconds_until_ollama_up_0": 0.2,
+  "seconds_until_ollama_up_0_note": "not meaningful: ollama was already down at the first sample",
   "seconds_until_alert_firing": 70.7,
+  "detection_chain": {
+    "worker_checker_interval_s": 30,
+    "alert_rule_for_s": 60,
+    "grafana_evaluation_interval_s": 30,
+    "worst_case_s": 120,
+    "worst_case_formula": "30 s checker interval + 60 s alert rule + Grafana evaluation interval (30 s)",
+    "measured_alert_firing_s": 70.7
+  },
   "seconds_until_alert_resolves_after_restart": 31.1,
   "banner": {
     "unavailable_banner": true,

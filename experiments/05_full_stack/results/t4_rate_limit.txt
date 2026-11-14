@@ -1,8 +1,10 @@
-attempt_1=403
-attempt_2=403
-attempt_3=403
-attempt_4=403
-attempt_5=403
-attempt_6=429
-attempt_7=429
-attempt_8=429
+note: original POST-without-CSRF run saved as t4_rate_limit_csrf_only_note.txt (attempts 1-5 = 403 CSRF, 6+ = 429)
+method: GET /login/ for CSRF, wait 65s, then POST with valid CSRF + wrong password
+attempt_1=200 kind=login_form_with_error
+attempt_2=200 kind=login_form_with_error
+attempt_3=200 kind=login_form_with_error
+attempt_4=200 kind=login_form_with_error
+attempt_5=200 kind=login_form_with_error
+attempt_6=429 kind=rate_limited
+attempt_7=429 kind=rate_limited
+attempt_8=429 kind=rate_limited
