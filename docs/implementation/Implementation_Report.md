@@ -28,7 +28,7 @@ The proposal required a local AI-assisted report system with expert review, temp
 |---|---|---|
 | FR1–FR9 fingerprint workflow | Completed | Django apps, API, tests under `app/tests/` |
 | FR9 other report types | Not implemented | Only `templates/fingerprint/` exists |
-| NFR2/NFR3 load and queue | Partially completed | Exp 01; Exp 03 five-user CSV; queue limit in code |
+| NFR2/NFR3 load and queue | Completed (prototype) | Exp 03: 5 and 10 concurrent users all completed (max 34.3 s); 11th job → 503 queue_full with Retry-After: 30 |
 | NFR4 AI quality | Partially completed | Dev + held-out evaluator; gates failed on held-out |
 | Baseline expert time comparison | Not implemented | Evidence `business: pending` |
 | Arabic / bilingual | Not implemented | Out of scope |
