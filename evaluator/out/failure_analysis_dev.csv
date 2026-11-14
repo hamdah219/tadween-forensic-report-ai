@@ -1,0 +1,25 @@
+case,model,seed,failing_validator,offending_sentence,classification
+FP-D01,mistral:7b-instruct-v0.3-q4_K_M,1,V5,Two latent prints were identified: L1 on the outer rim and L2 on the lower body.,validator_false_positive
+FP-D01,mistral:7b-instruct-v0.3-q4_K_M,2,V5,Two latent prints were identified: L1 from the outer rim and L2 from the lower body.,validator_false_positive
+FP-D01,mistral:7b-instruct-v0.3-q4_K_M,3,V5,Two latent prints were identified on the item.,validator_false_positive
+FP-D02,mistral:7b-instruct-v0.3-q4_K_M,1,V4,The examiner was unable to identify or exclude R-02 as the source of latent print L1.,validator_false_positive
+FP-D02,mistral:7b-instruct-v0.3-q4_K_M,2,V4,The examiner was unable to identify or exclude R-02 as the source of latent print L1.,validator_false_positive
+FP-D02,mistral:7b-instruct-v0.3-q4_K_M,3,V4,The examiner was unable to identify or exclude R-02 as the source of latent print L1.,validator_false_positive
+FP-D03,mistral:7b-instruct-v0.3-q4_K_M,1,checklist,The latent print (L1) found on the handle exterior of the white ceramic mug (E01) was of no value for comparison.,checklist_matching
+FP-D03,mistral:7b-instruct-v0.3-q4_K_M,2,checklist,The latent print (L1) found on the handle exterior of the white ceramic mug (E01) was of no value for comparison purposes.,checklist_matching
+FP-D03,mistral:7b-instruct-v0.3-q4_K_M,3,checklist,The latent print (L1) found on the handle exterior of E01 ceramic mug was of no value for comparison purposes.,checklist_matching
+FP-D04,mistral:7b-instruct-v0.3-q4_K_M,1,V5,Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.,validator_false_positive
+FP-D04,mistral:7b-instruct-v0.3-q4_K_M,2,V5,Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.,validator_false_positive
+FP-D04,mistral:7b-instruct-v0.3-q4_K_M,3,V5,Latent L1 shows limited ridge detail near the tip; the identification rests on a small clear area.,validator_false_positive
+FP-D01,qwen3:8b,1,V5,"L1 was determined to be of no value, while L2 was identified as a right thumb print and was compared to reference R-01.",true_failure
+FP-D01,qwen3:8b,2,V5,"L1 was determined to be of no value, while L2 was identified as a right thumb print and was compared to reference_id: R-01.",true_failure
+FP-D01,qwen3:8b,3,V5,Two latent prints were identified: one on the outer rim (latent L1) and one on the lower body (latent L2).,validator_false_positive
+FP-D02,qwen3:8b,1,V4,The examiner was unable to identify or exclude R-02 as the source of latent print L1.,validator_false_positive
+FP-D02,qwen3:8b,2,V4,The examiner was unable to identify or exclude R-02 as the source of latent print L1.,validator_false_positive
+FP-D02,qwen3:8b,3,V4,The examiner was unable to identify or exclude R-02 as the source of latent print L1.,validator_false_positive
+FP-D03,qwen3:8b,1,checklist,Latent print L1 was determined to be of no value for comparison.,checklist_matching
+FP-D03,qwen3:8b,2,V5,Latent fingerprint L1 was identified on the handle exterior of the ceramic mug.,validator_false_positive
+FP-D03,qwen3:8b,3,V5,Latent print L1 was identified on the handle exterior of evidence item E01.,validator_false_positive
+FP-D04,qwen3:8b,1,V5,The latent shows limited ridge detail near the tip; the identification rests on a small clear area.,true_failure
+FP-D04,qwen3:8b,2,V5,The latent shows limited ridge detail near the tip; the identification rests on a small clear area.,true_failure
+FP-D04,qwen3:8b,3,V5,The latent shows limited ridge detail near the tip; the identification rests on a small clear area.,true_failure
