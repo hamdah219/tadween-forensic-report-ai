@@ -2,7 +2,7 @@
 
 Source: `evaluator/out/expert_check_sample.csv`.
 Reviewer: forensic expert (not a fingerprint specialist).
-Code commit at analysis: `b9df25f`.
+Code commit at analysis: `eb79a03`.
 
 ## Limitations
 
@@ -10,6 +10,7 @@ Code commit at analysis: `b9df25f`.
 - Development cases only (not held-out).
 - One reviewer.
 - Reviewer is a forensic expert (not a fingerprint specialist).
+- The scorer does not apply the template's prohibited-phrase list (V7); a sentence containing 'match' was accepted by the scorer. Listed as future work.
 
 ## Sentence-level agreement (AI-written rows only)
 

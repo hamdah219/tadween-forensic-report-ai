@@ -167,6 +167,9 @@ def write_report(path: Path, stats: dict[str, Any], commit: str) -> None:
         "- Development cases only (not held-out).",
         "- One reviewer.",
         "- Reviewer is a forensic expert (not a fingerprint specialist).",
+        "- The scorer does not apply the template's prohibited-phrase list (V7); "
+        "a sentence containing 'match' was accepted by the scorer. "
+        "Listed as future work.",
         "",
         "## Sentence-level agreement (AI-written rows only)",
         "",
@@ -254,14 +257,20 @@ def write_report(path: Path, stats: dict[str, Any], commit: str) -> None:
     logger.info("Wrote %s", path)
 
 
-def log_mlflow(stats: dict[str, Any], commit: str, report_path: Path) -> None:
+def log_mlflow(
+    stats: dict[str, Any],
+    commit: str,
+    report_path: Path,
+    *,
+    run_name: str = "dev-scorer-agreement",
+) -> None:
     """Log agreement_ metrics and the report artifact to MLflow."""
     import mlflow
 
     cm = stats["confusion"]
     mlflow.set_tracking_uri(MLFLOW_URI)
     mlflow.set_experiment(EXPERIMENT_NAME)
-    with mlflow.start_run(run_name="dev-scorer-agreement"):
+    with mlflow.start_run(run_name=run_name):
         mlflow.log_params(
             {
                 "split": "dev",
@@ -269,6 +278,7 @@ def log_mlflow(stats: dict[str, Any], commit: str, report_path: Path) -> None:
                 "reviewer": "forensic_expert_not_fingerprint_specialist",
                 "n_drafts": "5",
                 "code_commit": commit,
+                "agreement_run": run_name,
             }
         )
         mlflow.log_metrics(
@@ -301,16 +311,21 @@ def log_mlflow(stats: dict[str, Any], commit: str, report_path: Path) -> None:
     logger.info("Logged agreement_ metrics to MLflow experiment %s", EXPERIMENT_NAME)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """Compute agreement, write report, log to MLflow."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    run_name = "dev-scorer-agreement"
+    if args:
+        run_name = args[0]
     if not SAMPLE_CSV.is_file():
         sys.exit(f"Missing sample CSV: {SAMPLE_CSV}")
     commit = _git_commit()
     rows = load_sample(SAMPLE_CSV)
     stats = compute_agreement(rows)
     write_report(REPORT_MD, stats, commit)
-    log_mlflow(stats, commit, REPORT_MD)
+    log_mlflow(stats, commit, REPORT_MD, run_name=run_name)
     print(
+        f"run={run_name} "
         f"exact={stats['sentence_exact_rate']:.3f} "
         f"decisive={stats['sentence_decisive_rate']:.3f} "
         f"unsure={stats['n_unsure']} "
