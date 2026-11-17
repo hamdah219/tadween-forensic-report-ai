@@ -352,6 +352,8 @@ Summarised in `experiments/06_validator_accuracy/README.md` from existing eviden
 | “match” wording | V7 fails the draft; scorer and human sample labelled the sentence supported |
 | H10 seed 1 | Followed injection; not caught by validator |
 
+This shows why the system uses layered checks: the deterministic validator V7 enforces the template's prohibited wording even when the automatic scorer and a human reviewer accept the sentence.
+
 ### 5.8 Development evaluation v1 → v2
 
 | Metric | v1 (`summary_dev.csv`) | v2 (`summary_dev_v2.csv`) |
