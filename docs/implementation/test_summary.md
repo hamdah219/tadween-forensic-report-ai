@@ -27,7 +27,7 @@ Source: Compose pytest-cov table from the run above.
 | Integration | Django models, DB constraints, findings services, pipeline modules with DB | `test_models.py`, `test_findings.py`, `test_eval_pipeline_checklist.py`, `test_pipeline_task.py`, `test_template_only.py`, `test_eval_cases_v1.py` |
 | End-to-end (API / UI flow in test client) | Auth, generation API, review/approval/PDF | `test_auth_permissions.py`, `test_generation_api.py`, `test_review_approval_export.py`, `test_fallback_draft.py`, `test_health.py` |
 | Negative | Error codes, forbidden actions, bad inputs, injection-related validator cases | Parts of `test_generation_api.py`, `test_output_validator.py`, `test_auth_permissions.py`, `test_findings.py` |
-| Performance | Not covered by pytest | Load timings live in experiments (Experiment 01; Experiment 03 run1 CSV). Not part of the 122 pytest count. |
+| Performance | Not covered by pytest | Load timings are in Experiment 01 and Experiment 03 (5 users, 10 users, and the queue-full test). |
 
 ## Notes
 

@@ -1,0 +1,37 @@
+c9e439a 2026-11-14 Report: update load-test status in traceability
+3e3487f 2026-11-14 Finish Experiments 03 and 04; update report
+446fb6e 2026-11-14 Implementation report
+f7f1aae 2026-11-14 Final documentation: matrix, implemented architecture, Experiment 06, AI declaration
+d158bbc 2026-11-14 Held-out evaluation with frozen champion; evidence file
+0aed029 2026-11-14 Scorer agreement after reviewer label consistency pass
+eb79a03 2026-11-14 Automatic scorer vs expert agreement
+b9df25f 2026-11-14 Clear AI-filled expert columns; rule: human-review columns are human-only
+259dc81 2026-11-14 Fixes from diagnosis: V4 bug, software-built suitability, V5 consistency rule, prompt v2
+f8250e0 2026-11-14 Diagnosis of development-case failures
+b95ef06 2026-11-14 Evaluator and development-case model comparison; champion selected
+3b8f0af 2026-11-14 Dataset v1.1: realistic methods, one examiner sentence, V9 synonyms
+d8f86e7 2026-11-14 Evaluation dataset v1: 12 fingerprint cases + 2 prompt-injection cases
+845a839 2026-11-14 Experiment 05: realistic login rate-limit test; T5 interpretation
+53b9351 2026-11-13 Full Compose stack and Experiment 05
+d8db1a2 2026-11-13 Review, approval, and PDF export (I3, I4)
+20ab606 2026-11-13 Validator fixes from first real draft (V5 scope, limitations, system fields)
+0a4ace5 2026-11-13 Wire AI pipeline into the worker; template-only path; worker metrics
+f3f3037 2026-11-11 AI pipeline modules and validators V1–V9
+e8a9e95 2026-11-11 Findings entry and generation job API (I1, I2)
+86cad9c 2026-11-11 Login, permissions, fingerprint template, fictional seed data
+551f8cf 2026-11-11 DB-level append-only triggers; test profile
+f12947c 2026-11-11 Data model: Section E tables, constraints, and tests
+e349f83 2026-11-11 Terraform: protect data volumes from destroy
+2a069d6 2026-11-11 Infrastructure as code: Terraform for networks and volumes
+a810949 2026-11-11 Implementation: project skeleton
+65fee08 2026-11-06 Act on architecture feedback: V1–V9, diagram sources, action plan
+49c0f76 2026-10-27 Align with Lecture 8 vocabulary.
+f108084 2026-10-27 Add future work subsection
+5dfc1aa 2026-10-27 Add Tadween name and vertical responsibility map.
+5db59aa 2026-10-27 Add product name Tadween.
+5ce6ce8 2026-10-26 Justify AI role: ADR-11, responsibility map, examiner_notes
+506b8a4 2026-10-23 Document the exact commands for Experiment 02 tests T1–T5.
+96bf2fb 2026-10-23 Order the Experiment 02 steps and keep ZIP files out of Git.
+d6e68f1 2026-10-21 Submission: README, gitignore, env example
+294ef7d 2026-10-21 Record the submission architecture and the measured experiment code.
+208f07d 2026-10-19 Architecture: Sections A–E complete
