@@ -1,3 +1,5 @@
+6fafea5 2026-11-18 Run Exp 07 baseline dry-run; keep business gate pending
+ac19a4d 2026-11-18 Update commit history
 8a3679e 2026-11-18 Add Experiment 07 expert baseline procedure (not yet run)
 bc235f1 2026-11-18 Update commit history
 bb38f23 2026-11-18 Add defense checklist for weak results and Q&A
