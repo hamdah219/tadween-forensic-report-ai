@@ -1,3 +1,5 @@
+8a3679e 2026-11-18 Add Experiment 07 expert baseline procedure (not yet run)
+bc235f1 2026-11-18 Update commit history
 bb38f23 2026-11-18 Add defense checklist for weak results and Q&A
 1517903 2026-11-17 Add commit history
 5334fc4 2026-11-17 Report: layered-checks note; update test summary
