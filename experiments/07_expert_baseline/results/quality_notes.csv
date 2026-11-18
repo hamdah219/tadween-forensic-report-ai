@@ -1,0 +1,5 @@
+session_id,case_number,method,factual_errors,omitted_limitations,expert_note,expert_readability_pass
+13,FP-BASE2-AI-01,template_only,,,,
+14,FP-BASE2-AI-02,template_only,,,,
+15,FP-BASE2-TO-01,template_only,,,,
+16,FP-BASE2-TO-02,template_only,,,,

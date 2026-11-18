@@ -2,15 +2,22 @@
 
 Question: for the same fictional fingerprint cases, does AI drafting reduce total drafting + correction + approval time without worse quality than template-only?
 
-This is the ADR-11 **business gate**. It needs a human examiner. Do not invent times or quality scores.
+This is the ADR-11 **business gate**. A completed gate needs a **human examiner**. Do not invent times or quality scores.
 
 ## Status
 
-**Not run yet.** `releases/evidence-v1.0.0.json` still has `business: pending`.
+**Technical dry-run done (SIMULATED).** See `results/summary.md`.
 
-Existing `DraftingSession` rows from load tests are not a baseline (many never submitted/approved).
+| Item | Status |
+|---|---|
+| Instrumented path (generate → review → submit → approve) | Ran on `FP-BASE2-*` |
+| AI drafts usable for correction timing | **No** — both AI jobs failed `critical_content_missing`; template-only fallback used |
+| Human correction / quality notes | **Not filled** (`quality_notes.csv` empty expert columns) |
+| ADR-11 business gate | Still **pending** |
 
-## What to measure
+`releases/evidence-v1.0.0.json` is unchanged (`business: pending`).
+
+## What to measure (human run)
 
 Per architecture (`drafting_session`):
 
@@ -22,30 +29,21 @@ Per architecture (`drafting_session`):
 | edit_count | expert edits before submit |
 | change_request_count | supervisor change requests |
 
-Plus human quality notes (factual errors, omitted limitations). Leave empty until the examiner fills them.
+Plus human quality notes. Never auto-fill those columns.
 
-## Procedure (small sample)
-
-Use distinct cases (for example two AI, two template-only), same expert, different supervisor for approval.
-
-1. Stack healthy; seed users ready (`expert1`, `supervisor1`).
-2. For each case, set the path:
-   - **AI:** `AI_DRAFTING_ENABLED=true`, Generate draft.
-   - **Template-only:** Create template-only draft (or flag off).
-3. Expert opens review, edits as needed, submits. Do not rush the clock.
-4. Other user (`supervisor1`) approves or requests changes.
-5. Export sessions:
+## Commands
 
 ```bash
-# from repository root
+# technical dry-run (SIMULATED review timing)
+python3 experiments/07_expert_baseline/run_baseline.py
+
+# export sessions after any run
 python3 experiments/07_expert_baseline/export_sessions.py \
   --out experiments/07_expert_baseline/results/sessions.csv
 ```
 
-6. Examiner fills quality columns in `results/quality_notes.csv` (copy from `quality_notes.template.csv`). Never auto-fill those columns.
-7. Summarise means in `results/summary.md` from the measured CSV only.
-8. If evidence is updated later, write a **new** evidence file (do not silently rewrite held-out freeze artefacts).
-
 ## Decision rule (ADR-11)
 
 If AI shows no time benefit without lower quality, keep `AI_DRAFTING_ENABLED=false` as the operating default.
+
+This dry-run supports that default: AI did not produce valid drafts on the two AI-planned cases.

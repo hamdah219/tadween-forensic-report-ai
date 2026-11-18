@@ -268,7 +268,7 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `docs/implementation/defense_demo_checklist.md` is the defense sheet: stack readiness, weak-results numbers to own, and short Q&A answers.
 
-`experiments/07_expert_baseline/` is the ADR-11 expert baseline procedure (AI vs template-only timing). Results stay empty until a human examiner runs it; `export_sessions.py` dumps `DraftingSession` rows only.
+`experiments/07_expert_baseline/` is the ADR-11 expert baseline procedure (AI vs template-only timing). `run_baseline.py` is a SIMULATED dry-run; `export_sessions.py` dumps `DraftingSession` rows. Business gate stays pending until a human examiner fills quality notes on real AI drafts.
 
 `experiments/03_load_test/` runs concurrent generation creates through the proxy and the queue-full 503 check. Results CSVs and `README.md` hold the measured five-user, ten-user, and eleventh-job outcomes.
 
