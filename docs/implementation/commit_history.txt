@@ -1,3 +1,5 @@
+bb38f23 2026-11-18 Add defense checklist for weak results and Q&A
+1517903 2026-11-17 Add commit history
 5334fc4 2026-11-17 Report: layered-checks note; update test summary
 1e04324 2026-11-17 Add commit history; update test summary
 c9e439a 2026-11-14 Report: update load-test status in traceability
