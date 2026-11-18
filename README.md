@@ -12,7 +12,7 @@ All data in this repository is fictional.
 
 `docs/reference` holds the fingerprint report template.
 
-`docs/implementation` holds the code map, deviations, traceability matrix, implemented architecture diagram, AI usage declaration, and test summary.
+`docs/implementation` holds the code map, deviations, traceability matrix, implemented architecture diagram, AI usage declaration, test summary, and the defense checklist.
 
 `app` holds the Django application.
 

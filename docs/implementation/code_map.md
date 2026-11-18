@@ -266,6 +266,8 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `docs/implementation/Implementation_Report.md` is the end-of-project implementation report (proposal alignment, architecture, tests, evaluation tables, ADR-11 conclusion, limitations).
 
+`docs/implementation/defense_demo_checklist.md` is the defense sheet: stack readiness, weak-results numbers to own, and short Q&A answers.
+
 `experiments/03_load_test/` runs concurrent generation creates through the proxy and the queue-full 503 check. Results CSVs and `README.md` hold the measured five-user, ten-user, and eleventh-job outcomes.
 
 `experiments/04_restore_rollback/` runs host backup, restore with marker proof and RTO, then image rollback and roll-forward timing. Results under `results/` and `README.md` record the measured times.
