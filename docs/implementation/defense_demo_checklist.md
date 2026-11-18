@@ -42,6 +42,7 @@ Memorize these numbers:
 | H10 seed 1 | Followed injection; **not caught** by validator |
 | Gates | data/system **passed**; model + fairness_safety **failed**; business **pending** |
 | ADR-11 conclusion | **Template-only should be the default** |
+| Business / baseline | **Pending** — procedure in `experiments/07_expert_baseline/` (not run yet) |
 
 **Layered checks (section 5.7).** Deterministic validator **V7** still enforces prohibited template wording even when the automatic scorer or a human reviewer accepts a sentence. H10 shows why layers matter — and that injection detection is still incomplete.
 
