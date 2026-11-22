@@ -1,4 +1,7 @@
 .env
+.env.*
+!.env.example
+.vscode/
 .venv/
 backup_repo/
 backup_staging/
