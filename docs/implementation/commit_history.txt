@@ -1,3 +1,5 @@
+cd2e2d4 2026-11-22 Add expert check sample builder; ignore editor and env backup files
+7879691 2026-11-18 Update commit history
 86b7227 2026-11-18 Update commit history
 6fafea5 2026-11-18 Run Exp 07 baseline dry-run; keep business gate pending
 ac19a4d 2026-11-18 Update commit history
