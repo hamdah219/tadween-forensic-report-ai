@@ -18,7 +18,9 @@ All data in this repository is fictional.
 
 `infra/terraform` holds Terraform for Docker networks and volumes.
 
-`experiments/` holds measured experiments (01–06). Results stay under each experiment’s `results/` folder when a run finished.
+`experiments/` holds measured experiments (01–07). Results stay under each experiment’s `results/` folder when a run finished.
+
+`VALIDATION.md` summarises automated tests, experiment results, AI evaluation, and how to reproduce them.
 
 `data/eval_cases/fingerprint/v1` holds fictional fingerprint evaluation cases (tag `dataset-v1.2`).
 

@@ -266,6 +266,8 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `docs/implementation/Implementation_Report.md` is the end-of-project implementation report (proposal alignment, architecture, tests, evaluation tables, ADR-11 conclusion, limitations).
 
+`VALIDATION.md` (repository root) is the measured validation summary for tests, experiments 01–07, AI evaluation, gates, and reproduce commands.
+
 `docs/implementation/defense_demo_checklist.md` is the defense sheet: stack readiness, weak-results numbers to own, and short Q&A answers.
 
 `experiments/07_expert_baseline/` is the ADR-11 expert baseline procedure (AI vs template-only timing). `run_baseline.py` is a SIMULATED dry-run; `export_sessions.py` dumps `DraftingSession` rows. Business gate stays pending until a human examiner fills quality notes on real AI drafts.
