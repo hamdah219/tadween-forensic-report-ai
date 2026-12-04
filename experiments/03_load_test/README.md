@@ -68,4 +68,21 @@ Worker stopped. Ten jobs accepted with HTTP 202. Eleventh POST:
 
 Pass: 10 waiting + 1 more → 503 `queue_full` with `Retry-After: 30`.
 
+### Application latency (computed from existing CSVs, no rerun)
+
+Target (NFR2): application P95 under 3 s with 5 users, excluding model generation.
+
+Source column: `post_s` in `results/run1_5_users.csv` and `results/run2_10_users.csv`. It is the client-side time of one POST through the HTTPS proxy, so it includes proxy and TLS overhead. Model generation is not included: the POST returns 202 before the worker runs.
+
+| Run | Request | n | P50 s | P95 s | Max s | Target | Status |
+|---|---|---:|---:|---:|---:|---|---|
+| 5 users | POST /api/v1/generation-jobs | 5 | 0.073 | 0.101 | 0.101 | P95 < 3 s | Pass |
+| 10 users | POST /api/v1/generation-jobs | 10 | 0.098 | 0.164 | 0.164 | No target at 10 users | — |
+| 5 users | GET job-status polls | — | — | — | — | P95 < 3 s | Not measured |
+| 10 users | GET job-status polls | — | — | — | — | No target at 10 users | Not measured |
+
+Method: nearest-rank percentiles. With n = 5 or 10, P95 equals the maximum. `results/summary.json` reports `post_s_p95` 0.089 / 0.149 with a different index method. The values above are the conservative ones.
+
+GET polls were not timed per request. `run_load_test.py` records only `queue_wait_s` (time until the job started) and `total_s` (POST plus the whole poll loop). Both include queue wait and model generation, so they are not request response times. NFR2 therefore passes for the POST endpoint only.
+
 Aggregate: `results/summary.json`.

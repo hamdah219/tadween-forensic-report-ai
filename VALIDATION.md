@@ -59,6 +59,19 @@ Notes: Redis ping in `test_health.py` is **SIMULATED**. Evaluator scripts are se
 | 06 | Validator/scorer accuracy? | Dev false positives 15→0 after v2; scorer decisive agreement 83.9%; H10 seed1 injection followed, not caught | `experiments/06_validator_accuracy/`; plus `evaluator/out/` |
 | 07 | Expert baseline AI vs template-only? | **SIMULATED dry-run**; both planned AI jobs failed `critical_content_missing` then template-only fallback; quality notes empty; **business gate pending** | `experiments/07_expert_baseline/`; `results/summary.md` |
 
+### Application latency (Experiment 03)
+
+Computed from the existing `post_s` column, no rerun. Client-side time of one request through the HTTPS proxy; model generation excluded (the POST returns 202 before the worker runs). Nearest-rank percentiles; with n = 5 or 10, P95 equals the maximum.
+
+| Run | Request | n | P50 s | P95 s | Max s | Target | Status |
+|---|---|---:|---:|---:|---:|---|---|
+| 5 users | POST /api/v1/generation-jobs | 5 | 0.073 | 0.101 | 0.101 | P95 < 3 s | Pass |
+| 10 users | POST /api/v1/generation-jobs | 10 | 0.098 | 0.164 | 0.164 | No target at 10 users | — |
+| 5 users | GET job-status polls | — | — | — | — | P95 < 3 s | Not measured |
+| 10 users | GET job-status polls | — | — | — | — | No target at 10 users | Not measured |
+
+GET polls were not timed per request; `queue_wait_s` and `total_s` include queue wait and generation. Details: `experiments/03_load_test/README.md`.
+
 ---
 
 ## 4. Requirements results
@@ -71,6 +84,7 @@ Measured vs Estimated are separated. Status: Pass / Partial / Fail / Not measure
 | FR9 | Versioned templates per report type | Fingerprint v1/v2 only; other types absent | Partial | `templates/fingerprint/` |
 | NFR2 load | 5 and 10 concurrent users complete | All completed; max total 34.323 s (10 users) | Pass | Exp 03 CSVs |
 | NFR3 queue | 11th waiting job → 503 `queue_full`, Retry-After 30 | Measured | Pass | `experiments/03_load_test/results/run3_eleventh.json` |
+| NFR2 app latency | Application P95 < 3 s with 5 users | POST P95 **0.101 s** (n = 5); GET polls not timed | Pass (POST) / Not measured (GET) | Exp 03 README, application latency |
 | NFR2 gen time | Generation P90 under 120 s | Held-out P90 **5.309 s** | Pass | `evaluator/out/heldout/heldout_report.md` |
 | NFR3 health | Stack healthy through proxy | HTTPS `/health` 200; 8 services up in 34 s | Pass | Exp 05 |
 | NFR4 support | Auto claim support ≥ 95% | Held-out champion **77.6%** | Fail | `releases/evidence-v1.0.0.json` |
