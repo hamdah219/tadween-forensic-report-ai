@@ -35,7 +35,7 @@ ABSTRACT = (
 S1_1 = [
     "Dubai Police forensic sections work under ISO/IEC 17020 and ISO/IEC 17025 [1], [2]. Each "
     "case, including its report, must be completed within 10 working days. The department's "
-    "target is to complete more than 90% of cases on time. Workload is rising: the forensic "
+    "target is to complete more than 90% of cases on time. Workload is high: the forensic "
     "department handled 35,408 cases in 2017 [3] and more than 81,000 examinations in 2024 [4]. "
     "Dubai's population reached about 4.58 million by the end of 2025 [5].",
     "Testing cannot be shortened without losing quality, so time savings must come from "
@@ -449,7 +449,8 @@ S4_3_AFTER = [
     "The v1 scores were not usable: diagnosis found 15 validator false positives, 5 true "
     "failures and 4 checklist mismatches. Fixes (case-insensitive V4, V5 as a consistency rule, "
     "software-built suitability, prompt and template v2) cut false positives to 0. Mistral then "
-    "reached 25% with 6 invented facts, so qwen3:8b was frozen as champion. On held-out cases, "
+    'reached 25%, with 6 invented_fact failures (the prohibited word "match" and invented '
+    "numbers), so qwen3:8b was frozen as champion. On held-out cases, "
     "12 failures were exact-string checklist mismatches and 7 were true failures (V5, "
     "critical_content_missing). Only the straightforward category passed fully; ambiguous, "
     "conflicting and borderline cases passed 0 of 4.",
