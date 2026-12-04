@@ -276,7 +276,7 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 
 `experiments/04_restore_rollback/` runs host backup, restore with marker proof and RTO, then image rollback and roll-forward timing. Results under `results/` and `README.md` record the measured times.
 
-`docs/final_report/` holds the course template (`Final_Project_Report_Template.docx`) and the filled final report as `.docx` and LibreOffice `.pdf`. The report's main body is 8 pages.
+`docs/final_report/` holds the course template (`Final_Project_Report_Template.docx`) and the filled final report as `.docx` and LibreOffice `.pdf`. The report's main body is 8 pages. The latest rebuild folds in Experiment 03 application P95, Experiment 08 stability and egress, and the GitHub Actions CI run.
 
 `docs/final_report/build/` rebuilds the report from repository facts. `report_content.py` holds all report text and tables. `build_report.py` fills the template in place with python-docx. `figure1_as_built.py` draws Figure 1. `measure_pdf.py` converts the report to PDF and finds the TOC page numbers. `verify_report.py` checks that no placeholder or guidance text remains and that every caption is referenced.
 

@@ -80,8 +80,8 @@ Source column: `post_s` in `results/run1_5_users.csv` and `results/run2_10_users
 | 10 users | POST /api/v1/generation-jobs | 10 | 0.098 | 0.164 | 0.164 | No target at 10 users | — |
 | 5 users | GET job-status polls | — | — | — | — | P95 < 3 s | Not measured |
 | 10 users | GET job-status polls | — | — | — | — | No target at 10 users | Not measured |
-| **5 users, per-request timing (run 2)** | POST /api/v1/generation-jobs | 5 | 0.126 | 0.148 | 0.148 | P95 < 3 s | Pass |
-| **5 users, per-request timing (run 2)** | GET job-status polls | 70 | 0.027 | 0.053 | 0.082 | P95 < 3 s | Pass |
+| **5 users, per-request timing run (run4 files)** | POST /api/v1/generation-jobs | 5 | 0.126 | 0.148 | 0.148 | P95 < 3 s | Pass |
+| **5 users, per-request timing run (run4 files)** | GET job-status polls | 70 | 0.027 | 0.053 | 0.082 | P95 < 3 s | Pass |
 
 Method: nearest-rank percentiles. With n = 5 or 10, P95 equals the maximum. `results/summary.json` reports `post_s_p95` 0.089 / 0.149 with a different index method. The values above are the conservative ones.
 

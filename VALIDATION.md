@@ -70,8 +70,8 @@ Computed from the existing `post_s` column, no rerun. Client-side time of one re
 | 10 users | POST /api/v1/generation-jobs | 10 | 0.098 | 0.164 | 0.164 | No target at 10 users | — |
 | 5 users | GET job-status polls | — | — | — | — | P95 < 3 s | Not measured |
 | 10 users | GET job-status polls | — | — | — | — | No target at 10 users | Not measured |
-| **5 users, per-request timing (run 2)** | POST /api/v1/generation-jobs | 5 | 0.126 | 0.148 | 0.148 | P95 < 3 s | Pass |
-| **5 users, per-request timing (run 2)** | GET job-status polls | 70 | 0.027 | 0.053 | 0.082 | P95 < 3 s | Pass |
+| **5 users, per-request timing run (run4 files)** | POST /api/v1/generation-jobs | 5 | 0.126 | 0.148 | 0.148 | P95 < 3 s | Pass |
+| **5 users, per-request timing run (run4 files)** | GET job-status polls | 70 | 0.027 | 0.053 | 0.082 | P95 < 3 s | Pass |
 
 Run 1: GET polls were not timed per request; `queue_wait_s` and `total_s` include queue wait and generation. Run 2: additional 5-user run, same settings, every POST and GET timed (`results/run4_5_users_per_request.csv`); all 5 jobs completed. Details: `experiments/03_load_test/README.md`.
 

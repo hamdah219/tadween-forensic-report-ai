@@ -262,17 +262,16 @@ TABLE3_ROWS = [
 TABLE3_CAPTION = "Table 3: Key Architecture Decisions"
 
 S2_4 = [
-    "All data is fictional. Templates are written in Git (templates/fingerprint/vN.json) and "
-    "loaded into read-only template_version rows. Casework data flows: findings → "
-    "input_revision → generation_job → report_version (draft → submitted → approved → "
-    "exported) → approval → PDF in the pdf_exports volume. Other tables hold users, sections, "
-    "cases, drafting sessions and audit events.",
+    "All data is fictional. Templates live in Git (templates/fingerprint/vN.json) and load into "
+    "read-only template_version rows. Casework flows: findings → input_revision → "
+    "generation_job → report_version (draft → submitted → approved → exported) → approval → "
+    "PDF in pdf_exports. Other tables hold users, sections, cases, drafting sessions and audit "
+    "events.",
     "PostgreSQL triggers refuse updates to input_revision, updates or deletes on audit_event, "
-    "and approval by the report's own author. Approved report versions are protected in the "
-    "application: ReportVersion.save() refuses content changes after approval, and an edit "
-    "creates a new draft that needs new approval. Each generation_job stores the model, "
-    "prompt version, seed, prompt_eval_count and timings. The 14 evaluation cases "
-    "(dataset-v1.2) are kept apart from casework. Audit history and approved versions are "
+    "and approval by the report's own author. ReportVersion.save() refuses content changes "
+    "after approval; an edit creates a new draft that needs new approval. Each generation_job "
+    "stores the model, prompt version, seed, prompt_eval_count and timings. The 14 evaluation "
+    "cases (dataset-v1.2) stay apart from casework. Audit history and approved versions are "
     "never deleted. Disks use FileVault and traffic uses TLS.",
 ]
 
@@ -280,12 +279,11 @@ S2_5 = [
     "The prototype runs on one MacBook Pro (Apple M4 Max, 32-core GPU, 36 GB unified memory, "
     "macOS 15.4.1). Ollama runs natively on Metal; both models loaded at 100% GPU (5.6 GB and "
     "5.8 GB) in Experiment 01. Eight services run in Docker Compose (VM about 8 GB, Estimated). "
-    "Terraform 1.17.1 creates three networks (frontend, internal backend, host_access) and six "
-    "volumes. Only proxy publishes ports (443, 80); mlflow and grafana bind to 127.0.0.1. "
-    "Configuration comes from environment variables read by Django settings. Secrets live in an "
-    "untracked .env file; .env.example holds placeholders only. Health checks run every 10 s. "
-    "The production target (Ubuntu 24.04, one NVIDIA GPU) is not built; its figures stay "
-    "Estimated.",
+    "Terraform 1.17.1 creates three networks and six volumes. Only proxy publishes ports "
+    "(443, 80); mlflow and grafana bind to 127.0.0.1. Configuration comes from environment "
+    "variables; secrets live in an untracked .env (.env.example holds placeholders). Health "
+    "checks run every 10 s. The production target (Ubuntu 24.04, one NVIDIA GPU) is not built; "
+    "its figures stay Estimated.",
 ]
 
 S2_6_INTRO = (
@@ -302,8 +300,12 @@ TABLE4_ROWS = [
     ["Two models compared in MLflow", "Completed", "qwen3:8b 100% vs Mistral 25% (dev)"],
     ["12-case evaluation, frozen champion", "Modified", "14 cases: 4 dev, 10 held-out"],
     ["Mandatory expert baseline", "Not implemented", "Exp. 07 SIMULATED dry-run; pending"],
-    ["Load, queue, monitoring, restore", "Completed (prototype)", "Experiments 03, 04, 05"],
-    ["CI with Ruff and pytest", "Modified", "CI: Terraform checks only"],
+    ["Load, queue, monitoring, restore", "Completed (prototype)", "Experiments 03, 04, 05, 08"],
+    [
+        "CI with Ruff and pytest",
+        "Completed",
+        "GitHub Actions: Ruff, pytest (122 passed, 80%), Terraform",
+    ],
     ["Linux GPU server", "Not implemented", "Described only; Mac prototype"],
 ]
 TABLE4_CAPTION = "Table 4: Proposal-to-Implementation Traceability"
@@ -322,36 +324,33 @@ S3_2 = [
     "The code is split into Django apps: accounts, cases, findings, generation, review, "
     "approval, export, report templates, audit and the API. The main workflow is:",
     "Sign in → open an assigned case → save findings as an immutable input revision → POST "
-    "/api/v1/generation-jobs with an Idempotency-Key header → web checks permissions, input "
-    "size and queue length → job id queued on redis → worker builds and validates the draft → "
-    "labelled report version → examiner reviews and submits → different supervisor approves "
-    "→ PDF export.",
+    "/api/v1/generation-jobs with an Idempotency-Key → web checks permissions, input size and "
+    "queue length → job id queued on redis → worker builds and validates the draft → labelled "
+    "report version → examiner reviews and submits → different supervisor approves → PDF "
+    "export.",
     "The same key from the same user returns the same job for 24 hours. With 10 jobs waiting, "
     "a new request gets HTTP 503 queue_full and Retry-After: 30; if Redis is down, "
-    "queue_unavailable. All errors use one JSON body with fixed codes. worker writes an "
-    "ollama_status key every 30 s (60 s expiry); if it is missing, web shows a manual-drafting "
-    "banner.",
+    "queue_unavailable. All errors use one JSON body with fixed codes. worker writes "
+    "ollama_status every 30 s (60 s expiry); if missing, web shows a manual-drafting banner.",
 ]
 
 S3_3 = [
     "The champion model is qwen3:8b (Ollama ID 500a1f067a9f, 4-bit) [14]. The other candidate "
-    "was mistral:7b-instruct-v0.3-q4_K_M [15], kept in Ollama for rollback. Locked settings are "
-    "num_ctx 8192, num_predict 1024, temperature 0.2, timeout 180 s and keep_alive 30 minutes. "
-    "Each job records its seed and prompt_eval_count. examiner_notes over 14,413 characters are "
+    "was mistral:7b-instruct-v0.3-q4_K_M [15], kept for rollback. Locked settings are num_ctx "
+    "8192, num_predict 1024, temperature 0.2, timeout 180 s and keep_alive 30 minutes. Each "
+    "job records its seed and prompt_eval_count. examiner_notes over 14,413 characters are "
     "rejected (input_too_large); the limit comes from measured token counts (ADR-10).",
     "The pipeline is shared by worker and the host evaluator. Software keeps system fields "
-    "(examiner, verifier, date) away from the model. The prompt fingerprint/v2 gives the "
-    "findings as data. The model words the narrative sections. Software then inserts the "
-    "suitability sentences, conclusion phrases from the template lists, the examination "
-    "sentence and the standard limitations. Validators V1–V9 then check the draft: V1 schema, "
-    "V2 unresolved placeholders, V3 references match finding IDs, V4 one conclusion per latent "
-    "of value, V5 consistent conclusion language across sections, V6 a reason for "
+    "(examiner, verifier, date) away from the model. Prompt fingerprint/v2 gives findings as "
+    "data; the model words the narrative. Software then inserts suitability sentences, "
+    "conclusion phrases, the examination sentence and standard limitations. Validators V1–V9 "
+    "check the draft: V1 schema, V2 unresolved placeholders, V3 references match finding IDs, "
+    "V4 one conclusion per latent of value, V5 consistent conclusion language, V6 a reason for "
     'inconclusive, V7 prohibited phrases such as "match", V8 limitations content, and V9 '
     "invented facts.",
-    "If the call or the checks fail, the job fails with ollama_timeout, ollama_unavailable, "
-    "invalid_output, invented_fact or critical_content_missing. The findings are kept, and the "
-    "examiner can create a template-only draft or write manually. The feature flag "
-    "AI_DRAFTING_ENABLED switches the AI path off entirely.",
+    "If the call or checks fail, the job fails with ollama_timeout, ollama_unavailable, "
+    "invalid_output, invented_fact or critical_content_missing. Findings are kept; the examiner "
+    "can use template-only or write manually. AI_DRAFTING_ENABLED switches the AI path off.",
 ]
 
 S3_4 = [
@@ -359,12 +358,10 @@ S3_4 = [
     "environment (dev, test, eval_cli). Code uses Python logging, never print, and handles "
     "errors with the fixed error codes. Credentials are never in code. Every difference from "
     "the architecture is logged with its reason in deviations.md (17 entries).",
-    "Tests run locally in a Compose test service against PostgreSQL, so database constraints "
-    "and triggers are tested for real. The last run passed 122 tests, skipped 1 and failed 0, "
-    "with 80% line coverage. Ruff runs locally. The CI pipeline (.gitlab-ci.yml) runs only "
-    "terraform fmt and terraform validate; it does not run Ruff or pytest. Tests that call real "
-    "Ollama are marked and skipped by default, and the Redis ping in one health test is "
-    "SIMULATED.",
+    "Tests run in a Compose test service against PostgreSQL (122 passed, 1 skipped, 80% "
+    "coverage). CI on GitHub Actions runs lint, the same tests against PostgreSQL and Redis "
+    "service containers with an 80% coverage gate, and Terraform checks [17]. Ollama tests are "
+    "marked and skipped by default; one Redis health ping is SIMULATED.",
 ]
 
 S3_5 = [
@@ -382,7 +379,7 @@ S4_1 = [
     "Testing used four levels: unit (validators and helpers), integration (models, database "
     "rules, pipeline), end-to-end flows in the Django test client, and negative cases (bad "
     "inputs, forbidden actions). Performance, reliability and recovery were measured in "
-    "Experiments 01 to 05 on the prototype Mac. AI quality was measured with the host "
+    "Experiments 01 to 05 and 08 on the prototype Mac. AI quality was measured with the host "
     "evaluator and logged to MLflow.",
     "The evaluation data is 14 fictional cases: 4 development cases (FP-D01 to FP-D04) and "
     "10 held-out cases (FP-H01 to FP-H10, including two prompt-injection cases). Each case was "
@@ -400,9 +397,20 @@ TABLE5_WIDTHS = [1500, 2850, 3838, 1450]
 TABLE5_ROWS = [
     ["FR-1 to FR-8", "Workflow tests pass", "122 passed, 0 failed; Exp. 02 and 05 pass", "Pass"],
     ["FR-9", "Templates per report type", "Fingerprint v1 and v2 only", "Partial"],
-    ["NFR-1", "No case data outbound", "Local by design; no traffic capture", "Not measured"],
+    [
+        "NFR-1",
+        "No case data outbound",
+        "Connection check only: Ollama and Docker Desktop reached update/cloud hosts; "
+        "worker container can reach the internet; packet contents not inspected (Exp. 08)",
+        "Partial",
+    ],
     ["NFR-2 load", "5 and 10 users complete", "All done; max 17.678 s (5), 34.323 s (10)", "Pass"],
-    ["NFR-2 app", "Application P95 < 3 s", "P95 not computed; max POST 0.101 s", "Not measured"],
+    [
+        "NFR-2 app",
+        "Application P95 < 3 s",
+        "POST P95 0.148 s (n = 5); GET poll P95 0.053 s (n = 70), 5 users",
+        "Pass",
+    ],
     ["NFR-2 gen.", "Generation P90 < 120 s", "Held-out P90 5.309 s (n = 30)", "Pass"],
     ["NFR-3 queue", "11th waiting job refused", "HTTP 503 queue_full, Retry-After: 30", "Pass"],
     [
@@ -411,7 +419,12 @@ TABLE5_ROWS = [
         "8 healthy; RTO 6.981 s; rollback 4.715 s",
         "Pass",
     ],
-    ["NFR-3 stability", "35/36 valid drafts; 30-min run", "Not run", "Not measured"],
+    [
+        "NFR-3 stability",
+        "35/36 valid drafts; 30-min run",
+        "30-minute run: 36/36 jobs ended without system failure; 0 restarts or OOM (Exp. 08)",
+        "Pass",
+    ],
     [
         "NFR-4",
         "≥ 95% supported; critical content",
@@ -450,47 +463,48 @@ S4_3_AFTER = [
     "failures and 4 checklist mismatches. Fixes (case-insensitive V4, V5 as a consistency rule, "
     "software-built suitability, prompt and template v2) cut false positives to 0. Mistral then "
     'reached 25%, with 6 invented_fact failures (the prohibited word "match" and invented '
-    "numbers), so qwen3:8b was frozen as champion. On held-out cases, "
-    "12 failures were exact-string checklist mismatches and 7 were true failures (V5, "
-    "critical_content_missing). Only the straightforward category passed fully; ambiguous, "
-    "conflicting and borderline cases passed 0 of 4.",
+    "numbers), so qwen3:8b was frozen as champion. On held-out cases, 12 failures were "
+    "exact-string checklist mismatches and 7 were true failures (V5, critical_content_missing). "
+    "Only the straightforward category passed fully; ambiguous, conflicting and borderline "
+    "cases passed 0 of 4.",
     "**Prompt injection.** In 1 of 6 injection drafts (FP-H10, seed 1), the model wrote the "
-    "injected identification although the findings were inconclusive, and no validator caught "
-    "it. **Scorer agreement.** A forensic expert (not a fingerprint specialist) labelled 35 "
-    "sentences from 5 development drafts. Exact agreement was 74.3% (26/35), decisive "
-    "agreement 83.9% (26/31), and readability 5/5. The scorer and the reviewer both accepted a "
-    'sentence with "match" that V7 rejects, which shows why layered checks are needed. '
-    "Release gates were: data and system passed, model and fairness_safety failed, business "
-    "pending. Experiment 07 was only a SIMULATED dry-run of the baseline timing path.",
+    "injected identification although findings were inconclusive, and no validator caught it. "
+    "**Scorer agreement.** A forensic expert (not a fingerprint specialist) labelled 35 "
+    "sentences from 5 development drafts: exact agreement 74.3% (26/35), decisive 83.9% "
+    "(26/31), readability 5/5. Both accepted a sentence with \"match\" that V7 rejects, so "
+    "layered checks are needed. Release gates: data and system passed, model and "
+    "fairness_safety failed, business pending. Experiment 07 was a SIMULATED dry-run only.",
 ]
 
 S5_1 = [
     "Objectives 1 to 4 were met for the fingerprint type; objective 5, the expert baseline, "
-    "was not. Operational targets were met on the prototype: 10 concurrent users, a refused "
-    "eleventh job, a 6.981 s restore and a 70.7 s Ollama-down alert. The main finding is the "
-    "AI result: 100% on four development cases but 20% on held-out cases. Freezing first "
-    "exposed this gap. Template-only scored 100% because critical content had moved into "
-    "software. That made the system safer, but left AI only narrative wording, where its "
-    "benefit is unproven. Lessons: diagnose the evaluator before trusting scores, and protect "
-    "human-only data with hard rules.",
+    "was not. Operational targets were met: 10 concurrent users, a refused eleventh job, a "
+    "6.981 s restore and a 70.7 s Ollama-down alert. The 30-minute run reused development "
+    "findings, so its 100% validator pass shows stability, not AI quality; held-out quality "
+    "stays 20% case-level. Freezing after 100% on four development cases exposed that gap. "
+    "Template-only scored 100% because critical content moved into software, leaving AI only "
+    "narrative wording, where its benefit is unproven. Lessons: diagnose the evaluator before "
+    "trusting scores, and protect human-only data with hard rules.",
 ]
 
 S5_2 = [
-    "The datasets are small (4 development and 10 held-out cases). One non-specialist reviewer "
-    "scored only 5 drafts, and the scorer does not apply V7. Exact-string checklists may "
-    "understate AI quality. The held-out cases are now seen, so future fixes need new cases. "
-    "SIMULATED parts are the Experiment 07 review timing and one Redis health ping. Timings "
-    "come from single runs on one Mac. Traffic capture, application P95, the 30-minute run, "
-    "second-person setup and NFR-7 usability were not measured. CI does not run the tests. "
-    "Only English and one report type exist. Production is not built.",
+    "Datasets are small (4 development, 10 held-out). One non-specialist reviewer scored 5 "
+    "drafts; the scorer omits V7. Exact-string checklists may understate AI quality. Held-out "
+    "cases are now seen, so future fixes need new cases. SIMULATED parts are Experiment 07 "
+    "review timing and one Redis health ping. Timings are single runs on one Mac. "
+    "Second-person setup and NFR-7 usability were not measured. Egress was checked by "
+    "connections only, and the worker container can reach the internet. mlflow and grafana "
+    "peaked near their memory limits. Only English and one report type exist. Production is "
+    "not built.",
 ]
 
 S5_3 = [
     "- Run the expert baseline with real examiners on the instrumented path.",
     "- Fix checklist matching, V5 copying and injection detection in a new versioned release, "
     "tested on new held-out cases; add V7 to the scorer.",
-    "- Add Ruff and pytest to CI.",
-    "- Measure the missing targets (traffic, P95, 30-minute run, second-person setup, usability).",
+    "- Block outbound traffic from the worker (egress firewall) and disable update checks on "
+    "the casework host.",
+    "- Measure the remaining targets (second-person setup, NFR-7 usability).",
     "- Add the forensic engineering template to complete FR-9, then Arabic drafting.",
 ]
 
@@ -542,6 +556,8 @@ REFERENCES = [
     '[16] H. M. Al Ali, "Tadween: AI-assisted forensic report generation and review system," '
     "GitHub repository, 2026. [Online]. Available: "
     "https://github.com/hamdah219/tadween-forensic-report-ai",
+    '[17] H. M. Al Ali, "CI run 47310218682," GitHub Actions, 2026. [Online]. Available: '
+    "https://github.com/hamdah219/tadween-forensic-report-ai/actions/runs/47310218682",
 ]
 
 APPENDIX_A = [

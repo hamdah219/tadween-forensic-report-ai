@@ -34,3 +34,4 @@ infra/terraform/*_override.tf.json
 
 # Final report build copy (the kept PDF is docs/final_report/*.pdf)
 docs/final_report/build/*.pdf
+docs/final_report/build/.venv-report/
