@@ -283,3 +283,5 @@ Each app also has `admin.py` so the models appear in Django admin. `AuditEvent` 
 `experiments/03_load_test/run_per_request_timing.py` is the additional 5-user run (run 2) with the same settings as `run_load_test.py`. It times every POST and every GET poll and writes `results/run4_5_users_per_request.csv` plus a summary, without touching the run 1 files.
 
 `experiments/08_stability_and_egress/` is the 30-minute NFR-3 stability run and NFR-1 outbound-connection check. `setup_cases.py` creates four fictional cases from development findings FP-D01..D04. `run_stability.py` logs in once as `expert1`, submits 36 jobs at 50 s intervals under caffeinate, and records docker stats, health, and `lsof` egress in parallel. `post_checks.py` exports jobs from postgres, summarises memory/restarts/remotes, and tests public HTTPS from `web` and `worker`. `run_exp08.sh` turns `AI_DRAFTING_ENABLED` on for the run and restores the previous value afterwards.
+
+`.github/workflows/ci.yml` runs lint (Ruff), pytest against Postgres and Redis service containers with coverage fail-under 80%, and Terraform fmt/validate. `.gitlab-ci.yml` is unchanged.

@@ -1,0 +1,113 @@
+# Lint, pytest (Postgres + Redis), and Terraform checks on GitHub Actions.
+# .gitlab-ci.yml is kept unchanged for the prototype GitLab history.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.7"
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.14"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Ruff
+        run: uv run ruff check
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.11
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d app"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7.4.11
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: test-only-ci
+      DATABASE_URL: postgres://app:change-me@localhost:5432/app
+      REDIS_URL: redis://localhost:6379/0
+      DJANGO_SETTINGS_MODULE: tadween.settings.test
+      OLLAMA_BASE_URL: http://127.0.0.1:11434
+      OLLAMA_MODEL: qwen3:8b
+      OLLAMA_TIMEOUT_S: "180"
+      OLLAMA_KEEP_ALIVE: 30m
+      QUEUE_LIMIT: "10"
+      INPUT_CHAR_LIMIT: "14413"
+      AI_DRAFTING_ENABLED: "false"
+      ALLOWED_HOSTS: testserver,localhost,127.0.0.1
+      CSRF_TRUSTED_ORIGINS: http://testserver
+      PDF_EXPORTS_DIR: /tmp/tadween_pdf_exports_test
+      REPORT_TEMPLATES_DIR: ${{ github.workspace }}/templates
+      PROMPTS_DIR: ${{ github.workspace }}/prompts
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WeasyPrint system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fonts-liberation \
+            libharfbuzz-subset0 \
+            libpango-1.0-0 \
+            libpangoft2-1.0-0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.7"
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.14"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Pytest
+        # Same suite as Compose `test` (`pytest -q tests` from /srv); path is
+        # app/tests on the host. Coverage from pyproject addopts; fail under 80%.
+        # @pytest.mark.ollama stays skipped unless -m ollama.
+        run: uv run pytest -q app/tests --cov-fail-under=80
+
+  terraform:
+    name: terraform
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.1"
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+      - name: Terraform init
+        run: terraform init -backend=false
+      - name: Terraform validate
+        run: terraform validate
