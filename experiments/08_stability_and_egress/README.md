@@ -78,13 +78,13 @@ Max memory during the run (`docker stats`, Compose project containers):
 
 `lsof` samples: **176** (every 10 s). Every remote address seen (non-loopback):
 
-| Process | Remote | Proto | Samples seen |
-|---|---|---|---:|
-| `com.docker.backend` | 184.196.61.15:443 | TCP | 6 |
-| `com.docker.backend` | 34.120.177.193:443 | TCP | 27 |
-| `Ollama` | 34.36.133.15:443 | TCP | 9 |
-| `Ollama` | 20.233.83.145:443 | TCP | 4 |
-| `Ollama` | 185.199.111.133:443 | TCP | 9 |
+| Process | Remote | Reverse DNS | Proto | Samples seen |
+|---|---|---|---|---:|
+| `com.docker.backend` | 184.196.61.15:443 | ec2-184-196-61-15.compute-1.amazonaws.com | TCP | 6 |
+| `com.docker.backend` | 34.120.177.193:443 | 193.177.120.34.bc.googleusercontent.com | TCP | 27 |
+| `Ollama` | 34.36.133.15:443 | 15.133.36.34.bc.googleusercontent.com | TCP | 9 |
+| `Ollama` | 20.233.83.145:443 | no reverse DNS | TCP | 4 |
+| `Ollama` | 185.199.111.133:443 | cdn-185-199-111-133.github.com | TCP | 9 |
 
 Non-loopback listeners: `com.docker.backend` on `*:80` and `*:443` (published proxy ports). Raw: `results/egress_connections.csv`, `results/egress_lsof_raw.txt`.
 
@@ -100,8 +100,8 @@ Evidence: `results/internet_check.txt`.
 
 ## Observations
 
-- All 36 drafts used the AI path (`report_source=ai_draft`, model `qwen3:8b`). Validator pass rate was 100% on these four development cases (the held-out gap from Experiment 06 is unchanged).
-- `mlflow` and `grafana` sat near their memory limits (99.47% and 98.47%). Neither was OOM-killed in this run.
+- All 36 drafts used the AI path (`report_source=ai_draft`, model `qwen3:8b`). The jobs reused development findings (FP-D01..D04), so the 100% validator pass shows stability, not AI quality (held-out remains 20%).
+- `mlflow` and `grafana` peaked at 99.5% and 98.5% of their memory limits (measured 99.47% and 98.47%) without being killed.
 - The worker container can open outbound HTTPS to the public internet. The web container could not resolve the test hostname in this check. Packet contents were not inspected.
 - `results/worker_log.txt` is empty: `docker compose logs --since <iso>` returned no lines for this window. Crash markers were therefore counted as 0 from an empty log; job outcomes still come from the client CSV and postgres export.
 
