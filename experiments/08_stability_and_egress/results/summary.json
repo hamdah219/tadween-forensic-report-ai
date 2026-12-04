@@ -1,0 +1,333 @@
+{
+  "window": {
+    "started_at": "2026-12-04T08:28:19+00:00",
+    "ended_at": "2026-12-04T08:57:37+00:00",
+    "elapsed_s": 1757.7
+  },
+  "jobs_total": 36,
+  "outcomes_after_log_check": {
+    "completed": 36
+  },
+  "ended_without_system_failure": 36,
+  "validator_pass_rate": 1.0,
+  "error_codes": {},
+  "models_in_db": [
+    "qwen3:8b"
+  ],
+  "prompt_versions_in_db": [
+    "fingerprint/v2"
+  ],
+  "report_sources_in_db": [
+    "ai_draft"
+  ],
+  "db_rows": 36,
+  "db_status_counts": {
+    "completed": 36
+  },
+  "worker_log": {
+    "markers": {
+      "unexpected error for job": 0,
+      "WorkerLostError": 0,
+      "Traceback": 0
+    },
+    "crashed_job_ids": []
+  },
+  "health": {
+    "samples": 31,
+    "non_200": [],
+    "max_time_s": 0.03864
+  },
+  "memory_max": {
+    "forensic-report-ai-web-1": {
+      "max_bytes": 123102822.4,
+      "max_mib": 117.4,
+      "limit": "1GiB",
+      "max_perc": "11.46%",
+      "at": "2026-12-04T08:34:19+00:00"
+    },
+    "forensic-report-ai-worker-1": {
+      "max_bytes": 192937984.0,
+      "max_mib": 184.0,
+      "limit": "512MiB",
+      "max_perc": "35.93%",
+      "at": "2026-12-04T08:56:19+00:00"
+    },
+    "forensic-report-ai-postgres-1": {
+      "max_bytes": 32285655.04,
+      "max_mib": 30.8,
+      "limit": "1GiB",
+      "max_perc": "3.01%",
+      "at": "2026-12-04T08:53:19+00:00"
+    },
+    "forensic-report-ai-mlflow-1": {
+      "max_bytes": 1602022801.408,
+      "max_mib": 1527.8,
+      "limit": "1.5GiB",
+      "max_perc": "99.47%",
+      "at": "2026-12-04T08:39:19+00:00"
+    },
+    "forensic-report-ai-grafana-1": {
+      "max_bytes": 264346009.6,
+      "max_mib": 252.1,
+      "limit": "256MiB",
+      "max_perc": "98.47%",
+      "at": "2026-12-04T08:37:19+00:00"
+    },
+    "forensic-report-ai-proxy-1": {
+      "max_bytes": 29800529.92,
+      "max_mib": 28.4,
+      "limit": "128MiB",
+      "max_perc": "22.20%",
+      "at": "2026-12-04T08:28:19+00:00"
+    },
+    "forensic-report-ai-redis-1": {
+      "max_bytes": 19272826.88,
+      "max_mib": 18.4,
+      "limit": "256MiB",
+      "max_perc": "7.18%",
+      "at": "2026-12-04T08:42:19+00:00"
+    },
+    "forensic-report-ai-prometheus-1": {
+      "max_bytes": 172176179.2,
+      "max_mib": 164.2,
+      "limit": "512MiB",
+      "max_perc": "32.07%",
+      "at": "2026-12-04T08:44:19+00:00"
+    },
+    "02_end_to_end_job-web-1": {
+      "max_bytes": 106535321.6,
+      "max_mib": 101.6,
+      "limit": "7.748GiB",
+      "max_perc": "1.28%",
+      "at": "2026-12-04T08:41:19+00:00"
+    },
+    "02_end_to_end_job-worker-1": {
+      "max_bytes": 144598630.4,
+      "max_mib": 137.9,
+      "limit": "7.748GiB",
+      "max_perc": "1.74%",
+      "at": "2026-12-04T08:28:19+00:00"
+    },
+    "02_end_to_end_job-postgres-1": {
+      "max_bytes": 60964208.64,
+      "max_mib": 58.1,
+      "limit": "7.748GiB",
+      "max_perc": "0.73%",
+      "at": "2026-12-04T08:38:19+00:00"
+    },
+    "02_end_to_end_job-redis-1": {
+      "max_bytes": 38084280.32,
+      "max_mib": 36.3,
+      "limit": "7.748GiB",
+      "max_perc": "0.46%",
+      "at": "2026-12-04T08:39:19+00:00"
+    }
+  },
+  "containers": {
+    "forensic-report-ai-db_init-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-12-04T08:27:57.824697376Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "exited"
+      ],
+      "health_values": []
+    },
+    "forensic-report-ai-grafana-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-11-23T07:56:31.206404001Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "running"
+      ],
+      "health_values": [
+        "healthy"
+      ]
+    },
+    "forensic-report-ai-migrate-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-12-04T08:27:58.389769001Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "exited"
+      ],
+      "health_values": []
+    },
+    "forensic-report-ai-mlflow-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-11-23T07:56:31.206421334Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "running"
+      ],
+      "health_values": [
+        "healthy"
+      ]
+    },
+    "forensic-report-ai-postgres-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-12-04T08:20:51.832259679Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "running"
+      ],
+      "health_values": [
+        "healthy"
+      ]
+    },
+    "forensic-report-ai-prometheus-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-11-23T07:56:31.206403959Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "running"
+      ],
+      "health_values": [
+        "healthy"
+      ]
+    },
+    "forensic-report-ai-proxy-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-11-23T07:56:31.195597418Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "running"
+      ],
+      "health_values": [
+        "healthy"
+      ]
+    },
+    "forensic-report-ai-redis-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-11-23T07:56:31.191847293Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "running"
+      ],
+      "health_values": [
+        "healthy"
+      ]
+    },
+    "forensic-report-ai-web-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-12-04T08:21:04.60242592Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "running"
+      ],
+      "health_values": [
+        "healthy"
+      ]
+    },
+    "forensic-report-ai-worker-1": {
+      "samples": 31,
+      "restart_count_first": 0,
+      "restart_count_last": 0,
+      "started_at_values": [
+        "2026-12-04T08:21:04.545910629Z"
+      ],
+      "oom_killed_any": false,
+      "statuses": [
+        "running"
+      ],
+      "health_values": [
+        "healthy"
+      ]
+    }
+  },
+  "egress": {
+    "lsof_samples": 176,
+    "samples_with_non_loopback_rows": 176,
+    "remote_addresses": [
+      {
+        "command": "/Applications/Docker.app/Contents/MacOS/com.docker.backend",
+        "remote": "184.196.61.15:443",
+        "proto": "TCP",
+        "first_seen": "2026-12-04T08:29:39+00:00",
+        "samples": 6
+      },
+      {
+        "command": "/Applications/Docker.app/Contents/MacOS/com.docker.backend",
+        "remote": "34.120.177.193:443",
+        "proto": "TCP",
+        "first_seen": "2026-12-04T08:29:49+00:00",
+        "samples": 27
+      },
+      {
+        "command": "/Applications/Ollama.app/Contents/MacOS/Ollama",
+        "remote": "34.36.133.15:443",
+        "proto": "TCP",
+        "first_seen": "2026-12-04T08:46:10+00:00",
+        "samples": 9
+      },
+      {
+        "command": "/Applications/Ollama.app/Contents/MacOS/Ollama",
+        "remote": "20.233.83.145:443",
+        "proto": "TCP",
+        "first_seen": "2026-12-04T08:46:10+00:00",
+        "samples": 4
+      },
+      {
+        "command": "/Applications/Ollama.app/Contents/MacOS/Ollama",
+        "remote": "185.199.111.133:443",
+        "proto": "TCP",
+        "first_seen": "2026-12-04T08:46:10+00:00",
+        "samples": 9
+      }
+    ],
+    "non_loopback_listeners": [
+      "/Applications/Docker.app/Contents/MacOS/com.docker.backend TCP *:443 LISTEN",
+      "/Applications/Docker.app/Contents/MacOS/com.docker.backend TCP *:80 LISTEN"
+    ]
+  },
+  "internet_check": {
+    "web": {
+      "exit_code": 6,
+      "output": "000 curl: (6) Could not resolve host: www.example.com"
+    },
+    "worker": {
+      "exit_code": 0,
+      "output": "200 172.66.147.243"
+    },
+    "host_control": {
+      "exit_code": 0,
+      "output": "200 104.20.23.154"
+    }
+  }
+}

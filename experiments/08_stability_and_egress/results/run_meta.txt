@@ -1,0 +1,11 @@
+start 2026-12-04T08:27:56Z
+enabled_at 2026-12-04T08:28:19Z
+== web
+AI_DRAFTING_ENABLED=true
+OLLAMA_MODEL=qwen3:8b
+== worker
+AI_DRAFTING_ENABLED=true
+OLLAMA_MODEL=qwen3:8b
+python=.venv/bin/python Python 3.12.14
+run_stability exit 0
+post_checks exit 0

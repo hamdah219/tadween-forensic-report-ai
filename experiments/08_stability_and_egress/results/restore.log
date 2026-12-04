@@ -1,0 +1,76 @@
+time="2026-12-04T12:27:57+04:00" level=warning msg="network \"forensic-report-ai_backend\" (id 2e223bbcd07e886e2d65b4eb1590a241faf4d9f1b3a811e5868ddd4aef07c002) carries the compose label \"backend\" but does not match the compose file (using \"tadween_backend\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-12-04T12:27:57+04:00" level=warning msg="network \"forensic-report-ai_host_access\" (id 1f41f4329e5c4294815cbcce40f19cc9a12491eefa618ba8689010978e3f9dae) carries the compose label \"host_access\" but does not match the compose file (using \"tadween_host_access\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-12-04T12:27:57+04:00" level=warning msg="volume \"forensic-report-ai_postgres_data\" carries the compose label \"postgres_data\" but does not match the compose file (using \"tadween_postgres_data\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-12-04T12:27:57+04:00" level=warning msg="volume \"forensic-report-ai_redis_data\" carries the compose label \"redis_data\" but does not match the compose file (using \"tadween_redis_data\"); it is left untouched — remove it manually if it is no longer needed"
+ Container forensic-report-ai-redis-1 Running 
+ Container forensic-report-ai-postgres-1 Running 
+ Container forensic-report-ai-web-1 Running 
+ Container forensic-report-ai-worker-1 Running 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-db_init-1 Starting 
+ Container forensic-report-ai-db_init-1 Started 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-db_init-1 Waiting 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-db_init-1 Exited 
+ Container forensic-report-ai-migrate-1 Starting 
+ Container forensic-report-ai-migrate-1 Started 
+ Container forensic-report-ai-redis-1 Waiting 
+ Container forensic-report-ai-migrate-1 Waiting 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-redis-1 Waiting 
+ Container forensic-report-ai-migrate-1 Waiting 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-redis-1 Healthy 
+ Container forensic-report-ai-redis-1 Healthy 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-migrate-1 Exited 
+ Container forensic-report-ai-migrate-1 Exited 
+enabled_at 2026-12-04T08:28:19Z
+== web
+AI_DRAFTING_ENABLED=true
+OLLAMA_MODEL=qwen3:8b
+== worker
+AI_DRAFTING_ENABLED=true
+OLLAMA_MODEL=qwen3:8b
+time="2026-12-04T12:57:39+04:00" level=warning msg="network \"forensic-report-ai_backend\" (id 2e223bbcd07e886e2d65b4eb1590a241faf4d9f1b3a811e5868ddd4aef07c002) carries the compose label \"backend\" but does not match the compose file (using \"tadween_backend\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-12-04T12:57:39+04:00" level=warning msg="network \"forensic-report-ai_host_access\" (id 1f41f4329e5c4294815cbcce40f19cc9a12491eefa618ba8689010978e3f9dae) carries the compose label \"host_access\" but does not match the compose file (using \"tadween_host_access\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-12-04T12:57:39+04:00" level=warning msg="volume \"forensic-report-ai_postgres_data\" carries the compose label \"postgres_data\" but does not match the compose file (using \"tadween_postgres_data\"); it is left untouched — remove it manually if it is no longer needed"
+time="2026-12-04T12:57:39+04:00" level=warning msg="volume \"forensic-report-ai_redis_data\" carries the compose label \"redis_data\" but does not match the compose file (using \"tadween_redis_data\"); it is left untouched — remove it manually if it is no longer needed"
+ Container forensic-report-ai-postgres-1 Running 
+ Container forensic-report-ai-web-1 Running 
+ Container forensic-report-ai-worker-1 Running 
+ Container forensic-report-ai-redis-1 Running 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-db_init-1 Starting 
+ Container forensic-report-ai-db_init-1 Started 
+ Container forensic-report-ai-db_init-1 Waiting 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-db_init-1 Exited 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-migrate-1 Starting 
+ Container forensic-report-ai-migrate-1 Started 
+ Container forensic-report-ai-redis-1 Waiting 
+ Container forensic-report-ai-migrate-1 Waiting 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-redis-1 Waiting 
+ Container forensic-report-ai-migrate-1 Waiting 
+ Container forensic-report-ai-postgres-1 Waiting 
+ Container forensic-report-ai-redis-1 Healthy 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-postgres-1 Healthy 
+ Container forensic-report-ai-redis-1 Healthy 
+ Container forensic-report-ai-migrate-1 Exited 
+ Container forensic-report-ai-migrate-1 Exited 
+restored_at 2026-12-04T08:58:00Z
+restored_AI_DRAFTING_ENABLED=true
+== web
+AI_DRAFTING_ENABLED=true
+OLLAMA_MODEL=qwen3:8b
+== worker
+AI_DRAFTING_ENABLED=true
+OLLAMA_MODEL=qwen3:8b
+health 200

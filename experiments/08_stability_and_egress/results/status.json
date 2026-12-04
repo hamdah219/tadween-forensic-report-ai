@@ -1,0 +1,12 @@
+{
+  "phase": "jobs_done",
+  "started_at": "2026-12-04T08:28:19+00:00",
+  "elapsed_s": 1757.7,
+  "jobs_submitted": 36,
+  "jobs_finished": 36,
+  "outcomes": {
+    "completed": 36,
+    "validator_failed": 0,
+    "system_failure": 0
+  }
+}

@@ -1,0 +1,4 @@
+URL https://www.example.com
+web: exit=6 output='000 curl: (6) Could not resolve host: www.example.com'
+worker: exit=0 output='200 172.66.147.243'
+host_control: exit=0 output='200 104.20.23.154'

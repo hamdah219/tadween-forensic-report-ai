@@ -1,0 +1,40 @@
+2026-12-04 12:28:19,732 INFO Experiment 08 start 2026-12-04T08:28:19+00:00
+2026-12-04 12:28:19,970 INFO logged in as expert1 (session reused for all jobs)
+2026-12-04 12:28:27,195 INFO job 01 FP-STAB-D01 post=202 final=completed error=None total=7.2s outcome=completed
+2026-12-04 12:29:17,198 INFO job 02 FP-STAB-D02 post=202 final=completed error=None total=7.2s outcome=completed
+2026-12-04 12:30:06,236 INFO job 03 FP-STAB-D03 post=202 final=completed error=None total=6.3s outcome=completed
+2026-12-04 12:30:55,177 INFO job 04 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:31:47,242 INFO job 05 FP-STAB-D01 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:32:37,198 INFO job 06 FP-STAB-D02 post=202 final=completed error=None total=7.2s outcome=completed
+2026-12-04 12:33:26,179 INFO job 07 FP-STAB-D03 post=202 final=completed error=None total=6.2s outcome=completed
+2026-12-04 12:34:15,197 INFO job 08 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:35:07,213 INFO job 09 FP-STAB-D01 post=202 final=completed error=None total=7.2s outcome=completed
+2026-12-04 12:35:57,244 INFO job 10 FP-STAB-D02 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:36:46,174 INFO job 11 FP-STAB-D03 post=202 final=completed error=None total=6.2s outcome=completed
+2026-12-04 12:37:35,153 INFO job 12 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:38:27,233 INFO job 13 FP-STAB-D01 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:39:17,229 INFO job 14 FP-STAB-D02 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:40:06,245 INFO job 15 FP-STAB-D03 post=202 final=completed error=None total=6.3s outcome=completed
+2026-12-04 12:40:55,193 INFO job 16 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:41:47,231 INFO job 17 FP-STAB-D01 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:42:37,261 INFO job 18 FP-STAB-D02 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:43:26,177 INFO job 19 FP-STAB-D03 post=202 final=completed error=None total=6.2s outcome=completed
+2026-12-04 12:44:15,202 INFO job 20 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:45:07,236 INFO job 21 FP-STAB-D01 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:45:57,253 INFO job 22 FP-STAB-D02 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:46:46,232 INFO job 23 FP-STAB-D03 post=202 final=completed error=None total=6.3s outcome=completed
+2026-12-04 12:47:35,186 INFO job 24 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:48:27,231 INFO job 25 FP-STAB-D01 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:49:17,240 INFO job 26 FP-STAB-D02 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:50:06,201 INFO job 27 FP-STAB-D03 post=202 final=completed error=None total=6.2s outcome=completed
+2026-12-04 12:50:55,204 INFO job 28 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:51:47,249 INFO job 29 FP-STAB-D01 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:52:37,257 INFO job 30 FP-STAB-D02 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:53:26,181 INFO job 31 FP-STAB-D03 post=202 final=completed error=None total=6.2s outcome=completed
+2026-12-04 12:54:15,179 INFO job 32 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:55:07,257 INFO job 33 FP-STAB-D01 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:55:57,260 INFO job 34 FP-STAB-D02 post=202 final=completed error=None total=7.3s outcome=completed
+2026-12-04 12:56:46,202 INFO job 35 FP-STAB-D03 post=202 final=completed error=None total=6.2s outcome=completed
+2026-12-04 12:57:35,171 INFO job 36 FP-STAB-D04 post=202 final=completed error=None total=5.2s outcome=completed
+2026-12-04 12:57:35,172 INFO all 36 jobs finished
+2026-12-04 12:57:37,436 INFO summary {"started_at": "2026-12-04T08:28:19+00:00", "ended_at": "2026-12-04T08:57:37+00:00", "elapsed_s": 1757.7, "jobs": 36, "outcomes": {"completed": 36, "validator_failed": 0, "system_failure": 0}, "error_codes": {}}

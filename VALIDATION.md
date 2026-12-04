@@ -47,7 +47,7 @@ Notes: Redis ping in `test_health.py` is **SIMULATED**. Evaluator scripts are se
 
 ---
 
-## 3. Experiments 01–07
+## 3. Experiments 01–08
 
 | Exp | Question | Key measured result | Paths |
 |---|---|---|---|
@@ -58,6 +58,7 @@ Notes: Redis ping in `test_health.py` is **SIMULATED**. Evaluator scripts are se
 | 05 | Full stack + alert? | 8 services healthy in **34 s**; HTTPS `/health` 200; Prometheus up; login 429 after 5/min; Ollama-down alert **70.7 s**; MLflow smoke visible | `experiments/05_full_stack/`; `results/` |
 | 06 | Validator/scorer accuracy? | Dev false positives 15→0 after v2; scorer decisive agreement 83.9%; H10 seed1 injection followed, not caught | `experiments/06_validator_accuracy/`; plus `evaluator/out/` |
 | 07 | Expert baseline AI vs template-only? | **SIMULATED dry-run**; both planned AI jobs failed `critical_content_missing` then template-only fallback; quality notes empty; **business gate pending** | `experiments/07_expert_baseline/`; `results/summary.md` |
+| 08 | 30-min stability + egress? | **36/36** completed (0 system failures); `/health` 31/31 200; 0 restarts/OOM; worker HTTPS to public site **succeeded**; web DNS to same host **failed**; remotes listed in README | `experiments/08_stability_and_egress/`; `results/summary.json` |
 
 ### Application latency (Experiment 03)
 
@@ -86,6 +87,8 @@ Measured vs Estimated are separated. Status: Pass / Partial / Fail / Not measure
 | FR9 | Versioned templates per report type | Fingerprint v1/v2 only; other types absent | Partial | `templates/fingerprint/` |
 | NFR2 load | 5 and 10 concurrent users complete | All completed; max total 34.323 s (10 users) | Pass | Exp 03 CSVs |
 | NFR3 queue | 11th waiting job → 503 `queue_full`, Retry-After 30 | Measured | Pass | `experiments/03_load_test/results/run3_eleventh.json` |
+| NFR3 stability | ≥ 35/36 jobs end without system failure; no crash/OOM/lost work | **36/36** completed; 0 restarts; 0 OOMKilled; `/health` 31/31 200 | Pass | Exp 08 `summary.json`, README |
+| NFR1 egress | 0 outbound with case data; connections observed | Remotes seen on Docker/Ollama (IPs in Exp 08 README); **worker can reach public HTTPS**; web could not resolve test host; packet contents **not** inspected | Partial (connections listed; contents unknown) | Exp 08 README, `egress_connections.csv`, `internet_check.txt` |
 | NFR2 app latency | Application P95 < 3 s with 5 users | Run 1: POST P95 **0.101 s** (n = 5), GET not timed. Run 2: POST P95 **0.148 s** (n = 5), GET P95 **0.053 s** (n = 70) | Pass | Exp 03 README, application latency |
 | NFR2 gen time | Generation P90 under 120 s | Held-out P90 **5.309 s** | Pass | `evaluator/out/heldout/heldout_report.md` |
 | NFR3 health | Stack healthy through proxy | HTTPS `/health` 200; 8 services up in 34 s | Pass | Exp 05 |
@@ -215,6 +218,12 @@ bash experiments/04_restore_rollback/run_rollback.sh
 # 07 — SIMULATED dry-run only; business gate still pending
 python3 experiments/07_expert_baseline/run_baseline.py
 python3 experiments/07_expert_baseline/export_sessions.py
+
+# 08 — 30-minute stability + egress (AI drafting on for the run only)
+python3 experiments/08_stability_and_egress/setup_cases.py
+nohup bash experiments/08_stability_and_egress/run_exp08.sh \
+  > experiments/08_stability_and_egress/results/nohup.out 2>&1 &
+# progress: cat .../results/status.json ; finished when .../results/DONE exists
 ```
 
 Prerequisites: filled `.env`, TLS certs, `terraform apply`, `docker compose up -d`, native Ollama with both models pulled where required.
