@@ -492,7 +492,7 @@ S5_2 = [
     "drafts; the scorer omits V7. Exact-string checklists may understate AI quality. Held-out "
     "cases are now seen, so future fixes need new cases. SIMULATED parts are Experiment 07 "
     "review timing and one Redis health ping. Timings are single runs on one Mac. "
-    "Second-person setup and NFR-7 usability were not measured. Egress was checked by "
+    "Second-person setup and usability testing were not measured. Egress was checked by "
     "connections only, and the worker container can reach the internet. mlflow and grafana "
     "peaked near their memory limits. Only English and one report type exist. Production is "
     "not built.",
@@ -504,7 +504,7 @@ S5_3 = [
     "tested on new held-out cases; add V7 to the scorer.",
     "- Block outbound traffic from the worker (egress firewall) and disable update checks on "
     "the casework host.",
-    "- Measure the remaining targets (second-person setup, NFR-7 usability).",
+    "- Measure the remaining targets (second-person setup, usability testing).",
     "- Add the forensic engineering template to complete FR-9, then Arabic drafting.",
 ]
 
@@ -564,7 +564,7 @@ APPENDIX_A = [
     "**Contribution.** This is an individual project by Hamdah Majid Al Ali (ID 26021257). All "
     "work in the repository is part of this submission: the architecture documents, Django "
     "apps, Compose and Terraform setup, templates and prompts, the fictional evaluation "
-    "dataset, Experiments 01 to 07, the evaluator, the release evidence file, and the "
+    "dataset, Experiments 01 to 08, the evaluator, the release evidence file, and the "
     "documentation.",
     "**AI tools.** Cursor was used for coding assistance, running commands and experiments, and "
     "editing repository files. Claude was used for planning, design review, prompt wording and "
