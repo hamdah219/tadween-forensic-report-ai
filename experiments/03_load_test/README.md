@@ -80,9 +80,19 @@ Source column: `post_s` in `results/run1_5_users.csv` and `results/run2_10_users
 | 10 users | POST /api/v1/generation-jobs | 10 | 0.098 | 0.164 | 0.164 | No target at 10 users | — |
 | 5 users | GET job-status polls | — | — | — | — | P95 < 3 s | Not measured |
 | 10 users | GET job-status polls | — | — | — | — | No target at 10 users | Not measured |
+| **5 users, per-request timing (run 2)** | POST /api/v1/generation-jobs | 5 | 0.126 | 0.148 | 0.148 | P95 < 3 s | Pass |
+| **5 users, per-request timing (run 2)** | GET job-status polls | 70 | 0.027 | 0.053 | 0.082 | P95 < 3 s | Pass |
 
 Method: nearest-rank percentiles. With n = 5 or 10, P95 equals the maximum. `results/summary.json` reports `post_s_p95` 0.089 / 0.149 with a different index method. The values above are the conservative ones.
 
-GET polls were not timed per request. `run_load_test.py` records only `queue_wait_s` (time until the job started) and `total_s` (POST plus the whole poll loop). Both include queue wait and model generation, so they are not request response times. NFR2 therefore passes for the POST endpoint only.
+Run 1 (first four rows): GET polls were not timed per request. `run_load_test.py` records only `queue_wait_s` (time until the job started) and `total_s` (POST plus the whole poll loop). Both include queue wait and model generation, so they are not request response times.
+
+Run 2 (last two rows): additional 5-user run with `run_per_request_timing.py`. Same settings as run 1 (5 users, one login per user with the session reused, 1 s poll interval, 300 s poll timeout). Every POST and every GET poll is timed on the client through the HTTPS proxy. All 5 POSTs returned 202, all 70 GETs returned 200, and all 5 jobs completed (8 to 20 polls each; load phase 19.8 s). Raw rows: `results/run4_5_users_per_request.csv`; summary: `results/run4_5_users_per_request_summary.json`; log: `results/run4_5_users_per_request_log.txt`. With run 2, NFR2 passes for both POST and GET at 5 users.
+
+```bash
+PASS=$(grep '^SEED_PASSWORD=' .env | cut -d= -f2-)
+cd experiments/03_load_test
+python3 run_per_request_timing.py --users-json results/users.json --password "$PASS"
+```
 
 Aggregate: `results/summary.json`.

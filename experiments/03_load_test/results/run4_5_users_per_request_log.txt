@@ -1,0 +1,8 @@
+INFO logged in 5 users (one session each)
+INFO expert_lt_04 job 450e4e27-bdf9-4d70-99a2-cc53ced58a51 -> completed after 8 polls
+INFO expert_lt_05 job ca667499-c37d-4861-a80d-61d6d31dd375 -> completed after 11 polls
+INFO expert_lt_03 job abfbed0b-8fdc-404a-a882-964aa49a8c11 -> completed after 14 polls
+INFO expert_lt_02 job 619cc0f5-eda8-476e-b4d1-949c04c7f2d5 -> completed after 17 polls
+INFO expert_lt_01 job bea34bf0-e7cc-40a1-ba18-618d9115ac8b -> completed after 20 polls
+INFO summary {"n_users": 5, "poll_interval_s": 1.0, "wall_s": 19.8029, "final_job_status": {"expert_lt_01": "completed", "expert_lt_02": "completed", "expert_lt_03": "completed", "expert_lt_04": "completed", "expert_lt_05": "completed"}, "post": {"n": 5, "p50_s": 0.1256, "p95_s": 0.1484, "max_s": 0.1484, "http_status": [202]}, "get": {"n": 70, "p50_s": 0.0274, "p95_s": 0.0533, "max_s": 0.0818, "http_status": [200]}}
+INFO wrote /Users/h/projects/forensic-report-ai/experiments/03_load_test/results/run4_5_users_per_request.csv and /Users/h/projects/forensic-report-ai/experiments/03_load_test/results/run4_5_users_per_request_summary.json

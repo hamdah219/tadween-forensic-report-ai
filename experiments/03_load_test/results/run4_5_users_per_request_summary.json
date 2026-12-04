@@ -1,0 +1,30 @@
+{
+  "n_users": 5,
+  "poll_interval_s": 1.0,
+  "wall_s": 19.8029,
+  "final_job_status": {
+    "expert_lt_01": "completed",
+    "expert_lt_02": "completed",
+    "expert_lt_03": "completed",
+    "expert_lt_04": "completed",
+    "expert_lt_05": "completed"
+  },
+  "post": {
+    "n": 5,
+    "p50_s": 0.1256,
+    "p95_s": 0.1484,
+    "max_s": 0.1484,
+    "http_status": [
+      202
+    ]
+  },
+  "get": {
+    "n": 70,
+    "p50_s": 0.0274,
+    "p95_s": 0.0533,
+    "max_s": 0.0818,
+    "http_status": [
+      200
+    ]
+  }
+}

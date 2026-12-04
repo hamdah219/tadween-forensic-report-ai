@@ -69,8 +69,10 @@ Computed from the existing `post_s` column, no rerun. Client-side time of one re
 | 10 users | POST /api/v1/generation-jobs | 10 | 0.098 | 0.164 | 0.164 | No target at 10 users | — |
 | 5 users | GET job-status polls | — | — | — | — | P95 < 3 s | Not measured |
 | 10 users | GET job-status polls | — | — | — | — | No target at 10 users | Not measured |
+| **5 users, per-request timing (run 2)** | POST /api/v1/generation-jobs | 5 | 0.126 | 0.148 | 0.148 | P95 < 3 s | Pass |
+| **5 users, per-request timing (run 2)** | GET job-status polls | 70 | 0.027 | 0.053 | 0.082 | P95 < 3 s | Pass |
 
-GET polls were not timed per request; `queue_wait_s` and `total_s` include queue wait and generation. Details: `experiments/03_load_test/README.md`.
+Run 1: GET polls were not timed per request; `queue_wait_s` and `total_s` include queue wait and generation. Run 2: additional 5-user run, same settings, every POST and GET timed (`results/run4_5_users_per_request.csv`); all 5 jobs completed. Details: `experiments/03_load_test/README.md`.
 
 ---
 
@@ -84,7 +86,7 @@ Measured vs Estimated are separated. Status: Pass / Partial / Fail / Not measure
 | FR9 | Versioned templates per report type | Fingerprint v1/v2 only; other types absent | Partial | `templates/fingerprint/` |
 | NFR2 load | 5 and 10 concurrent users complete | All completed; max total 34.323 s (10 users) | Pass | Exp 03 CSVs |
 | NFR3 queue | 11th waiting job → 503 `queue_full`, Retry-After 30 | Measured | Pass | `experiments/03_load_test/results/run3_eleventh.json` |
-| NFR2 app latency | Application P95 < 3 s with 5 users | POST P95 **0.101 s** (n = 5); GET polls not timed | Pass (POST) / Not measured (GET) | Exp 03 README, application latency |
+| NFR2 app latency | Application P95 < 3 s with 5 users | Run 1: POST P95 **0.101 s** (n = 5), GET not timed. Run 2: POST P95 **0.148 s** (n = 5), GET P95 **0.053 s** (n = 70) | Pass | Exp 03 README, application latency |
 | NFR2 gen time | Generation P90 under 120 s | Held-out P90 **5.309 s** | Pass | `evaluator/out/heldout/heldout_report.md` |
 | NFR3 health | Stack healthy through proxy | HTTPS `/health` 200; 8 services up in 34 s | Pass | Exp 05 |
 | NFR4 support | Auto claim support ≥ 95% | Held-out champion **77.6%** | Fail | `releases/evidence-v1.0.0.json` |
