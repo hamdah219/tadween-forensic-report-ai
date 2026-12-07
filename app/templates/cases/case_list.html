@@ -3,14 +3,28 @@
 {% block content %}
   <h1>Cases</h1>
   {% if cases %}
-    <ul>
-      {% for case in cases %}
-        <li>
-          <a href="{% url 'case_detail' case.id %}">{{ case.case_number }}</a>
-          — {{ case.status }} — {{ case.assigned_expert.username }}
-        </li>
-      {% endfor %}
-    </ul>
+    <div class="td-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Case number</th>
+            <th>Status</th>
+            <th>Assigned expert</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for case in cases %}
+            <tr>
+              <td>
+                <a class="td-link-btn" href="{% url 'case_detail' case.id %}">{{ case.case_number }}</a>
+              </td>
+              <td>{{ case.status }}</td>
+              <td>{{ case.assigned_expert.username }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% else %}
     <p>No cases are visible to you.</p>
   {% endif %}

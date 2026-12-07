@@ -1,21 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Login · Tadween{% endblock %}
 {% block content %}
-  <h1>Login</h1>
-  {% if form.errors %}
-    <p>Invalid username or password.</p>
-  {% endif %}
-  <form method="post" action="{% url 'login' %}">
-    {% csrf_token %}
-    <p>
-      <label for="id_username">Username</label>
-      <input id="id_username" type="text" name="username" required autofocus>
-    </p>
-    <p>
-      <label for="id_password">Password</label>
-      <input id="id_password" type="password" name="password" required>
-    </p>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">Log in</button>
-  </form>
+  <div class="td-login-page">
+    <div class="td-login-card">
+      <div class="td-login-mark" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 27c-4.2-1.8-7-5.2-7-9.2 0-3.4 2.2-6.2 5.2-7.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M17 23.5c-2.7-1.2-4.5-3.5-4.5-6.2 0-2.3 1.4-4.2 3.4-5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M17 20c-1.4-.6-2.3-1.8-2.3-3.2 0-1.2.7-2.2 1.7-2.6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M17 27c4.2-1.8 7-5.2 7-9.2 0-3.4-2.2-6.2-5.2-7.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M17 23.5c2.7-1.2 4.5-3.5 4.5-6.2 0-2.3-1.4-4.2-3.4-5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M17 20c1.4-.6 2.3-1.8 2.3-3.2 0-1.2-.7-2.2-1.7-2.6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="17" cy="14.2" r="1.35" fill="#ffffff"/>
+        </svg>
+      </div>
+      <p class="td-login-title">Tadween</p>
+      <p class="td-login-tagline">AI-assisted forensic report generation and review</p>
+      <h1>Login</h1>
+      {% if form.errors %}
+        <p class="td-error">Invalid username or password.</p>
+      {% endif %}
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <p>
+          <label for="id_username">Username</label>
+          <input id="id_username" type="text" name="username" required autofocus>
+        </p>
+        <p>
+          <label for="id_password">Password</label>
+          <input id="id_password" type="password" name="password" required>
+        </p>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit">Log in</button>
+      </form>
+      <p class="td-login-footer">MAAI7102 · Hamdah Al Ali · Local prototype – case data never leaves this machine</p>
+    </div>
+  </div>
 {% endblock %}

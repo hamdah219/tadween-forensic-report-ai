@@ -1,11 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Findings · {{ case.case_number }} · Tadween{% endblock %}
+{% block extra_head %}
+  {% if latest_job %}
+    {% if latest_job.status == "queued" or latest_job.status == "processing" %}
+      <meta http-equiv="refresh" content="3">
+    {% endif %}
+  {% endif %}
+{% endblock %}
 {% block content %}
   <h1>Findings — {{ case.case_number }}</h1>
-  <p><a href="{% url 'case_detail' case.id %}">Back to case</a></p>
+  <div class="td-toolbar">
+    <p style="margin:0"><a href="{% url 'case_detail' case.id %}">Back to case</a></p>
+    <a class="td-btn td-btn-secondary" href="{% url 'review_page' case.id %}">Review page</a>
+  </div>
 
   {% if show_ollama_banner %}
-    <p role="status">
+    <p class="td-alert" role="status">
       The drafting model is unavailable (ollama_status={{ ollama_status }}).
       You can write the report manually or create a template-only draft.
     </p>
@@ -29,10 +39,21 @@
   {% endif %}
 
   {% if latest_job %}
-    <p>
-      Latest job: {{ latest_job.id }} — status {{ latest_job.status }}
-      {% if latest_job.error_code %} ({{ latest_job.error_code }}){% endif %}
-    </p>
+    <div class="td-card td-status-card">
+      <p style="margin:0">
+        Latest job: {{ latest_job.id }} — status {{ latest_job.status }}
+        {% if latest_job.error_code %} ({{ latest_job.error_code }}){% endif %}
+      </p>
+      <span class="td-status-badge is-{{ latest_job.status }}">{{ latest_job.status }}</span>
+    </div>
+    {% if latest_job.status == "queued" or latest_job.status == "processing" %}
+      <p class="td-info">Drafting in progress… this page refreshes automatically.</p>
+    {% endif %}
+    {% if latest_job.status == "completed" %}
+      <div class="td-actions">
+        <a class="td-btn td-btn-large" href="{% url 'review_page' case.id %}">Open draft for review →</a>
+      </div>
+    {% endif %}
     {% if can_edit and latest_job.status == "failed" %}
       <form method="post">
         {% csrf_token %}
@@ -66,107 +87,135 @@
     <input type="hidden" name="evidence-TOTAL_FORMS" value="{{ evidence_items|length }}">
 
     {% for item in evidence_items %}
-      <fieldset {% if not can_edit %}disabled{% endif %}>
-        <legend>Evidence item {{ forloop.counter }}</legend>
-        <p>
-          <label>Item ID
-            <input name="evidence-{{ forloop.counter0 }}-item_id" value="{{ item.item_id }}" {% if not can_edit %}readonly{% endif %}>
-          </label>
-        </p>
-        <p>
-          <label>Description
-            <input name="evidence-{{ forloop.counter0 }}-description" value="{{ item.description }}" {% if not can_edit %}readonly{% endif %}>
-          </label>
-        </p>
-        <p>
-          <label>Condition / seal
-            <input name="evidence-{{ forloop.counter0 }}-condition" value="{{ item.condition }}" {% if not can_edit %}readonly{% endif %}>
-          </label>
-        </p>
-        <input type="hidden" name="evidence-{{ forloop.counter0 }}-latent-TOTAL_FORMS" value="{{ item.latents|length }}">
-        {% for latent in item.latents %}
-          <fieldset>
-            <legend>Latent {{ forloop.counter }}</legend>
-            <p>
-              <label>Latent ID
-                <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-latent_id" value="{{ latent.latent_id }}" {% if not can_edit %}readonly{% endif %}>
-              </label>
-            </p>
-            <p>
-              <label>Location
-                <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-location" value="{{ latent.location }}" {% if not can_edit %}readonly{% endif %}>
-              </label>
-            </p>
-            <p>
-              <label>Suitability
-                <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-suitability" {% if not can_edit %}disabled{% endif %}>
-                  <option value="">—</option>
-                  {% for value, label in suitability_choices %}
-                    <option value="{{ value }}" {% if latent.suitability == value %}selected{% endif %}>{{ label }}</option>
-                  {% endfor %}
-                </select>
-              </label>
-            </p>
-            <p>
-              <label>Conclusion category (only when of value)
-                <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-conclusion_category" {% if not can_edit %}disabled{% endif %}>
-                  <option value="">—</option>
-                  {% for value, label in conclusion_choices %}
-                    <option value="{{ value }}" {% if latent.conclusion_category == value %}selected{% endif %}>{{ label }}</option>
-                  {% endfor %}
-                </select>
-              </label>
-            </p>
-            <p>
-              <label>Reference ID (when of value)
-                <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-reference_id" value="{{ latent.reference_id|default:'' }}" {% if not can_edit %}readonly{% endif %}>
-              </label>
-            </p>
-            <p>
-              <label>Finger position (when of value)
-                <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-finger_position" value="{{ latent.finger_position|default:'' }}" {% if not can_edit %}readonly{% endif %}>
-              </label>
-            </p>
-            <p>
-              <label>Inconclusive reason
-                <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-inconclusive_reason" {% if not can_edit %}disabled{% endif %}>
-                  <option value="">—</option>
-                  {% for reason in inconclusive_reasons %}
-                    <option value="{{ reason }}" {% if latent.inconclusive_reason == reason %}selected{% endif %}>{{ reason }}</option>
-                  {% endfor %}
-                </select>
-              </label>
-            </p>
-          </fieldset>
-        {% endfor %}
-      </fieldset>
+      <div class="td-card">
+        <h2>1. Evidence item</h2>
+        <fieldset {% if not can_edit %}disabled{% endif %}>
+          <legend>Evidence item {{ forloop.counter }}</legend>
+          <p>
+            <label>Item ID
+              <input name="evidence-{{ forloop.counter0 }}-item_id" value="{{ item.item_id }}" placeholder="e.g. E01" {% if not can_edit %}readonly{% endif %}>
+            </label>
+          </p>
+          <span class="td-hint">Short evidence identifier used in the report.</span>
+          <p>
+            <label>Description
+              <input name="evidence-{{ forloop.counter0 }}-description" value="{{ item.description }}" placeholder="e.g. Clear glass tumbler recovered from kitchen counter at Location A" {% if not can_edit %}readonly{% endif %}>
+            </label>
+          </p>
+          <span class="td-hint">What was received and where it came from.</span>
+          <p>
+            <label>Condition / seal
+              <input name="evidence-{{ forloop.counter0 }}-condition" value="{{ item.condition }}" placeholder="e.g. Sealed paper bag, intact" {% if not can_edit %}readonly{% endif %}>
+            </label>
+          </p>
+          <span class="td-hint">Packaging and seal state on receipt.</span>
+          <input type="hidden" name="evidence-{{ forloop.counter0 }}-latent-TOTAL_FORMS" value="{{ item.latents|length }}">
+          <div class="td-card td-card-nested">
+            <h2>2. Latent prints</h2>
+            {% for latent in item.latents %}
+              <fieldset>
+                <legend>Latent {{ forloop.counter }}</legend>
+                <p>
+                  <label>Latent ID
+                    <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-latent_id" value="{{ latent.latent_id }}" placeholder="e.g. L1" {% if not can_edit %}readonly{% endif %}>
+                  </label>
+                </p>
+                <span class="td-hint">Identifier for this print on the item.</span>
+                <p>
+                  <label>Location
+                    <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-location" value="{{ latent.location }}" placeholder="e.g. outer rim" {% if not can_edit %}readonly{% endif %}>
+                  </label>
+                </p>
+                <span class="td-hint">Where on the item the print was found.</span>
+                <p>
+                  <label>Suitability
+                    <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-suitability" {% if not can_edit %}disabled{% endif %}>
+                      <option value="">—</option>
+                      {% for value, label in suitability_choices %}
+                        <option value="{{ value }}" {% if latent.suitability == value %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                </p>
+                <span class="td-hint">Can this print be compared? (of value / of no value)</span>
+                <p>
+                  <label>Conclusion category (only when of value)
+                    <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-conclusion_category" {% if not can_edit %}disabled{% endif %}>
+                      <option value="">—</option>
+                      {% for value, label in conclusion_choices %}
+                        <option value="{{ value }}" {% if latent.conclusion_category == value %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                </p>
+                <span class="td-hint">Only when the print is of value</span>
+                <p>
+                  <label>Reference ID (when of value)
+                    <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-reference_id" value="{{ latent.reference_id|default:'' }}" placeholder="e.g. R-01" {% if not can_edit %}readonly{% endif %}>
+                  </label>
+                </p>
+                <span class="td-hint">Known print used for comparison, when of value.</span>
+                <p>
+                  <label>Finger position (when of value)
+                    <input name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-finger_position" value="{{ latent.finger_position|default:'' }}" placeholder="e.g. right thumb" {% if not can_edit %}readonly{% endif %}>
+                  </label>
+                </p>
+                <span class="td-hint">Finger or palm position on the reference, when of value.</span>
+                <p>
+                  <label>Inconclusive reason
+                    <select name="evidence-{{ forloop.parentloop.counter0 }}-latent-{{ forloop.counter0 }}-inconclusive_reason" {% if not can_edit %}disabled{% endif %}>
+                      <option value="">—</option>
+                      {% for reason in inconclusive_reasons %}
+                        <option value="{{ reason }}" {% if latent.inconclusive_reason == reason %}selected{% endif %}>{{ reason }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                </p>
+                <span class="td-hint">Only when the conclusion is inconclusive</span>
+              </fieldset>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </div>
     {% endfor %}
 
-    <p>
-      <label>Examiner name
-        <input name="examiner_name" value="{{ examiner_name }}" {% if not can_edit %}readonly{% endif %}>
-      </label>
-    </p>
-    <p>
-      <label>Verifier name
-        <input name="verifier_name" value="{{ verifier_name }}" {% if not can_edit %}readonly{% endif %}>
-      </label>
-    </p>
-    <p>
-      <label>Examination date
-        <input name="examination_date" value="{{ examination_date }}" placeholder="YYYY-MM-DD" {% if not can_edit %}readonly{% endif %}>
-      </label>
-    </p>
-    <p>
-      <label>Case-specific limitations
-        <textarea name="case_specific_limitations" rows="3" {% if not can_edit %}readonly{% endif %}>{{ case_specific_limitations }}</textarea>
-      </label>
-    </p>
-    <p>
-      <label>Examiner notes
-        <textarea name="examiner_notes" rows="6" maxlength="14413" {% if not can_edit %}readonly{% endif %}>{{ examiner_notes }}</textarea>
-      </label>
-    </p>
+    <div class="td-card">
+      <h2>3. Examiner and verification</h2>
+      <p>
+        <label>Examiner name
+          <input name="examiner_name" value="{{ examiner_name }}" placeholder="e.g. Ali Hassan" {% if not can_edit %}readonly{% endif %}>
+        </label>
+      </p>
+      <span class="td-hint">Name of the examining fingerprint expert.</span>
+      <p>
+        <label>Verifier name
+          <input name="verifier_name" value="{{ verifier_name }}" placeholder="e.g. Sara Ahmed" {% if not can_edit %}readonly{% endif %}>
+        </label>
+      </p>
+      <span class="td-hint">Name of the verifying expert.</span>
+      <p>
+        <label>Examination date
+          <input name="examination_date" value="{{ examination_date }}" placeholder="YYYY-MM-DD" {% if not can_edit %}readonly{% endif %}>
+        </label>
+      </p>
+      <span class="td-hint">Date the examination was completed.</span>
+    </div>
+
+    <div class="td-card">
+      <h2>4. Notes and limitations</h2>
+      <p>
+        <label>Case-specific limitations
+          <textarea name="case_specific_limitations" rows="3" placeholder="e.g. Smearing on latent L1 may have resulted from handling before recovery." {% if not can_edit %}readonly{% endif %}>{{ case_specific_limitations }}</textarea>
+        </label>
+      </p>
+      <span class="td-hint">Limitations that apply only to this case.</span>
+      <p>
+        <label>Examiner notes
+          <textarea name="examiner_notes" rows="6" maxlength="14413" placeholder="e.g. E01 glass tumbler, sealed bag. cyanoacrylate fuming then BY40. 2 latents. L1 rim NV. L2 lower body ID to R-01 right thumb. Blind verify agreed." {% if not can_edit %}readonly{% endif %}>{{ examiner_notes }}</textarea>
+        </label>
+      </p>
+      <span class="td-hint">Your short working notes. Only this text is reworded by the AI; conclusions are written by software.</span>
+    </div>
     {% if can_edit %}
       <button type="submit">Save findings</button>
     {% else %}

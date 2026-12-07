@@ -3,18 +3,27 @@
 {% block content %}
   <h1>{{ case.case_number }}</h1>
   <p><a href="{% url 'case_list' %}">Back to cases</a></p>
-  <dl>
-    <dt>Section</dt>
-    <dd>{{ case.section.name }}</dd>
-    <dt>Report type</dt>
-    <dd>{{ case.report_type }}</dd>
-    <dt>Assigned expert</dt>
-    <dd>{{ case.assigned_expert.username }}</dd>
-    <dt>Status</dt>
-    <dd>{{ case.status }}</dd>
-    <dt>Created</dt>
-    <dd>{{ case.created_at }}</dd>
-  </dl>
+
+  <div class="td-card">
+    <dl>
+      <dt>Section</dt>
+      <dd>{{ case.section.name }}</dd>
+      <dt>Report type</dt>
+      <dd>{{ case.report_type }}</dd>
+      <dt>Assigned expert</dt>
+      <dd>{{ case.assigned_expert.username }}</dd>
+      <dt>Status</dt>
+      <dd>{{ case.status }}</dd>
+      <dt>Created</dt>
+      <dd>{{ case.created_at }}</dd>
+    </dl>
+  </div>
+
+  <div class="td-actions">
+    <a class="td-btn" href="{% url 'findings_edit' case.id %}">Findings &amp; generate</a>
+    <a class="td-btn td-btn-secondary" href="{% url 'review_page' case.id %}">Review draft</a>
+  </div>
+
   <p>
     <a href="{% url 'findings_edit' case.id %}">Findings</a> ·
     <a href="{% url 'review_page' case.id %}">Review</a>
