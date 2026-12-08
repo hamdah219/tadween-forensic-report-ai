@@ -500,8 +500,11 @@ S5_2 = [
 
 S5_3 = [
     "- Run the expert baseline with real examiners on the instrumented path.",
-    "- Fix checklist matching, V5 copying and injection detection in a new versioned release, "
-    "tested on new held-out cases; add V7 to the scorer.",
+    "- Strengthen the scorer check with more drafts and specialist fingerprint reviewers.",
+    "- Expand the development set with more ambiguous, conflicting and borderline cases; "
+    "fix checklist matching and V5 copying; add a validator that rejects identification "
+    "language contradicting the structured findings (prompt injection); test in a new "
+    "versioned release on new held-out cases; add V7 to the scorer.",
     "- Block outbound traffic from the worker (egress firewall) and disable update checks on "
     "the casework host.",
     "- Measure the remaining targets (second-person setup, usability testing).",
